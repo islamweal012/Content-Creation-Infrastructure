@@ -1,20 +1,22 @@
 name: bootstrap
 on:
-  push:
-    paths:
-      - content.tar.gz
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
-  extract:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: extract and commit
+      - name: assemble and extract
         run: |
           set -e
+          cat bootstrap-*.b64 | base64 -d > content.tar.gz
           tar -xzf content.tar.gz
-          rm -f content.tar.gz
+          rm -f content.tar.gz bootstrap-*.b64
+          mkdir -p Visuals/fonts
+          curl -sL -o Visuals/fonts/NotoKufiArabic.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/notokufiarabic/NotoKufiArabic%5Bwght%5D.ttf"
+          curl -sL -o Visuals/fonts/OFL.txt "https://raw.githubusercontent.com/google/fonts/main/ofl/notokufiarabic/OFL.txt"
           git config user.name "zad-bot"
           git config user.email "zad-bot@users.noreply.github.com"
           git add -A
