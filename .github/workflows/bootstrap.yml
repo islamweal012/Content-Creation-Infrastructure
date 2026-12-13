@@ -1,0 +1,22 @@
+name: bootstrap
+on:
+  push:
+    paths:
+      - content.tar.gz
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: extract and commit
+        run: |
+          set -e
+          tar -xzf content.tar.gz
+          rm -f content.tar.gz
+          git config user.name "zad-bot"
+          git config user.email "zad-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "build repo structure and library"
+          git push origin HEAD:main
