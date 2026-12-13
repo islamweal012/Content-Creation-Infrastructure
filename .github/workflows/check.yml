@@ -1,0 +1,37 @@
+# فحص سريع أوتوماتيك مع كل تعديل: صياغة بايثون + صياغة الشل + التأكد إن مفيش أسرار.
+name: فحص
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: فحص صياغة بايثون
+        run: python -m compileall -q Scripts Audio Visuals Video_Automation
+
+      - name: فحص صياغة الشل
+        run: |
+          set -e
+          for f in $(find . -name '*.sh' -not -path './.git/*'); do
+            echo "-> $f"
+            bash -n "$f"
+          done
+
+      - name: التأكد إن مفيش مفاتيح متسربة
+        run: |
+          set -e
+          if [ -f .env ]; then
+            echo ".env مرفوع بالغلط! امسحه من المستودع فوراً." >&2
+            exit 1
+          fi
+          echo "مفيش .env - تمام."
