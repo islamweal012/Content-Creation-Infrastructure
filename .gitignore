@@ -1,0 +1,39 @@
+# أسرار ومفاتيح — متترفعش أبداً
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets/
+
+# مخرجات التشغيل
+out/
+*.mp4
+*.mp3
+*.wav
+*.m4a
+*.ass
+*.srt
+*.png
+*.jpg
+*.jpeg
+!templates/**/*.png
+!templates/*.ass
+!templates/*.srt
+
+# موديلات ضخمة
+models/
+*.onnx
+*.pth
+*.bin
+
+# بايثون
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# نظام
+.DS_Store
+Thumbs.db

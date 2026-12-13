@@ -1,0 +1,14 @@
+{
+  "id": "ep-001",
+  "title": "حلقة تجريبية",
+  "audio": "out/voice_norm.mp3",
+  "size": [1080, 1920],
+  "fps": 30,
+  "logo": "",
+  "scenes": [
+    {"image": "Visuals/out/scene1.png", "duration": 3.0},
+    {"image": "Visuals/out/scene2.png", "duration": 4.5},
+    {"image": "Visuals/out/scene3.png", "duration": 5.0}
+  ],
+  "output": "out/rough.mp4"
+}
