@@ -13,6 +13,7 @@
 
 | عايز إيه؟ | افتح |
 |---|---|
+| **القرارات اللي اتاخدت (بالتواريخ)** | [`Library/decisions-log.md`](Library/decisions-log.md) |
 | **قواعد القناة والخطوط الحمراء** | [`Library/red-lines.md`](Library/red-lines.md) |
 | **الشيك ليست الإلزامية (١٣٤ بند)** | [`Library/checklist.md`](Library/checklist.md) |
 | **سجل الأخطاء (٨٧ خطأ)** | [`Library/errors.md`](Library/errors.md) |
