@@ -5,7 +5,7 @@
 1. **الأدوات والقوالب** — كل حاجة محتاجينها عشان نطلّع فيديو من الفكرة للنشر، ببلاش وبمصدر مفتوح.
 2. **المكتبة** — قواعد القناة، الخطوط الحمراء، الشيك ليست الإلزامية، وسجل الأخطاء (مجلد [`Library/`](Library/)).
 
-**المستودع خاص (Private).** مفيش فيه أي مفتاح أو كلمة سر أو رقم تليفون.
+**المستودع عام (Public).** مفيش فيه أي مفتاح أو كلمة سر أو رقم تليفون.
 
 ---
 
@@ -15,7 +15,7 @@
 |---|---|
 | **القرارات اللي اتاخدت (بالتواريخ)** | [`Library/decisions-log.md`](Library/decisions-log.md) |
 | **قواعد القناة والخطوط الحمراء** | [`Library/red-lines.md`](Library/red-lines.md) |
-| **الشيك ليست الإلزامية (١٣٤ بند)** | [`Library/checklist.md`](Library/checklist.md) |
+| **الشيك ليست الإلزامية (١٥٥ بند)** | [`Library/checklist.md`](Library/checklist.md) |
 | **سجل الأخطاء (٨٧ خطأ)** | [`Library/errors.md`](Library/errors.md) |
 | فهرس المكتبة كامل | [`Library/README.md`](Library/README.md) |
 | **تركيب الأدوات من الصفر** | [`docs/01-install.md`](docs/01-install.md) |
