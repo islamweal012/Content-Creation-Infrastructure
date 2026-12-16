@@ -15,13 +15,13 @@
 |---|---|
 | **القرارات اللي اتاخدت (بالتواريخ)** | [`Library/decisions-log.md`](Library/decisions-log.md) |
 | **قواعد القناة والخطوط الحمراء** | [`Library/red-lines.md`](Library/red-lines.md) |
-| **الشيك ليست الإلزامية (١٨٦ بند ساري · ٦٦ قرار · ١١٢ خطأ)** | [`Library/checklist.md`](Library/checklist.md) |
-| **سجل الأخطاء (١١٢ خطأ)** | [`Library/errors.md`](Library/errors.md) |
+| **الشيك ليست الإلزامية (١٨٧ بند ساري · ٦٦ قرار · ١١١ خطأ)** | [`Library/checklist.md`](Library/checklist.md) |
+| **سجل الأخطاء (١١١ خطأ)** | [`Library/errors.md`](Library/errors.md) |
 | فهرس المكتبة كامل | [`Library/README.md`](Library/README.md) |
 | **تركيب الأدوات من الصفر** | [`docs/01-install.md`](docs/01-install.md) |
 | **دورة الشغل كاملة (فكرة ← فيديو)** | [`docs/02-pipeline.md`](docs/02-pipeline.md) |
 
-> **المرجع الأساسي هو `Library/` — مش الملف ده.** خريطة المكتبة وكل ملفاتها في [`Library/README.md`](Library/README.md)، والأرقام المعتمدة في أول [`Library/checklist.md`](Library/checklist.md): **١٨١ بند ساري · ٦٢ قرار · ١١٢ خطأ**. أي رقم في أي ملف تاني أو رسالة قديمة بيخالف الأرقام دي = لاغي (قرار ٦٠).
+> **المرجع الأساسي هو `Library/` — مش الملف ده.** خريطة المكتبة وكل ملفاتها في [`Library/README.md`](Library/README.md)، والأرقام المعتمدة في أول [`Library/checklist.md`](Library/checklist.md): **١٨١ بند ساري · ٦٢ قرار · ١١١ خطأ**. أي رقم في أي ملف تاني أو رسالة قديمة بيخالف الأرقام دي = لاغي (قرار ٦٠).
 | **الأدوات: الرخصة وآخر تحديث ونتيجة الفحص** | [`docs/03-tools.md`](docs/03-tools.md) |
 | مشكلة بتقابلك | [`docs/04-troubleshooting.md`](docs/04-troubleshooting.md) |
 | كتابة السكريبت | [`Scripts/README.md`](Scripts/README.md) |
