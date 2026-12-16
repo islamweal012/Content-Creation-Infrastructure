@@ -72,7 +72,7 @@ Dec 15, 2026 · @Elking
 | :-: | :-: | :-: |
 | [خطة انتشار - تحديث 10](https://drive.google.com/file/d/1LjP7e4B16o1f-ulf1EY47gr8U3UR-enS/view?usp=drivesdk) | تحديث 10 | الخطة الكاملة: الهوية والجدول وأول 30 يوم |
 | [ملف المشروع](https://drive.google.com/file/d/1su9JPOt69ugyzaU2ul3yN1xvxFayz1Jf/view?usp=drivesdk) | zad-project PDF | القرارات 1–25 والشيوخ المسموح بيهم والحسابات |
-| zad-library-2026-12-16-unified-v29-181.xlsx | **v29** | بوابة الفحص ١٨٣ بند + ٦٦ قرار + ١٠٧ خطأ |
+| zad-library-2026-12-16-unified-v29-181.xlsx | **v29** | بوابة الفحص ١٨٣ بند + ٦٦ قرار + ١٠٧ خطأ — الخطأ رقم ١٠٨ مسجل في الريبو ولسه مش في الملف (محتاج v30) |
 | zad-library-2026-12-16-unified-v28-181.xlsx | v28 (سابقة) | بوابة الفحص ١٨١ بند + ٦٢ قرار + ١٠٧ خطأ |
 | [سكربتات جلسة التصوير 1](https://drive.google.com/file/d/10lsYFcV1ey266F5UU3cYs0AGNsZ6QuSK/view?usp=drivesdk) | v3 | 4 حلقات بالكلام والتوقيت والكابشن |
 | بنك الأفكار الموحّد (Markdown وCSV) | الموحّد | 62 فكرة، منهم 18 جاهزين من الصحيحين من غير آية |
@@ -105,7 +105,7 @@ Dec 15, 2026 · @Elking
 
 الاتنين عامّين وقريتهم بنفسي يوم 15 ديسمبر، وهما أحدث من درايف. الأصل الحي للمكتبة في zad-fi-daqqa/library، ونسخة منه في Content-Creation-Infrastructure/Library. أقدر أقرا منهم بس، لأن حساب جيت هب المتوصل مش معاه صلاحية كتابة.
 
-- **islamweal012/zad-fi-daqqa:** الكود والبراندنج والمكتبة الأصلية (library/checklist.md بـ١٨١ بند، وlibrary/errors.md بـ١٠٧ خطأ، وideas).
+- **islamweal012/zad-fi-daqqa:** الكود والبراندنج والمكتبة الأصلية (library/checklist.md بـ١٨٣ بند، وlibrary/errors.md بـ١٠٧ خطأ، وideas).
 - **islamweal012/Content-Creation-Infrastructure:** نسخة المكتبة مع الخطة وسجل القرارات (Library/plan.md تحديث ٢١، وdecisions-log.md، وred-lines.md، وrules)، والأدوات.
 
 ## إزاي المكتبة تفضل محدّثة
