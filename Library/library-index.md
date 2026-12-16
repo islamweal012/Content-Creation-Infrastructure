@@ -72,7 +72,7 @@ Dec 15, 2026 · @Elking
 | :-: | :-: | :-: |
 | [خطة انتشار - تحديث 10](https://drive.google.com/file/d/1LjP7e4B16o1f-ulf1EY47gr8U3UR-enS/view?usp=drivesdk) | تحديث 10 | الخطة الكاملة: الهوية والجدول وأول 30 يوم |
 | [ملف المشروع](https://drive.google.com/file/d/1su9JPOt69ugyzaU2ul3yN1xvxFayz1Jf/view?usp=drivesdk) | zad-project PDF | القرارات 1–25 والشيوخ المسموح بيهم والحسابات |
-| zad-library-2026-12-16-unified-v29-181.xlsx | **v29** | بوابة الفحص ١٨٦ بند + ٦٦ قرار + ١٠٧ خطأ — الخطأ رقم ١٠٨ مسجل في الريبو ولسه مش في الملف (محتاج v30) |
+| zad-library-2026-12-16-unified-v29-181.xlsx | **v29** | بوابة الفحص ١٨٦ بند + ٦٦ قرار + ١٠٧ خطأ — الأخطاء ١٠٨–١١٢ مسجلة في الريبو ولسه مش في الملف (محتاج v30) |
 | zad-library-2026-12-16-unified-v28-181.xlsx | v28 (سابقة) | بوابة الفحص ١٨١ بند + ٦٢ قرار + ١٠٧ خطأ |
 | [سكربتات جلسة التصوير 1](https://drive.google.com/file/d/10lsYFcV1ey266F5UU3cYs0AGNsZ6QuSK/view?usp=drivesdk) | v3 | 4 حلقات بالكلام والتوقيت والكابشن |
 | بنك الأفكار الموحّد (Markdown وCSV) | الموحّد | 62 فكرة، منهم 18 جاهزين من الصحيحين من غير آية |
