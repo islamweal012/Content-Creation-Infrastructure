@@ -15,8 +15,8 @@
 |---|---|
 | **القرارات اللي اتاخدت (بالتواريخ)** | [`Library/decisions-log.md`](Library/decisions-log.md) |
 | **قواعد القناة والخطوط الحمراء** | [`Library/red-lines.md`](Library/red-lines.md) |
-| **الشيك ليست الإلزامية (٢٤٩ بند ساري · ٢١٨ قرار · ١٢٤ خطأ)** | [`Library/checklist.md`](Library/checklist.md) |
-| **سجل الأخطاء (١٢٤ خطأ)** | [`Library/errors.md`](Library/errors.md) |
+| **الشيك ليست الإلزامية (٢٤٩ بند ساري · ٢١٩ قرار · ١٢٥ خطأ)** | [`Library/checklist.md`](Library/checklist.md) |
+| **سجل الأخطاء (١٢٥ خطأ)** | [`Library/errors.md`](Library/errors.md) |
 | فهرس المكتبة كامل | [`Library/README.md`](Library/README.md) |
 | **تركيب الأدوات من الصفر** | [`docs/01-install.md`](docs/01-install.md) |
 | **دورة الشغل كاملة (فكرة ← فيديو)** | [`docs/02-pipeline.md`](docs/02-pipeline.md) |
