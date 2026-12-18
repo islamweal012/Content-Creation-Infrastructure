@@ -122,6 +122,49 @@
 | `cloud_above_02.mp4` | 0:14 | 1080x1920 | https://www.pexels.com/video/serene-aerial-view-above-the-clouds-40764821/ | Pexels License — تجاري، بدون إسناد إلزامي | `cad1e90365282ddc87e02ec084fe8c2e` | `8c8a7685797073766c66605f697d8082aab8bead8c919195836067778b99ab8ed1bec0aa8a7f86b6b682919eb9d2d3b8d9beaaa8999ab8d9cac1cbddedf4e0d1e3d2cfc6a7ade1e3d0cccbced0d0d5c8ccb9afada6aabfcfcad3d5c8ccdee6ddccc7c5d2dce7f4f7f6edeae7e1dfdde2dbd9d4d7dddddcdddcdbd8d4d1ccc9c8bebbbebfc0bdb9b9b7aba5acaba8a19db7bac2c4c0bfbebbb6aeb3bec2beb5b0a8aaabaaa6a5a3a19da5a9afbabdc4c596979a9a989d9f938a919eadb4bdc3c595949c9fa4b9c4b6a1a4b0b5b4b8b9b8a7afb8c1c6c6cad0d4d4d0c8c4c1b9adb5bfc9ced2d4d3d3d5d5d2cec8c5beb3bec4c7c9cccccbcccccac9c7c4c1bab1` | سحاب من فوق | مقدمات |
 | `cloud_above_03.mp4` | 0:30 | 1080x1920 | https://www.pexels.com/video/aerial-view-of-majestic-clouds-in-clear-sky-35035402/ | Pexels License — تجاري، بدون إسناد إلزامي | `b219f7f161a536b44db6043addd82eef` | `62616161626262616160606060605f5f7374747474747474737473737373727286878987888786898a87878586878988b2b8c7b7a5abbcc1c5ad9ea4a8abbdb1c9c8cdd7d2cdd9d9cfbab0bbb8c2d1c4a1a8bac6c7d6c5b8b0b3c1c4b5c5c2c277757797c5d6dad5c4bab9b4bcbdad9686a4ac8ca0d1e5e9d6c1c0cdd3dcd9c9c1b98c74aed0d8dcd4c7c3c7cbd8cac391826c6a9095adbabbbab3b5bac7bfb69e9e7c5a5b6a8285909b99a1b9d7d7d571846f47403e4847534d475892b6c9c7302d2c39433024273a38384b6d6f746f33322d336390726a8a7b74827260604a3736383b546a717d816f494f473b3b31373130363329272d2e30363434353e45` | سحاب من فوق | مقدمات |
 
+### ٣٣ لقطة رأسية جديدة (١٨ ديسمبر ٢٠٢٦ — بلوك من وكيل المكتبة)
+
+> **المكتبة بقت ٦٠ لقطة**، كلها **١٠٨٠×١٩٢٠** وتحت **٢٥ ميجا** (قرار ٢١٤: مفيش نسخ 4K في المكتبة — الرندر ١٠٨٠، والـ4K بيتنزّل وقت الحاجة للقطة بعينها).
+> **ناقص في الجدول ده:** المدة · المصدر · الرخصة · الوصف · الأنسب لإيه — البصمات والأسماء بس اللي وصلوا. مطلوبين من وكيل المكتبة.
+
+| اسم الملف | md5 (٣٢) |
+|---|---|
+| `night_candle_01_flame.mp4` | `f224a92ebf58d25f600fa02c87b4ae54` |
+| `home_window_01_light.mp4` | `bbc019b11098919605b81abdff2a895c` |
+| `home_window_02_rain.mp4` | `07c054c0ba9287af17d1029884a4a961` |
+| `home_curtain_01_leaves.mp4` | `0e67f4069d6eb2434b6b9c3f2394d226` |
+| `rain_01_railing.mp4` | `87b9927500ef512f4e2c5168f4b69dd8` |
+| `rain_02_drip_edge.mp4` | `b14ef4dd7b3befac667495e121743a37` |
+| `nature_olive_01_branch.mp4` | `b70c9ace0267cd514e5cdc218a34a6e7` |
+| `nature_forest_01_sun_path.mp4` | `ee29c7f879cb28339a001dd6239c381f` |
+| `nature_mountain_01_fog_pines.mp4` | `27dbb92d766f5b27282150fcaedcf27e` |
+| `nature_fog_01_above_trees.mp4` | `d592d6454a06fb23f1abe25439b0c4cd` |
+| `home_window_03_plants.mp4` | `ab3ea80c2e14123c9567cc34516d394a` |
+| `home_blinds_01_light.mp4` | `ccea2542a156b66bbbd05bec5a3f4750` |
+| `home_room_01_lamp.mp4` | `608bd966c833f3e7d4f517fde9bbae4a` |
+| `adhan_01_minaret_sunset.mp4` | `84fdd66e56e8cba248088cf5b1ce7ec3` |
+| `smoke_01_wisp_sky.mp4` | `2a0e43bec4aec2d64c282e532f885609` |
+| `sky_01_dramatic_clouds.mp4` | `966fc3deb0f2a335d45df0b9e63e123e` |
+| `sky_02_sunset_water.mp4` | `1ab0305847a5d74d372965569eef98ed` |
+| `dawn_01_field_sunrise.mp4` | `11ce65b852769fec2ab896f6afe4dbd0` |
+| `mosq_ext_08_domes_crescent.mp4` | `ce947080b5174d0afbbd0078dbaded98` |
+| `road_01_desert_sunset.mp4` | `b40f687b3e6862665e04d9deb435960a` |
+| `door_01_red_old.mp4` | `54eca2fcc212ea5ae7180434f161704b` |
+| `nature_wheat_01_close.mp4` | `0f26fcad786475e663350c6d66c1c5a8` |
+| `nature_field_01_trees.mp4` | `d2d526029ad511cf9ba9a9ae5caddf7e` |
+| `street_01_night_wet.mp4` | `688266e01f8d3312a1ab69b348d32ec1` |
+| `nature_tree_01_autumn_sky.mp4` | `d69f585a11e1ccce6ff97786fc5ceea4` |
+| `nature_branch_01_yellow_leaves.mp4` | `7e655ea3ca0bb76540afd7ca680145b3` |
+| `sky_03_calm_horizon.mp4` | `ef73f8e5ef27d98ec6d4763359e3951d` |
+| `nature_river_01_rocks.mp4` | `490100da62bd6cb02c1877ff416c4155` |
+| `nature_river_02_aerial.mp4` | `20d336b3842e215de25477f201d0109a` |
+| `nature_grass_01_wind_clouds.mp4` | `2183c6e1ead1dcd5d28a1395587f3652` |
+| `nature_forest_02_dark_road.mp4` | `79f164a5edb47c13a87b0675d9ab8da0` |
+| `nature_forest_03_misty.mp4` | `72aac30b07959409184e3df9f4b6e7e8` |
+| `sky_04_trees_lookup.mp4` | `b3081ceb121b9e4cc56c07d3a23e4da3` |
+
+**بصمة أول فريم لكل واحدة منهم** في `Library/shots-fingerprints.md` (٥١٢ حرف hex، مأخوذة عند ٣٠٪ من المدة).
+
 ## ملاحظات
 
 1. الكليب ٥ والكليب ٦ نفس المتحدث ونفس الموضوع تقريبًا (المخالطة) ونفس مصدر الرفع — شكلهم من نفس المجلس، فمينفعش يتحطوا في نفس الحلقة كأنهم رأيين مختلفين.
