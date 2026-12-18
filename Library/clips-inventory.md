@@ -99,71 +99,74 @@
 
 **قاعدة إلزامية:** أي لقطة فيها إيد ست أو وش ست **متروكة** — مفيش نساء في أي فيديو لحد ما اسلام يرد على قرار ١٤٢/١٨٢.
 
-### لقطات b-roll لحلقات مختارة — مدينة سينمائية (١٨ ديسمبر ٢٠٢٦)
+### فهرس الـ٦٠ لقطة الرأسية (١٨ ديسمبر ٢٠٢٦ — مرجع كامل من وكيل المكتبة)
 
-رأسية أصلية 1080×1920 · Pexels · ترخيص تجاري · ١٦ لقطة
+> **كلها ١٠٨٠×١٩٢٠ وتحت ٢٥ ميجا** (قرار ٢١٤: مفيش نسخ 4K في المكتبة — الرندر ١٠٨٠، والـ4K يتنزّل وقت الحاجة).
+> **المدة مقاسة بـffprobe على الملف المسلَّم نفسه** · **الرخصة:** Pexels License تجاري بدون إسناد، متحققة من صفحة كل كليب.
+> **بصمة أول فريم وmd5 لكل لقطة** في `Library/shots-fingerprints.md`.
 
-| اسم الملف | المدة | الدقة | لينك Pexels | الرخصة | md5 (٣٢) | بصمة أول فريم 16×16 رمادي (256 بايت hex) | وصف | الأنسب لإيه |
-|---|---|---|---|---|---|---|---|---|
-| `city_night_01_aerial_lights.mp4` | 0:08 | 1080x1920 | https://www.pexels.com/video/aerial-night-view-of-cityscape-with-illuminated-landmark-40847203/ | Pexels License — تجاري، بدون إسناد إلزامي | `3d96604a2fa54c5b5ba6a057b40dbcf1` | `00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008110e0c19190b05070b0b0e21476859435d5c32262c2010030716246c79856854424b4c331d0d0e202c514e37606d645e3e318cca595872725f1d002b123a3745386ca6c37dc378623800000000000000067fa43d3967332a5735000000000000000e12191e171a132e552e0000000000000000000000000000164d000000000000000000000000000000180000000000000000000000000000000000000000000000000000000000000000` | مدينة ليل من فوق بأضواء | مقدمة/لقطات تأسيسية ليلية |
-| `city_night_02_grid.mp4` | 0:35 | 1080x1920 | https://www.pexels.com/video/aerial-night-view-over-cityscape-39468111/ | Pexels License — تجاري، بدون إسناد إلزامي | `84e5a44a0e39637100c2ed01db2121d3` | `00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000011112f3320231d1e1d1a171413120d0a1d283d3226292731302d31324642301f0010211b11000e18291c0f56462619190000000000070f0f0000000d0000000010081626191a1010030e10003d2700002a31220f1825090d2a12171d81210000110610100c0f081225060c3264140007000006000000031a1900070d170400150000000000000000000000000000000000000000000000000000000000000000` | شبكة شوارع مضيئة من فوق | لقطة تأسيسية طويلة |
-| `city_night_03_highway_trails.mp4` | 0:07 | 1080x1920 | https://www.pexels.com/video/dubai-night-aerial-cityscape-with-bright-lights-30495104/ | Pexels License — تجاري، بدون إسناد إلزامي | `e4013eee6cf38fdfbfeedeb738b4ead0` | `00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003060000000100000000070502000306000006000000000800000e0902040000000013040002131c00000a0d0b0009080400072f23282618030c0306190320150b03002e362f1f05050b000505050103070b1e1f1b1c0e000000000000010000113b1707130e010100000000000e01081e19070a0e01000000000c04000308190000080406040000000003090904060000041106040000000000000000010000000000000000000000000000000000000000000000000000000000000000` | طريق سريع ليل ومسارات نور | انتقالات وضغط |
-| `city_night_04_dark_aerial.mp4` | 0:16 | 1080x1920 | https://www.pexels.com/video/aerial-view-on-street-in-city-at-night-11425422/ | Pexels License — تجاري، بدون إسناد إلزامي | `2674d8652d1334b80b0feef2cb4b96fb` | `080808080909090909090808080808080707070708080808080808080807070600000000000000000000000000000000000000000000000000000000000000000001131b1401010a090302020806020200081913130b05110402010709050504000b1006160e0c0d000000000000050902020200020107350700000103000106030000000106051f1b00000108050000000000000000030c260800000000000000000000000000051e1a0000000000000000000000000000090f0000000000000400040802050600000f0300000000000000070600020000000b0b00000000000000000009030200051007000000000000000208160d0d09080d000401000000` | مدينة ليل غامقة من فوق | أجواء سكون/غفلة |
-| `city_night_05_street_empty.mp4` | 0:15 | 1080x1920 | https://www.pexels.com/video/quiet-urban-street-at-night-with-sparse-traffic-35387636/ | Pexels License — تجاري، بدون إسناد إلزامي | `f9c5b8648665112759fac1b5a6131412` | `2e32312a1d171b212828282d313133341f1e262e32302c2e323232343737383a000204041325353c3b3b3c3d3c3d3f410600000001123e46434341424243454605000000000a192946464545464544430a070503070605174145413f3a425374240c0c0f0b0b141f1c2935462b5b779d1e11171b1a1e3e2125685d3b364b47373b41464e414758508ce7dda77b422b2a8a8e9a8471727e91c2d6d8e0b69c917bb191756d7a797c8ca3a8a9a6a1a19098a78f7a5c6b6c7a7f8a8378756e696977a0a08e6a80928e9292867e7b7a706b6a9b756481b2a4a0a4a9a29c999c928485736c80b1a89aa8a6a9b1b1b4b7a5928b6886aaa88c9ea1a3acb3b3b0b4b19e93` | شارع ليل فاضي بشجر وإنارة | غفلة/وحدة |
-| `city_night_06_street_cars.mp4` | 0:06 | 1080x1920 | https://www.pexels.com/video/aerial-night-view-of-quiet-city-street-40183123/ | Pexels License — تجاري، بدون إسناد إلزامي | `47e943bc056698ee575f50d542c5a6c3` | `01000000000000010000000502182d1f000000000000000000000915121f3c230005100d0a09090c151711120519243d151628182220171a1d10080e1d4767710d0800000706031018226b5b45636f3919122b3416121f6984767563889c712361629082281b3a7194754f619a76202f7b7386563e33496e8e9b81552f120d201a619057363b4b68869578240b171104585f764d49504a525e4f3e2f150000004d5b5e5453554c481a0009100000000080816d6553403527160001000000000080807d7132090c0602010000000000007a78725414030e1200000000000000005a544935160708000000000000000000403a3117060100000000000000000010` | شارع ليل من فوق وعربيات | انتقالات |
-| `city_night_07_intersection.mp4` | 0:30 | 1080x1920 | https://www.pexels.com/video/aerial-view-of-quiet-urban-intersection-at-dusk-36132194/ | Pexels License — تجاري، بدون إسناد إلزامي | `bf1e3d4456de2d30efeb111ec94e9051` | `28333c4039302f2d3333232939364249222b383d37302a2c2826272d3137383e272a3a3c3830282a1c151e483f3a393d3024363b3a3228221c151e544f4846403128333c3b34292b2b1b2445443931363c2e2e3d3d362b2a321c233842352d2d54292b3e3c382f2a2d1e2b37334e4e2d7427263b3c39322c30252b432e4a8b7279332f3c3a38312c3631243c3d39888b282a32373c38322e303a253343337690252526383b3735333136263946365d95413b313936332e2c2d312c33453d447d43453b2b3536342f2d2c2c292c2d303440373727363a3b363437342c2f2428243a443f272d3538322e38472f36332c273b455629223138332f30412f30453e43` | تقاطع ليل من فوق | زحام/مدينة |
-| `city_sky_01_sunset_clouds.mp4` | 0:06 | 1080x1920 | https://www.pexels.com/video/dramatic-urban-skyline-at-sunset-34398523/ | Pexels License — تجاري، بدون إسناد إلزامي | `dcf2ca1d010f8147d03340739a0dd0b5` | `9b7c7c8f8f5f463e40434576a48095a9908985728e9e7741383d477589a0b3a89465767f8fa6a457454a445b6f87827e977653504f48646b4e473f3f44628387bd5d343436496a755a4c4b5177a7a58f753f34353d5695cb9e6d5f5770a7a29148453a3c3a5695dad66d5a77a5abbeb98e6c7294ab8c9099b9acb8d4d4c9c2b0aa9babb5c5c7d3dbe0d8d4c4bebdb6a4b2b2a4919098abafb7bdced0beb1baafb08d0e03006dccbcc0c8c6b9b4b3b0ae151a020000459f9c80639034318f858d00000000000002090000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000` | غروب بسحاب وأفق مدينة | خواتيم/رجاء |
-| `city_sky_02_sunset_highway.mp4` | 0:10 | 1080x1920 | https://www.pexels.com/video/stunning-aerial-sunset-over-cityscape-32065570/ | Pexels License — تجاري، بدون إسناد إلزامي | `f943a0133ed71ed7f3094272ee9213a6` | `807c7f858d8e87898d8c878388818a8c8f857d7d84878a857d848986827d82828d8b8a8585898a857f7a787a79807f7ca4a2a39c9090928986817877767b8283a4a39fa1a09a96989a99968f8c91908f7f898e929393908f9395a19f999a979683828285878c9595a1b6bda78f8681808e9191929b9ca1adb3a6928c89848b95333435363736373a3d3a36363736312f110e121215151619181517181112140f29211e0e181e25263231312e25282a252424201b0b04172e2a2323241e191217251e2423231e1a20191317151615181a2a2b2824262a2a2a2823221e191110162428292423231f191d1f250500050b0c1f020a1a211f1f1b1612181d11020006` | غروب وردي وطريق | خواتيم |
-| `city_sky_03_dusk_skyline.mp4` | 0:07 | 1080x1920 | https://www.pexels.com/video/aerial-twilight-urban-cityscape-skyline-38997407/ | Pexels License — تجاري، بدون إسناد إلزامي | `d27482d54f0f4e42c9c2b3f54d6c43b1` | `4d52565a5e626567696b6d6f707172745a62676b6f73777a7e8083858788898a66676e78828b8e92969a9c9ea0a1a2a3661b4e7b7273aab0b6bcbbbfc4c6c9c961123573665485929293979e9c9c9d9e5216154d464021171a19171f1c151312572c123b3d44210d251f1d1b140e19305a50132a363c45251b312f513e343e391a23111734295d4417210b254c6a54401c3c34122016262d06070c0e678072611f1e0d120e0d13182327231e7f84806620171d180e1a222a2d332d4569635b4046606a5d53626e5e3c3b395b4a48371b190c0a13304041311663413a431f160c080200001a2f14142d59141c262415000200000001010621665231191725383a` | أفق مدينة وقت الغروب | مقدمة |
-| `city_top_01_rooftops_pool.mp4` | 0:20 | 1080x1920 | https://www.pexels.com/video/top-view-of-buildings-and-houses-in-a-residential-area-12306892/ | Pexels License — تجاري، بدون إسناد إلزامي | `0812195fff0267ccb89f500de3a248cd` | `6960525b6963626171756460a7768867655e5a5f54545f596e72657e826c8f6b5b655d696663645a69685869756e946548484f62606f5b525e605a4a697382826f6c4a43534f59605f59514d4279676a7d7d684a4759605a516e795f46513f3f54585a574e5051676b92746c64585658666a788a886b435a6173747c75775f55a980706379876f6f6852615c61656860a6948b9198a59c89724453576178768494a19a8e83a7ae8b8a59556e7278625b6e6d908f6c9fb58889747071695d4741707d7a899b84b595b78e50676a5775757b736d80929cb6c1c6c48f6a737e9a90b3bda9a790a5afb2a498ad99a39c7e7d9b8f766e5a7aa699929ea7956658525d` | مباني من فوق top-down | تأسيس/انتقال |
-| `city_top_02_rooftops.mp4` | 0:15 | 1080x1920 | https://www.pexels.com/video/drone-aerial-view-of-urban-rooftops-at-dusk-34030200/ | Pexels License — تجاري، بدون إسناد إلزامي | `8782b1f0efe4be0ed182bf3e76924754` | `013b53433823291e070d3f45514a423b23113a3e3b1f304b3b34253b59493d6019060d0f39342f494c4c444b4b2c3d602920230f022f3b2d303628222c1f1c12363b475147294a4938160b000b2f3d27365554402d27261f110c0b2e6761503315334531614a53625926011b30140d11101d3334422b39568a350009130402071a413256453266736a4e0000050101000f34483f457b77616f4420190b03014028335c3f313d210438471b4c7229215d33253b250100000116146b471c593e1f181a180a05041a4a533b4a4622373531111d3f602726292b3c1d251e2d2729330e36734d2e2b19212d1c3242161c16131b2311162a2d252c302d1e4445201a0d` | أسطح من فوق وقت الغروب | تأسيس |
-| `city_top_03_building_street.mp4` | 0:07 | 1080x1920 | https://www.pexels.com/video/aerial-view-of-urban-intersection-and-buildings-37873191/ | Pexels License — تجاري، بدون إسناد إلزامي | `cbfc9a22f5824a0252c7059a0d135cc0` | `4e6a6d442e2f3231446f67564c47323f6a675c4d4646474e4d513c3a3e40474b81838687756768979997695d53344780e6f6fad0959fa4c2ad7956555d685c9aefb39091aeb082705133277f7a323c896f88adafb8b23a463e1f676d231e6c5984abaeaebebf6a846b618b3d1c378a4f6d99b9b5bebf8d7f89839a45174c9f5f767ab1b7bb911b216977a35535829e6c6269a8bdbd3e31607a7eb06b4ba49343353f5d95bd676f8a697d9c3e49938e83132c619cdddbb3b9b2c4a2706e8e9fa14b7ac8dec5aaaeacabc0ba7585afb2bc7eaaaeb0a0959895969b9a84808f979f9cb2aba28586888d94999b9aa1a19a9ab9b7bba793908c75768d919b9da29a90` | مبنى وشارع من فوق | انتقال |
-| `cloud_above_01.mp4` | 0:18 | 1080x1920 | https://www.pexels.com/video/aerial-view-of-fluffy-clouds-from-above-39803660/ | Pexels License — تجاري، بدون إسناد إلزامي | `b34b86ac5f01666a21aaffcd73ff61fc` | `8c8c8c8b8b8c8d8c8d8d8e8e8e8f8e8e95969797999b9a9b9c9d9e9f9f9fa1a39597988f949b979a9d9b9ea49a979b9b8d928e857a79858786858d8891858992837c81998d878b838fa5a29cc294949a94a0bbc4afa3a9adaeac96a3afb0b796aebabc9d8390b6bbb6ab8c8b9fad9c91a4a2a695957c82624f485185b2c9b6bbb07e5e59554d494e55516288b0a28dabd9e2be84513b2f375f8886a2bd786ea0e1d29f60492b272a2b48567693abc3c88d837e727e6f97906837639ca19099913d576e7aaebfb1a67481d8e9cba7ac9a272321316f58424e607d998a7f8e94922b27273e32342f2d333a47372c3a576852315ab48d705e272726212a26221e1b` | سحاب من فوق | مقدمات/سما |
-| `cloud_above_02.mp4` | 0:14 | 1080x1920 | https://www.pexels.com/video/serene-aerial-view-above-the-clouds-40764821/ | Pexels License — تجاري، بدون إسناد إلزامي | `cad1e90365282ddc87e02ec084fe8c2e` | `8c8a7685797073766c66605f697d8082aab8bead8c919195836067778b99ab8ed1bec0aa8a7f86b6b682919eb9d2d3b8d9beaaa8999ab8d9cac1cbddedf4e0d1e3d2cfc6a7ade1e3d0cccbced0d0d5c8ccb9afada6aabfcfcad3d5c8ccdee6ddccc7c5d2dce7f4f7f6edeae7e1dfdde2dbd9d4d7dddddcdddcdbd8d4d1ccc9c8bebbbebfc0bdb9b9b7aba5acaba8a19db7bac2c4c0bfbebbb6aeb3bec2beb5b0a8aaabaaa6a5a3a19da5a9afbabdc4c596979a9a989d9f938a919eadb4bdc3c595949c9fa4b9c4b6a1a4b0b5b4b8b9b8a7afb8c1c6c6cad0d4d4d0c8c4c1b9adb5bfc9ced2d4d3d3d5d5d2cec8c5beb3bec4c7c9cccccbcccccac9c7c4c1bab1` | سحاب من فوق | مقدمات |
-| `cloud_above_03.mp4` | 0:30 | 1080x1920 | https://www.pexels.com/video/aerial-view-of-majestic-clouds-in-clear-sky-35035402/ | Pexels License — تجاري، بدون إسناد إلزامي | `b219f7f161a536b44db6043addd82eef` | `62616161626262616160606060605f5f7374747474747474737473737373727286878987888786898a87878586878988b2b8c7b7a5abbcc1c5ad9ea4a8abbdb1c9c8cdd7d2cdd9d9cfbab0bbb8c2d1c4a1a8bac6c7d6c5b8b0b3c1c4b5c5c2c277757797c5d6dad5c4bab9b4bcbdad9686a4ac8ca0d1e5e9d6c1c0cdd3dcd9c9c1b98c74aed0d8dcd4c7c3c7cbd8cac391826c6a9095adbabbbab3b5bac7bfb69e9e7c5a5b6a8285909b99a1b9d7d7d571846f47403e4847534d475892b6c9c7302d2c39433024273a38384b6d6f746f33322d336390726a8a7b74827260604a3736383b546a717d816f494f473b3b31373130363329272d2e30363434353e45` | سحاب من فوق | مقدمات |
-
-### ٣٣ لقطة رأسية جديدة (١٨ ديسمبر ٢٠٢٦ — بلوك من وكيل المكتبة)
-
-> **المكتبة بقت ٦٠ لقطة**، كلها **١٠٨٠×١٩٢٠** وتحت **٢٥ ميجا** (قرار ٢١٤: مفيش نسخ 4K في المكتبة — الرندر ١٠٨٠، والـ4K بيتنزّل وقت الحاجة للقطة بعينها).
-> **ناقص في الجدول ده:** المدة · المصدر · الرخصة · الوصف · الأنسب لإيه — البصمات والأسماء بس اللي وصلوا. مطلوبين من وكيل المكتبة.
-
-| اسم الملف | md5 (٣٢) |
-|---|---|
-| `night_candle_01_flame.mp4` | `f224a92ebf58d25f600fa02c87b4ae54` |
-| `home_window_01_light.mp4` | `bbc019b11098919605b81abdff2a895c` |
-| `home_window_02_rain.mp4` | `07c054c0ba9287af17d1029884a4a961` |
-| `home_curtain_01_leaves.mp4` | `0e67f4069d6eb2434b6b9c3f2394d226` |
-| `rain_01_railing.mp4` | `87b9927500ef512f4e2c5168f4b69dd8` |
-| `rain_02_drip_edge.mp4` | `b14ef4dd7b3befac667495e121743a37` |
-| `nature_olive_01_branch.mp4` | `b70c9ace0267cd514e5cdc218a34a6e7` |
-| `nature_forest_01_sun_path.mp4` | `ee29c7f879cb28339a001dd6239c381f` |
-| `nature_mountain_01_fog_pines.mp4` | `27dbb92d766f5b27282150fcaedcf27e` |
-| `nature_fog_01_above_trees.mp4` | `d592d6454a06fb23f1abe25439b0c4cd` |
-| `home_window_03_plants.mp4` | `ab3ea80c2e14123c9567cc34516d394a` |
-| `home_blinds_01_light.mp4` | `ccea2542a156b66bbbd05bec5a3f4750` |
-| `home_room_01_lamp.mp4` | `608bd966c833f3e7d4f517fde9bbae4a` |
-| `adhan_01_minaret_sunset.mp4` | `84fdd66e56e8cba248088cf5b1ce7ec3` |
-| `smoke_01_wisp_sky.mp4` | `2a0e43bec4aec2d64c282e532f885609` |
-| `sky_01_dramatic_clouds.mp4` | `966fc3deb0f2a335d45df0b9e63e123e` |
-| `sky_02_sunset_water.mp4` | `1ab0305847a5d74d372965569eef98ed` |
-| `dawn_01_field_sunrise.mp4` | `11ce65b852769fec2ab896f6afe4dbd0` |
-| `mosq_ext_08_domes_crescent.mp4` | `ce947080b5174d0afbbd0078dbaded98` |
-| `road_01_desert_sunset.mp4` | `b40f687b3e6862665e04d9deb435960a` |
-| `door_01_red_old.mp4` | `54eca2fcc212ea5ae7180434f161704b` |
-| `nature_wheat_01_close.mp4` | `0f26fcad786475e663350c6d66c1c5a8` |
-| `nature_field_01_trees.mp4` | `d2d526029ad511cf9ba9a9ae5caddf7e` |
-| `street_01_night_wet.mp4` | `688266e01f8d3312a1ab69b348d32ec1` |
-| `nature_tree_01_autumn_sky.mp4` | `d69f585a11e1ccce6ff97786fc5ceea4` |
-| `nature_branch_01_yellow_leaves.mp4` | `7e655ea3ca0bb76540afd7ca680145b3` |
-| `sky_03_calm_horizon.mp4` | `ef73f8e5ef27d98ec6d4763359e3951d` |
-| `nature_river_01_rocks.mp4` | `490100da62bd6cb02c1877ff416c4155` |
-| `nature_river_02_aerial.mp4` | `20d336b3842e215de25477f201d0109a` |
-| `nature_grass_01_wind_clouds.mp4` | `2183c6e1ead1dcd5d28a1395587f3652` |
-| `nature_forest_02_dark_road.mp4` | `79f164a5edb47c13a87b0675d9ab8da0` |
-| `nature_forest_03_misty.mp4` | `72aac30b07959409184e3df9f4b6e7e8` |
-| `sky_04_trees_lookup.mp4` | `b3081ceb121b9e4cc56c07d3a23e4da3` |
-
-**بصمة أول فريم لكل واحدة منهم** في `Library/shots-fingerprints.md` (٥١٢ حرف hex، مأخوذة عند ٣٠٪ من المدة).
+| # | اسم الملف | المدة (ث) | المصدر | الرخصة | الوصف | الأنسب لإيه |
+| :-: | --- | :-: | --- | --- | --- | --- |
+| 1 | `mosq_ext_01_night_blue.mp4` | 20.5 | [Pexels](https://www.pexels.com/video/34918472/) | Pexels License — تجاري بدون إسناد | جامع كبير مضيّأ بالليل والسماء زرقا | مقدمة ليلية / لقطة تأسيسية |
+| 2 | `mosq_ext_02_water_night.mp4` | 5.9 | [Pexels](https://www.pexels.com/video/20690004/) | Pexels License — تجاري بدون إسناد | جامع أزرق على الماية بالليل وانعكاس | لقطة تأسيسية ليلية / خلفية ذكر |
+| 3 | `mosq_ext_03_azhar_night.mp4` | 8.8 | [Pexels](https://www.pexels.com/video/6010701/) | Pexels License — تجاري بدون إسناد | قبة الجامع الأزهر على سماء ضلمة | لحظة هدوء / خلفية كلام عن العلم |
+| 4 | `mosq_ext_04_minaret_moon.mp4` | 11.0 | [Pexels](https://www.pexels.com/video/34198277/) | Pexels License — تجاري بدون إسناد | مئذنة وقمر في سماء ليل إسطنبول | أذان / سكينة ليلية |
+| 5 | `mosq_ext_05_birds_night.mp4` | 35.5 | [Pexels](https://www.pexels.com/video/36202041/) | Pexels License — تجاري بدون إسناد | جامع بمآذن وطيور في سماء المسا | انتقال بين مشهدين / خلفية تأمل |
+| 6 | `mosq_ext_06_sunrise_reflect.mp4` | 15.7 | [Pexels](https://www.pexels.com/video/40213455/) | Pexels License — تجاري بدون إسناد | جامع بينعكس على ماية هادية وقت الشروق | فجر / أذكار الصباح |
+| 7 | `mosq_ext_07_sunset_silhouette.mp4` | 40.3 | [Pexels](https://www.pexels.com/video/30148493/) | Pexels License — تجاري بدون إسناد | مئذنة سيلويت على شمس غاربة حمرا | غروب / ختام هادي |
+| 8 | `mosq_int_01_worshipers.mp4` | 10.7 | [Pexels](https://www.pexels.com/video/36301882/) | Pexels License — تجاري بدون إسناد | مصلين جوّه جامع من بعيد | لحظة صلاة / خلفية ذكر |
+| 9 | `mosq_int_02_blue_windows.mp4` | 9.3 | [Pexels](https://www.pexels.com/video/35081862/) | Pexels License — تجاري بدون إسناد | شبابيك زرقا جوّه جامع مودرن | داخلي هادي / خلفية دعاء |
+| 10 | `mosq_int_03_chandelier.mp4` | 8.3 | [Pexels](https://www.pexels.com/video/30993324/) | Pexels License — تجاري بدون إسناد | نجفة كبيرة وزخارف في جامع | فخامة المكان / انتقال |
+| 11 | `mosq_int_04_carpet_hall.mp4` | 19.1 | [Pexels](https://www.pexels.com/video/36301883/) | Pexels License — تجاري بدون إسناد | قاعة جامع واسعة بسجادة منقوشة | داخلي / خلفية درس |
+| 12 | `city_night_01_aerial_lights.mp4` | 8.0 | [Pexels](https://www.pexels.com/video/aerial-night-view-of-cityscape-with-illuminated-landmark-40847203/) | Pexels License — تجاري بدون إسناد | مدينة ليل من فوق بأضواء | مقدمة/لقطات تأسيسية ليلية |
+| 13 | `city_night_02_grid.mp4` | 35.5 | [Pexels](https://www.pexels.com/video/aerial-night-view-over-cityscape-39468111/) | Pexels License — تجاري بدون إسناد | شبكة شوارع مضيئة من فوق | لقطة تأسيسية طويلة |
+| 14 | `city_night_03_highway_trails.mp4` | 7.8 | [Pexels](https://www.pexels.com/video/dubai-night-aerial-cityscape-with-bright-lights-30495104/) | Pexels License — تجاري بدون إسناد | طريق سريع ليل ومسارات نور | انتقالات وضغط |
+| 15 | `city_night_04_dark_aerial.mp4` | 16.4 | [Pexels](https://www.pexels.com/video/aerial-view-on-street-in-city-at-night-11425422/) | Pexels License — تجاري بدون إسناد | مدينة ليل غامقة من فوق | أجواء سكون/غفلة |
+| 16 | `city_night_05_street_empty.mp4` | 15.5 | [Pexels](https://www.pexels.com/video/quiet-urban-street-at-night-with-sparse-traffic-35387636/) | Pexels License — تجاري بدون إسناد | شارع ليل فاضي بشجر وإنارة | غفلة/وحدة |
+| 17 | `city_night_06_street_cars.mp4` | 6.6 | [Pexels](https://www.pexels.com/video/aerial-night-view-of-quiet-city-street-40183123/) | Pexels License — تجاري بدون إسناد | شارع ليل من فوق وعربيات | انتقالات |
+| 18 | `city_night_07_intersection.mp4` | 30.8 | [Pexels](https://www.pexels.com/video/aerial-view-of-quiet-urban-intersection-at-dusk-36132194/) | Pexels License — تجاري بدون إسناد | تقاطع ليل من فوق | زحام/مدينة |
+| 19 | `city_sky_01_sunset_clouds.mp4` | 6.7 | [Pexels](https://www.pexels.com/video/dramatic-urban-skyline-at-sunset-34398523/) | Pexels License — تجاري بدون إسناد | غروب بسحاب وأفق مدينة | خواتيم/رجاء |
+| 20 | `city_sky_02_sunset_highway.mp4` | 10.5 | [Pexels](https://www.pexels.com/video/stunning-aerial-sunset-over-cityscape-32065570/) | Pexels License — تجاري بدون إسناد | غروب وردي وطريق | خواتيم |
+| 21 | `city_sky_03_dusk_skyline.mp4` | 7.2 | [Pexels](https://www.pexels.com/video/aerial-twilight-urban-cityscape-skyline-38997407/) | Pexels License — تجاري بدون إسناد | أفق مدينة وقت الغروب | مقدمة |
+| 22 | `city_top_01_rooftops_pool.mp4` | 20.8 | [Pexels](https://www.pexels.com/video/top-view-of-buildings-and-houses-in-a-residential-area-12306892/) | Pexels License — تجاري بدون إسناد | مباني من فوق top-down | تأسيس/انتقال |
+| 23 | `city_top_02_rooftops.mp4` | 15.3 | [Pexels](https://www.pexels.com/video/drone-aerial-view-of-urban-rooftops-at-dusk-34030200/) | Pexels License — تجاري بدون إسناد | أسطح من فوق وقت الغروب | تأسيس |
+| 24 | `city_top_03_building_street.mp4` | 7.3 | [Pexels](https://www.pexels.com/video/aerial-view-of-urban-intersection-and-buildings-37873191/) | Pexels License — تجاري بدون إسناد | مبنى وشارع من فوق | انتقال |
+| 25 | `cloud_above_01.mp4` | 18.3 | [Pexels](https://www.pexels.com/video/aerial-view-of-fluffy-clouds-from-above-39803660/) | Pexels License — تجاري بدون إسناد | سحاب من فوق | مقدمات/سما |
+| 26 | `cloud_above_02.mp4` | 14.6 | [Pexels](https://www.pexels.com/video/serene-aerial-view-above-the-clouds-40764821/) | Pexels License — تجاري بدون إسناد | سحاب من فوق | مقدمات |
+| 27 | `cloud_above_03.mp4` | 30.4 | [Pexels](https://www.pexels.com/video/aerial-view-of-majestic-clouds-in-clear-sky-35035402/) | Pexels License — تجاري بدون إسناد | سحاب من فوق | مقدمات |
+| 28 | `night_candle_01_flame.mp4` | 15.3 | [Pexels](https://www.pexels.com/video/19997487/) | Pexels License — تجاري بدون إسناد | شمعة في الضلمة، لهب قريب | أذكار/شمعة |
+| 29 | `home_window_01_light.mp4` | 6.0 | [Pexels](https://www.pexels.com/video/31960017/) | Pexels License — تجاري بدون إسناد | شباك وستارة دانتيل ونور شمس وكرسي | بيت |
+| 30 | `home_window_02_rain.mp4` | 5.1 | [Pexels](https://www.pexels.com/video/12742709/) | Pexels License — تجاري بدون إسناد | مطر على زجاج الشباك وأخضر برة | بيت/مطر |
+| 31 | `home_curtain_01_leaves.mp4` | 10.9 | [Pexels](https://www.pexels.com/video/8516630/) | Pexels License — تجاري بدون إسناد | ستارة خضرا وورق ناشف بيقع | بيت |
+| 32 | `rain_01_railing.mp4` | 13.7 | [Pexels](https://www.pexels.com/video/27590740/) | Pexels License — تجاري بدون إسناد | نقط مطر على درابزين وأرض مبلولة | مطر |
+| 33 | `rain_02_drip_edge.mp4` | 32.3 | [Pexels](https://www.pexels.com/video/26793261/) | Pexels License — تجاري بدون إسناد | مية بتنقط من حرف (سلو موشن) | مطر |
+| 34 | `nature_olive_01_branch.mp4` | 7.0 | [Pexels](https://www.pexels.com/video/11274307/) | Pexels License — تجاري بدون إسناد | فرع زيتون بزيتون أسود | طبيعة |
+| 35 | `nature_forest_01_sun_path.mp4` | 36.9 | [Pexels](https://www.pexels.com/video/27100098/) | Pexels License — تجاري بدون إسناد | طريق جوه الشجر وشعاع شمس وضباب | طبيعة |
+| 36 | `nature_mountain_01_fog_pines.mp4` | 11.8 | [Pexels](https://www.pexels.com/video/33342416/) | Pexels License — تجاري بدون إسناد | جبل وسحاب على صنوبر (درون) | طبيعة/سما |
+| 37 | `nature_fog_01_above_trees.mp4` | 31.6 | [Pexels](https://www.pexels.com/video/28462207/) | Pexels License — تجاري بدون إسناد | ضباب تقيل فوق الشجر | طبيعة/سما |
+| 38 | `home_window_03_plants.mp4` | 10.0 | [Pexels](https://www.pexels.com/video/5823593/) | Pexels License — تجاري بدون إسناد | شباك نباتات وأرجوحة خشب وطوب دافي | بيت |
+| 39 | `home_blinds_01_light.mp4` | 26.3 | [Pexels](https://www.pexels.com/video/5712539/) | Pexels License — تجاري بدون إسناد | نور الشمس من الشباك على الحيطة | بيت/نور |
+| 40 | `home_room_01_lamp.mp4` | 11.3 | [Pexels](https://www.pexels.com/video/19193293/) | Pexels License — تجاري بدون إسناد | أوضة ضلمة بلمبة شغالة جانب الشباك | بيت |
+| 41 | `adhan_01_minaret_sunset.mp4` | 12.4 | [Pexels](https://www.pexels.com/video/18090309/) | Pexels License — تجاري بدون إسناد | مئذنة وقبة جامع سيلويت على غروب وطيور | أذكار/جامع |
+| 42 | `smoke_01_wisp_sky.mp4` | 10.0 | [Pexels](https://www.pexels.com/video/35853514/) | Pexels License — تجاري بدون إسناد | دخان بخور طالع رفيع على سما غائمة | أذكار/بخور |
+| 43 | `sky_01_dramatic_clouds.mp4` | 19.8 | [Pexels](https://www.pexels.com/video/38735389/) | Pexels License — تجاري بدون إسناد | سحاب تقيل ودراماتيكي وقت الغروب | سما |
+| 44 | `sky_02_sunset_water.mp4` | 15.0 | [Pexels](https://www.pexels.com/video/32523863/) | Pexels License — تجاري بدون إسناد | غروب على ماية سايبة بلمعة | سما/فجر |
+| 45 | `dawn_01_field_sunrise.mp4` | 22.1 | [Pexels](https://www.pexels.com/video/28925348/) | Pexels License — تجاري بدون إسناد | شروق على أرض خضرا وبيوت بعيدة | فجر/طبيعة |
+| 46 | `mosq_ext_08_domes_crescent.mp4` | 17.4 | [Pexels](https://www.pexels.com/video/5973393/) | Pexels License — تجاري بدون إسناد | قباب جامع كبيرة والهلال فوقها | جامع/أذكار |
+| 47 | `road_01_desert_sunset.mp4` | 8.6 | [Pexels](https://www.pexels.com/video/26609644/) | Pexels License — تجاري بدون إسناد | طريق صحراوي على غروب وشجر | طريق/طبيعة |
+| 48 | `door_01_red_old.mp4` | 14.0 | [Pexels](https://www.pexels.com/video/7318813/) | Pexels License — تجاري بدون إسناد | باب أحمر قديم بمقابض نحاس وزخرفة | طريق/باب |
+| 49 | `nature_wheat_01_close.mp4` | 13.8 | [Pexels](https://www.pexels.com/video/8745480/) | Pexels License — تجاري بدون إسناد | سنابل قمح قريبة والريح بتحركها | طبيعة |
+| 50 | `nature_field_01_trees.mp4` | 31.9 | [Pexels](https://www.pexels.com/video/18143858/) | Pexels License — تجاري بدون إسناد | أرض خضرا وشجر ونور شمس من ورا | طبيعة |
+| 51 | `street_01_night_wet.mp4` | 9.1 | [Pexels](https://www.pexels.com/video/35153704/) | Pexels License — تجاري بدون إسناد | شارع ليل مبلول وانعكاس نور برتقالي | طريق ليل |
+| 52 | `nature_tree_01_autumn_sky.mp4` | 11.3 | [Pexels](https://www.pexels.com/video/29486042/) | Pexels License — تجاري بدون إسناد | شجرة بخريف على سما رمادية | طبيعة |
+| 53 | `nature_branch_01_yellow_leaves.mp4` | 8.5 | [Pexels](https://www.pexels.com/video/34807070/) | Pexels License — تجاري بدون إسناد | فرع من غير ورق وورق أصفر | طبيعة |
+| 54 | `sky_03_calm_horizon.mp4` | 7.0 | [Pexels](https://www.pexels.com/video/38885987/) | Pexels License — تجاري بدون إسناد | أفق بحر/نهر هادي وسما رمادية | سما |
+| 55 | `nature_river_01_rocks.mp4` | 14.4 | [Pexels](https://www.pexels.com/video/15446144/) | Pexels License — تجاري بدون إسناد | نهر جاري بين صخور وجبال تلج | طبيعة |
+| 56 | `nature_river_02_aerial.mp4` | 14.5 | [Pexels](https://www.pexels.com/video/38396376/) | Pexels License — تجاري بدون إسناد | نهر من فوق بمراكب وخضرة | طبيعة |
+| 57 | `nature_grass_01_wind_clouds.mp4` | 19.1 | [Pexels](https://www.pexels.com/video/19270283/) | Pexels License — تجاري بدون إسناد | نجيل بيتحرك مع الريح وسحاب غامق | طبيعة/سما |
+| 58 | `nature_forest_02_dark_road.mp4` | 17.6 | [Pexels](https://www.pexels.com/video/19157965/) | Pexels License — تجاري بدون إسناد | طريق ضلمة وسط شجر ونور بعيد | طبيعة/طريق |
+| 59 | `nature_forest_03_misty.mp4` | 41.3 | [Pexels](https://www.pexels.com/video/20087585/) | Pexels License — تجاري بدون إسناد | شجر من غير ورق في ضباب | طبيعة |
+| 60 | `sky_04_trees_lookup.mp4` | 10.7 | [Pexels](https://www.pexels.com/video/37406432/) | Pexels License — تجاري بدون إسناد | بص لفوق: شجر أخضر على سما زرقا | سما/طبيعة |
 
 ## ملاحظات
 
