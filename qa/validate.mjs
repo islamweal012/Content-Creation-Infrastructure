@@ -164,5 +164,13 @@ try {
   }
 } catch (e) { errs.push('manifest check failed: ' + e.message); }
 
+
+// أي حكم بصري لازم يكون معاه عدد الفريمات المفحوصة (وإلا حكم من فريم واحد)
+for (const r of led.rows) {
+  if (r.pattern && r.pattern.kind === 'manual' && /بصري|فريم|لقطة|إيد|ملامح|كادر/.test((r.pattern.gate_step || '') + r.title)) {
+    if (!('frames_checked' in r)) errs.push(`${r.rule_id}: visual judgment without frames_checked field`);
+  }
+}
+
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 console.log(`ok: ${led.rows.length} rows`, JSON.stringify(counts));
