@@ -2698,7 +2698,7 @@
    "source": "Library/errors.md#P/20",
    "date": "١٩ ديسمبر ٢٠٢٦",
    "example": "٣ كليبات «آمنة» في حلقة مرفوضة بالعين: إيد ست بأظافر لمّاعة · إيد ست بأظافر مدببة · وشوش من ٢٫٦ ث",
-   "check": "node qa/allowlist_gate.mjs --clips <list.txt|manifest.json> (المقارنة على md5 + المسار + الـaliases)",
+   "check": "node qa/allowlist_gate.mjs --clips <list.txt|manifest.json> (المقارنة على md5 + المسار + الـaliases) · و`qa/gate.mjs` بيفحص **البصمات المحظورة** تلقائيًا من `qa/blocked-shots.json` (مسافة ≤ ١٢ = BLOCK) + **إضاءة نيون/وردية مشبعة > ٣٪ = WARN**",
    "family": "process",
    "status": "active"
   },
