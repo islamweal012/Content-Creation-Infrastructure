@@ -2612,12 +2612,28 @@
    "check": "frame review of every shot in judgement-day / raqa'iq scenes against the banned list",
    "family": "manual",
    "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-S-06",
+   "group": "فحص اللقطات",
+   "title": "اسم الكليب مش دليل على محتواه — مشهد ديني يتأكد من ٣ فريمات",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "أي كليب اسمه بيوعد بمشهد ديني: ٣ فريمات على الأقل قبل التسجيل؛ الاسم مش دليل"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#S/6",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "city_mosques = كنيس يهودي (كيباه وتاليت) · mosque_chandelier = مطر على زجاج",
+   "check": "frame review (>=3 frames) for any clip whose name promises a religious scene",
+   "family": "visual_manual",
+   "frames_checked": null
   }
  ],
  "counts": {
-  "total": 154,
+  "total": 155,
   "by_severity": {
-   "BLOCK": 134,
+   "BLOCK": 135,
    "VOID": 9,
    "ARCHIVE": 11
   },
@@ -2641,4 +2657,4 @@
    "process": 2
   }
  }
-}6. **اسم الكليب مش دليل على محتواه — أي كليب اسمه بيوعد بمشهد ديني يتأكد من ٣ فريمات قبل التسجيل** — `city_mosques` طلع **مشهد كنيس يهودي** (راجل بكيباه وتاليت) مش جامع، و`mosque_chandelier` طلع **مطر على زجاج** مفيش نجفة ولا جامع. الاتنين اتسجلوا «آمن» على الاسم. (١٩ ديسمبر ٢٠٢٦) — `rule_id: ERR-S-06`
+}
