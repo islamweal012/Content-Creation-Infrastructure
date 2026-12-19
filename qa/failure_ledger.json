@@ -2207,12 +2207,42 @@
    "example": "26_mosque_arches فيها لوحة خط ويافطة «HANİFE HATUN CAMİİ»",
    "check": "qa/burned_text.mjs --clip <clip> (OCR + human confirm)",
    "family": "gate_item"
+  },
+  {
+   "rule_id": "ERR-S-01",
+   "group": "فحص اللقطات",
+   "title": "فحص اللقطات على الفريم بالحجم الكامل، مش على الثمبنيل",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "فتح كل لقطة على الفريم الكامل ومراجعتها قبل الاختيار — العلامات المحفورة والستيكرات والنص اللاتيني الباهت مش بيبانوا في الثمبنيل"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#S",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "BUDGET · Steadfast محفورة · أوراق نقدية بنص لاتيني · زجاجات كحول",
+   "check": "human full-frame review at clip selection",
+   "family": "manual"
+  },
+  {
+   "rule_id": "ERR-S-02",
+   "group": "فحص اللقطات",
+   "title": "العلامة التجارية أو النص الأجنبي في لقطة = رفض اللقطة، مش تغطيتها",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "علامة تجارية أو نص أجنبي في لقطة → رفض اللقطة (زي النص العربي المحروق)"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#S",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "علامة تجارية أو نص أجنبي ظاهر في لقطة",
+   "check": "qa/burned_text.mjs --clip <clip> --reject-on brand,foreign_text",
+   "family": "gate_item"
   }
  ],
  "counts": {
-  "total": 134,
+  "total": 136,
   "by_severity": {
-   "BLOCK": 115,
+   "BLOCK": 117,
    "VOID": 8,
    "ARCHIVE": 11
   },
