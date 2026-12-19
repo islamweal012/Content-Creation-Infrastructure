@@ -67,5 +67,24 @@ function grabLast(logText) {
   return nums.length ? Math.max(...nums) : null;
 }
 
+
+// المنطقة الآمنة: أي إحداثي رأسي ١٤٠٠–١٩٩٩ (غير ١٩٢٠ = ارتفاع الفريم) في بند «المنطقة الآمنة»
+// لازم يكون من أرقام قرار ٢٦٢. وأرقام قرار ٢٥٢ الملغية ممنوعة في المكتبة كلها.
+try {
+  const log2 = ar2en(fs.readFileSync('Library/decisions-log.md', 'utf8'));
+  const row262 = (log2.match(/^\| 262 \|.*$/m) || [''])[0];
+  const allowed = new Set(row262.match(/\d{4}/g) || []);
+  const chk = ar2en(fs.readFileSync('Library/checklist.md', 'utf8'));
+  const banned = ['1300', '1180', '1785', '1660'];
+  for (const line of chk.split('\n')) {
+    if (!line.includes('المنطقة الآمنة')) continue;
+    for (const b of banned) if (line.includes(b)) errs.push(`voided safe-area number ${b} still in checklist: ${line.slice(0, 60)}`);
+    for (const num of (line.match(/\d{4}/g) || [])) {
+      const n = Number(num);
+      if (n >= 1400 && n <= 1999 && n !== 1920 && !allowed.has(num)) errs.push(`safe-area coordinate ${num} not in confirmed decision 262: ${line.slice(0, 60)}`);
+    }
+  }
+} catch (e) { errs.push('safe-area check failed: ' + e.message); }
+
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 console.log(`ok: ${led.rows.length} rows`, JSON.stringify(counts));
