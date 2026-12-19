@@ -220,7 +220,7 @@
    "severity": "BLOCK",
    "source": "Library/errors.md#T/2",
    "date": "1 و3 ديسمبر",
-   "example": "٠:٣٥ اختلاف الكلام المكتوب عن المنطوق",
+   "example": "٠:٣٥ اختلاف الكلام المكتوب عن المنطوق · حادثة ١٩ ديسمبر ٢٠٢٦: «أي رب» مكتوبة بدل «أي ربي» — النص على الشاشة لازم يطابق المنطوق بالحرف، والفحص الآلي بيقارن النص بالتفريغ.",
    "check": "qa/transcript_diff.mjs --script <script> --transcript <asr.json>",
    "family": "transcript_vs_script",
    "decision_ref": null
@@ -594,7 +594,7 @@
    "severity": "BLOCK",
    "source": "Library/errors.md#V/4",
    "date": "3 و4 ديسمبر",
-   "example": "الفيديو مقطع والشاشة بتقلب سودة · الفيديو بيقطع",
+   "example": "الفيديو مقطع والشاشة بتقلب سودة · الفيديو بيقطع · حادثة ١٩ ديسمبر ٢٠٢٦: ثانية ٠٠:١٤–٠٠:١٦ بمتوسط لمعان ٦٫٥٩ (اسلام رفضها) — الفحص بقى متوسط اللمعان لكل ثانية، وأي ثانية mean < ٢٠ (ما عدا الـfade الأخير) = FAIL مع التوقيت والرقم.",
    "check": "ffmpeg -vf blackdetect=d=0.1",
    "family": "black_frames",
    "decision_ref": null
@@ -2478,7 +2478,7 @@
    "severity": "VOID",
    "source": "Library/errors.md#V",
    "date": "١٩ ديسمبر ٢٠٢٦",
-   "example": "كارت حلقة ١: «تم الاشتراك» بدل «اشترك»",
+   "example": "كارت حلقة ١: «تم الاشتراك» بدل «اشترك» · حادثة ١٩ ديسمبر ٢٠٢٦: الزرار فضل أحمر بعد الضغط في كارت النهاية — المعتمد: رمادي غامق #272727 بنص أبيض «تم الاشتراك ✓» + جرس أبيض، والفحص بقياس متوسط RGB في مستطيل الزرار بعد الضغط بعشر فريمات (gate.mjs).",
    "check": "qa/endcard_text.mjs --expect \"اشترك\"",
    "family": "gate_item",
    "frames_checked": null,
@@ -2497,7 +2497,7 @@
    "severity": "BLOCK",
    "source": "Library/errors.md",
    "date": "١٩ ديسمبر ٢٠٢٦",
-   "example": "20488159 في الهوك وفي الكارت · 8426053 في سطر ٨ وسطر ١٠",
+   "example": "20488159 في الهوك وفي الكارت · 8426053 في سطر ٨ وسطر ١٠ · حادثة ١٩ ديسمبر ٢٠٢٦: لقطات مكررة من حلقة v17e + تكرار جوه نفس الحلقة — الفحص بقى بصمة dHash لكل لقطة: أي hamming ≤ ١٠ جوه الحلقة أو ضد آخر ٥ حلقات = FAIL (gate.mjs --hashes).",
    "check": "python qa/python/repeat_check.py <episode_manifest> --within-episode",
    "family": "visual_manual",
    "frames_checked": null
