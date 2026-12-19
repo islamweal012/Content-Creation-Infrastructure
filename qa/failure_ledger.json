@@ -2299,12 +2299,44 @@
    "example": "إنستجرام: هاشتاج مضاف من المحرر · Share مش بينشر · كابشن متكرر",
    "check": "follow the recorded runbook",
    "family": "publish_ops"
+  },
+  {
+   "rule_id": "ERR-S-03",
+   "group": "فحص اللقطات",
+   "title": "الاسم مش دليل — الملف هو الدليل",
+   "pattern": {
+    "kind": "phash_dedup",
+    "target": "shots",
+    "require": "md5 on file + dhash distance <= 6 vs last 5 episodes = BLOCK; missing file/hash = «متحققش» not PASS"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#S",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "٥ مصادر مكررة بالأسماء · ١٢ مصدر و٢٠ استخدام زايد بالملفات · تبديل خلق تكرار dhash ٢",
+   "check": "python qa/python/repeat_check.py <shots_dir>",
+   "family": "duplicate_shot"
+  },
+  {
+   "rule_id": "ERR-S-04",
+   "group": "فحص اللقطات",
+   "title": "حتى الإصلاح محتاج فحص بعد",
+   "pattern": {
+    "kind": "phash_dedup",
+    "target": "shots",
+    "require": "re-run repeat_check after any shot swap/replacement before render"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#S",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "٥ مصادر مكررة بالأسماء · ١٢ مصدر و٢٠ استخدام زايد بالملفات · تبديل خلق تكرار dhash ٢",
+   "check": "python qa/python/repeat_check.py <shots_dir> --after-swap",
+   "family": "duplicate_shot"
   }
  ],
  "counts": {
-  "total": 140,
+  "total": 142,
   "by_severity": {
-   "BLOCK": 121,
+   "BLOCK": 123,
    "VOID": 8,
    "ARCHIVE": 11
   },
