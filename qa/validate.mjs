@@ -232,7 +232,7 @@ try {
 // المواصفة تطابق plan.md بند ٢٠٩ عنصر بعنصر
 try {
   const ec = fs.readFileSync('Library/endcard-spec.md', 'utf8');
-  for (const [needle, why] of [['زاد في دقيقة', 'channel name (268)'], ['ليصلك زاد جديد كل يوم', 'promise line'], ['ابعته لحد', 'share button'], ['سؤال القفلة', 'closing question']]) {
+  for (const [needle, why] of [['زاد في دقيقة', 'channel name (268)'], ['الترتيب (من فوق لتحت)', 'element order (269)'], ['ليصلك زاد جديد كل يوم', 'promise line'], ['ابعته لحد', 'share button'], ['سؤال القفلة', 'closing question']]) {
     if (!ec.includes(needle)) errs.push(`endcard-spec missing «${needle}» — ${why}`);
   }
 } catch (e) { errs.push('endcard elements check failed: ' + e.message); }
