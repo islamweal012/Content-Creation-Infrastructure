@@ -22,7 +22,7 @@ for (const g of groups) {
 const logFiles = ['Library/decisions-log.md', ...fs.readdirSync('Library/decisions').filter(f => f.endsWith('.md')).map(f => 'Library/decisions/' + f)];
 const log = logFiles.map(f => ar2en(fs.readFileSync(f, 'utf8'))).join('\n');
 const decs = [...log.matchAll(/^\| (\d+) \|/gm)].map((m) => Number(m[1]));
-const lastDec = decs.length ? Math.max(...decs) : 0;
+const lastDec = decs.length; // عدد القرارات المسجلة (مش آخر رقم — بعد التنظيف بقى فيه فراغات في الترقيم)
 // توزيع حالات القرارات (void/partial/superseded/merged) — بيتحسب من الصفوف نفسها، مفيش رقم بالإيد
 const rowLines = log.split('\n').filter((l) => /^\| \d+ \|/.test(l));
 const tally = { void: 0, partial: 0, superseded: 0, merged: 0 };

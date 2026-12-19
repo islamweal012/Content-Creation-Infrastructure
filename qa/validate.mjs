@@ -59,7 +59,7 @@ try {
   const lastDec = grabLast(log);
   if (items === null || dec === null || errsN === null) errs.push('counts.md: numbers not found');
   if (errsN !== null && errsN !== led.rows.length) errs.push(`counts.md errors ${errsN} != ledger rows ${led.rows.length}`);
-  if (lastDec !== null && dec !== null && dec !== lastDec) errs.push(`counts.md decisions ${dec} != last decision row ${lastDec}`);
+  if (dec !== null && dec !== log.split('\n').filter((l) => /^\| \d+ \|/.test(l)).length) errs.push(`counts.md decisions ${dec} != عدد صفوف القرارات`);
 } catch (e) { errs.push('counts.md unreadable: ' + e.message); }
 
 function grabLast(logText) {
