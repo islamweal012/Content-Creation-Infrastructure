@@ -240,41 +240,58 @@ try {
   const shots = [0, ...cuts, dur - 0.3];
   const mids = [];
   for (let i = 0; i < shots.length - 1; i++) mids.push((shots[i] + shots[i + 1]) / 2);
-  // الفريم الغامق (mean < ٢٥) بصمته بلا معلومة — بتتصادم مع أي مشهد ليلي، فبيتستبعد
-  const hashes = mids.map((t) => {
-    try {
-      const g = rawGray(video, t, 64, 64);
-      let sum = 0;
-      for (let k = 0; k < g.length; k++) sum += g[k];
-      return { t, mean: sum / g.length, h: dHash(rawGray(video, t, 9, 8)) };
-    } catch { return null; }
-  }).filter(Boolean).filter((o) => o.mean >= 25);
-  const darkSkipped = mids.length - hashes.length;
+  // الفريم «الفاضي» (قليل التفاصيل) بصمته بلا معلومة — مش الفريم الغامق.
+  // المعيار: std < ١٢ أو p95 < ٤٠. ولو فريم الشوت فاضي، بنسحب فريم تاني من نفس الشوت.
+  const detail = (t) => {
+    const g = rawGray(video, t, 64, 64);
+    let sum = 0;
+    for (let k = 0; k < g.length; k++) sum += g[k];
+    const mean = sum / g.length;
+    let sum2 = 0;
+    for (let k = 0; k < g.length; k++) { const d = g[k] - mean; sum2 += d * d; }
+    const sorted = Array.from(g).sort((a, b) => a - b);
+    const p95 = sorted[Math.floor(0.95 * (sorted.length - 1))];
+    return { mean, std: Math.sqrt(sum2 / g.length), p95, ok: Math.sqrt(sum2 / g.length) >= 12 && p95 >= 40 };
+  };
+  let replaced = 0, excluded = 0;
+  const hashes = [];
+  for (let i = 0; i < shots.length - 1; i++) {
+    const a = shots[i], span = shots[i + 1] - shots[i];
+    const cands = [0.5, 0.3, 0.7, 0.15, 0.85].map((f) => a + f * span);
+    let picked = null;
+    for (let c = 0; c < cands.length; c++) {
+      try {
+        const d = detail(cands[c]);
+        if (d.ok) { picked = { t: cands[c], mean: d.mean, h: dHash(rawGray(video, cands[c], 9, 8)) }; if (c > 0) replaced++; break; }
+      } catch { /* فريم فشل */ }
+    }
+    if (picked) hashes.push(picked); else excluded++;
+  }
+  const darkSkipped = excluded;
   let worstIn = 999, worstPair = '';
   for (let i = 0; i < hashes.length; i++) {
     for (let j = i + 1; j < hashes.length; j++) {
-      if (Math.abs(hashes[i].mean - hashes[j].mean) > 25) continue; // لمعان مختلف = مش نفس اللقطة
       const d = hamming(hashes[i].h, hashes[j].h);
       if (d < worstIn) { worstIn = d; worstPair = `${hashes[i].t.toFixed(1)}s/${hashes[j].t.toFixed(1)}s`; }
     }
   }
   const inDup = hashes.length > 1 && worstIn <= 10;
-  add(!inDup, 'تكرار جوه الحلقة (أقل مسافة hamming)', (hashes.length > 1 ? `${worstIn} (${worstPair})` : 'لقطة واحدة') + ` · ${hashes.length} لقطة · ${darkSkipped} فريم غامق مستبعد`);
+  add(!inDup, 'تكرار جوه الحلقة (أقل مسافة hamming)', (hashes.length > 1 ? `${worstIn} (${worstPair})` : 'لقطة واحدة') + ` · ${hashes.length} لقطة · ${replaced} فريم اتبدل · ${excluded} فريم اتستبعد لقلة التفاصيل`);
   if (hashRef && fs.existsSync(hashRef)) {
     const ref = JSON.parse(fs.readFileSync(hashRef, 'utf8'));
-    let best = 999, bestName = '';
+    let best = 999, bestName = '', bestPair = '';
     const selfName = arg('--name');
     for (const ep of ref.episodes || []) {
       if (selfName && ep.name === selfName) continue; // مقارنة الحلقة بنفسها = ٠ دايمًا
       for (const rh of ep.hashes || []) {
         for (const h of hashes) {
           const d = hamming(h.h, rh);
-          if (d < best) { best = d; bestName = ep.name || ep.id || '?'; }
+          if (d < best) { best = d; bestName = ep.name || ep.id || '?'; bestPair = `شوتنا @${h.t.toFixed(1)}s`; }
         }
       }
     }
     if (best === 999) add(false, 'تكرار ضد آخر ٥ حلقات (أقل مسافة hamming)', 'المرجع فاضي — مفيش بصمات مسجلة');
-    else add(best > 10, 'تكرار ضد آخر ٥ حلقات (أقل مسافة hamming)', `${best} (${bestName}) · ${hashes.length} لقطة · ${darkSkipped} فريم غامق مستبعد`);
+    else add(best > 10, 'تكرار ضد آخر ٥ حلقات (أقل مسافة hamming)', `${best} (${bestName} · ${bestPair}) · ${hashes.length} لقطة · ${replaced} فريم اتبدل · ${excluded} فريم اتستبعد لقلة التفاصيل`);
   } else {
     add(false, 'تكرار ضد آخر ٥ حلقات', 'مفيش ملف بصمات --hashes');
   }
