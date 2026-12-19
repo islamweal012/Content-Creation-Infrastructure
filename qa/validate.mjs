@@ -172,5 +172,22 @@ for (const r of led.rows) {
   }
 }
 
+
+// allow-list الكليبات: «آمن» من غير md5 أو فريم الحكم = فشل
+try {
+  const md = fs.readFileSync('Library/clips-allowlist.md', 'utf8');
+  const VALID = new Set(['آمن', 'مرفوض', 'غير مفحوص']);
+  md.split('\n').forEach((line, i) => {
+    if (!/^\| [^|]+ \|/.test(line) || line.includes('---') || line.includes('| الكليب |')) return;
+    const c = line.trim().strip ? null : line.trim().split('|').slice(1, -1).map((x) => x.trim());
+    if (!c || c.length < 7) return;
+    const [clip, md5, dhash, status, frame] = c;
+    if (!VALID.has(status)) errs.push(`clips-allowlist:${i + 1}: bad status «${status}» for ${clip}`);
+    if (status === 'آمن' && (!/^[0-9a-f]{32}$/.test(md5) || !frame)) {
+      errs.push(`clips-allowlist:${i + 1}: ${clip} marked آمن without md5/frame evidence`);
+    }
+  });
+} catch (e) { if (!/ENOENT/.test(e.message)) errs.push('allowlist check failed: ' + e.message); }
+
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 console.log(`ok: ${led.rows.length} rows`, JSON.stringify(counts));
