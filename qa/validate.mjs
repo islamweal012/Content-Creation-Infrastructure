@@ -205,5 +205,16 @@ try {
   if (!r.includes('allowlist_gate')) errs.push('render_episode.py does not call the allowlist gate (ERR-P-20)');
 } catch (e) { if (!/ENOENT/.test(e.message)) errs.push('render gate check failed: ' + e.message); }
 
+
+// كارت النهاية: المواصفة الرسمية موجودة، والـspec مش بيقول لوجو
+try {
+  if (!fs.existsSync('Library/endcard-spec.md')) errs.push('missing Library/endcard-spec.md (single source for the end card)');
+  const ec = fs.readFileSync('Library/endcard-spec.md', 'utf8');
+  if (!ec.includes('«ليصلك زاد جديد كل يوم»')) errs.push('endcard-spec: promise line missing/incorrect');
+  if (!ec.includes('ممنوع تمامًا')) errs.push('endcard-spec: logo prohibition missing');
+  const sp = fs.readFileSync('spec-zad-style-v1.md', 'utf8');
+  if (!sp.includes('endcard-spec.md')) errs.push('spec-zad-style-v1.md must point at Library/endcard-spec.md');
+} catch (e) { errs.push('endcard check failed: ' + e.message); }
+
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 console.log(`ok: ${led.rows.length} rows`, JSON.stringify(counts));
