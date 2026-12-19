@@ -2449,12 +2449,46 @@
    "family": "visual_manual",
    "frames_checked": null,
    "clip": "8069057, 4630696"
+  },
+  {
+   "rule_id": "ERR-V-31",
+   "group": "الفيديو والرندرة",
+   "title": "ست في الكادر (وش / بروفايل / سيلويت / إيد)",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "أي كادر فيه ست (وش/بروفايل/سيلويت/إيد) = BLOCK؛ السيلويت مش تبرير — البروفايل والشعر والإيد كفاية لتحديد النوع"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "كارت نهاية حلقة ١: شعر في كعكة · نضارة · بروفايل أنثوي · إيد رفيعة",
+   "check": "frame review: clip + frame number + the element that identified gender",
+   "family": "visual_manual",
+   "frames_checked": null,
+   "clip": "حلقة ١ — كارت النهاية"
+  },
+  {
+   "rule_id": "ERR-V-32",
+   "group": "الفيديو والرندرة",
+   "title": "نص زرار غلط في كارت النهاية",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "النص الثابت في كارت النهاية يطابق القالب حرفيًا — زرار الاشتراك «اشترك» مش «تم الاشتراك»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "كارت حلقة ١: «تم الاشتراك» بدل «اشترك»",
+   "check": "qa/endcard_text.mjs --expect \"اشترك\"",
+   "family": "gate_item",
+   "frames_checked": null,
+   "clip": "حلقة ١"
   }
  ],
  "counts": {
-  "total": 144,
+  "total": 146,
   "by_severity": {
-   "BLOCK": 125,
+   "BLOCK": 127,
    "VOID": 8,
    "ARCHIVE": 11
   },
