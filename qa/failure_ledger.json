@@ -2537,23 +2537,39 @@
   {
    "rule_id": "ERR-P-20",
    "group": "النشر والمنصات",
-   "title": "مكتبتين كليبات في نفس القناة",
+   "title": "كليب بيدخل البناء من غير تسجيل",
    "pattern": {
     "kind": "gate_item",
-    "gate": "مصدر الكليبات الوحيد Library/clips-allowlist.md بحالة «آمن»؛ أي كليب برّه = BLOCK"
+    "gate": "أي كليب يدخل الرندر لازم يكون متسجل «آمن» في Library/clips-allowlist.md ومعاه مسار الفريم؛ source_type: library-clip|stock|generated-still"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#P/20",
    "date": "١٩ ديسمبر ٢٠٢٦",
-   "example": "الباني بياخد من ستوك (4630696 · 4630689 · 10505854) والفحص على مكتبة القناة (١٣٣ كليب)",
+   "example": "٣ كليبات «آمنة» في حلقة مرفوضة بالعين: إيد ست بأظافر لمّاعة · إيد ست بأظافر مدببة · وشوش من ٢٫٦ ث",
    "check": "qa/allowlist_gate.mjs --episode <manifest>",
    "family": "process"
+  },
+  {
+   "rule_id": "ERR-P-21",
+   "group": "النشر والمنصات",
+   "title": "ناس في الكليب",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "شخص أو اتنين صغيرين بدون ملامح = مسموح؛ ٣ أفراد أو أكتر = BLOCK؛ استثناء «رجالة بس واضحين» يتسجل سببه"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#P/21",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "1_mosque_trees: ٨ أفراد → مرفوض · 34_sunrise: شخص بعيد بلا وش → مسموح",
+   "check": "frame review: count people per frame + evidence",
+   "family": "visual_manual",
+   "frames_checked": null
   }
  ],
  "counts": {
-  "total": 150,
+  "total": 151,
   "by_severity": {
-   "BLOCK": 130,
+   "BLOCK": 131,
    "VOID": 9,
    "ARCHIVE": 11
   },
