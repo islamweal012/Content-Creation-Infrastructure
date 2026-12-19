@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // يقرا ملفات SFX التلاتة ويحدّث سطر الأعداد في Library/counts.md.
-// بيفشل بـexit 1 لو المجموع مش ٣٢٠ (قرار ٢٨٤).
+// بيفشل بـexit 1 لو المجموع مش ٣٢١ (قرار ٢٨٤ — بعد إضافة جرس الاشتراك).
 import fs from 'node:fs';
 const en2ar = (n) => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
 const files = {
@@ -24,7 +24,7 @@ if (!/^\| \*\*أصوات SFX.*$/m.test(md)) {
 }
 fs.writeFileSync('Library/counts.md', md);
 console.log(JSON.stringify({ ...c, total }));
-if (total !== 320) {
-  console.error(`SFX total ${total} != 320`);
+if (total !== 321) {
+  console.error(`SFX total ${total} != 321`);
   process.exit(1);
 }
