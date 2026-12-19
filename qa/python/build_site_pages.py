@@ -165,7 +165,7 @@ def main():
 <div class="card"><h3>النشر</h3><p class="meta">ممنوع أي نشر أو جدولة تلقائية. النشر من اسلام نفسه بعد مراجعته (قرار ٢٨٢). Buffer مسودات فقط أو مؤجل.</p></div>
 <div class="card"><h3>الراوي والصوت</h3><p class="meta">الراوي Sadaltager بتجربة على حلقتين (٢٧٧) · صوت الراوي −١٦ LUFS والماستر −١٤ LUFS (٢٧٨).</p></div>
 <div class="card"><h3>الهوية</h3><p class="meta">اللوجو الرسمي <code>logo_512.png</code> بمقاس ١٥٠px أعلى المنتصف قبل الختام بس · مفيش إطار ذهبي · شريط تقدم متحرك (٢٨٣ · ٢٢٧).</p></div>
-<div class="card"><h3>المؤثرات الصوتية</h3><p class="meta">SFX Kit (CC0) بتصنيف ثلاثي: ٥٨ مسموح افتراضيًا · ٧٢ سياقي · ١٩٠ ممنوع = ٣٢٠ (٢٨٤).</p></div>
+<div class="card"><h3>المؤثرات الصوتية</h3><p class="meta">SFX Kit (CC0) بتصنيف ثلاثي: ٥٩ مسموح افتراضيًا · ٧٢ سياقي · ١٩٠ ممنوع = ٣٢١ (٢٨٤).</p></div>
 """
     state += TAIL
     (out / 'state.html').write_text(state, encoding='utf-8')
