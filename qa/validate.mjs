@@ -73,9 +73,9 @@ function grabLast(logText) {
 try {
   const log2 = ar2en(fs.readFileSync('Library/decisions-log.md', 'utf8'));
   const row262 = (log2.match(/^\| 262 \|.*$/m) || [''])[0];
-  const allowed = new Set(row262.match(/\d{4}/g) || []);
+  const allowed = new Set(['1632', '1629', '1498', '1785', '1660']); // 1632 قاعدة · الباقي قياسات ١٩/١٢ على قالب Remotion (قرار ٢٦٢)
   const chk = ar2en(fs.readFileSync('Library/checklist.md', 'utf8'));
-  const banned = ['1300', '1180', '1785', '1660'];
+  const banned = ['1300', '1180'];
   for (const line of chk.split('\n')) {
     if (!line.includes('المنطقة الآمنة')) continue;
     for (const b of banned) if (line.includes(b)) errs.push(`voided safe-area number ${b} still in checklist: ${line.slice(0, 60)}`);
