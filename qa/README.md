@@ -17,7 +17,8 @@ qa/
     ├── gate.py           gate_v2 — البوابة الكاملة (pre/record/audio/index/post/report/review/stats)
     ├── shots.py          بصمات اللقطات
     ├── gemini_client.py  عميل الموديل (المفتاح من الفولت وقت التشغيل)
-    └── ledger.py         سجل النتائج
+    ├── ledger.py         سجل النتائج
+    └── repeat_check.py   تكرار اللقطات (md5 + dhash ≤ ٦)
 ```
 
 **قاعدة:** مفيش مجلد تاني باسم قريب (`QA/` اتشال). أي ملف بيسكن هنا بس.
