@@ -142,6 +142,7 @@ def pick_replacement(pool_dir, used_hashes, banned_names, prefer=None):
 
 
 def cmd_pre(a):
+    preflight_ledger(verbose=not getattr(a, "quiet", False))
     cache = load_json(CACHE, {})
     store = load_json(a.store, {"version": 1, "episodes": []})
     spec, segments = load_spec(a.spec)
@@ -552,7 +553,7 @@ CHECK_ITEMS = [
     ("a_visual_match", "مطابقة الشوت للكلام والجو",
      "أي لقطة نهار على كلام ليلي، أو شوت بره السياق، أو نص/لافتة إنجليزية في الخلفية = FAIL."),
     ("b_sharia_visual", "الضوابط الشرعية والبصرية",
-     "ستات قريبة، شخص من غير تيشيرت، ألوان نيون، لوجو قناة تانية، كابشن محروق من مصدر خارجي = FAIL."),
+     "الوش نفسه مش مخالفة — ست أو راجل أو ولد بملامحهم مسموح (قرار ٣٠٢). FAIL بس على: لبس مخالف/عاري/ضيق فاضح · تبرّج لافت · رقص أو إغراء · كلوز-أب على وش ست · الست محور اللقطة · علامات على الرجالة (حلق/أسورة/إكسسوار) · تجسيد الأنبياء والصحابة والله · ألوان نيون · لوجو قناة تانية · كابشن محروق من مصدر خارجي."),
     ("c_caption_match", "مطابقة الكابشن للصوت حرفيًا",
      "أي كلمة مكتوبة غلط، أو معنى معكوس، أو سبق/تأخر مزامنة، أو كلام مقصوص من الجوانب، أو حديث من غير «» أو تشكيل = FAIL."),
     ("d_audio_quality", "جودة الصوت",
@@ -630,6 +631,7 @@ def build_prompt(spec, segments, platform):
 
 
 def cmd_post(a):
+    preflight_ledger()
     import gemini_client as G
     G.init(a.key_file)
     spec, segments = load_spec(a.spec)
@@ -758,6 +760,99 @@ def cmd_cleanplate(a):
         for p in problems:
             print(" - %s" % p)
     return 0 if ok else 1
+
+# ============ الليدجر: قراءة وقت التشغيل، fail closed، والقرارات الملغية ============
+
+LEDGER = os.path.join(HERE, "..", "failure_ledger.json")
+
+
+def _ar2en(s):
+    return re.sub("[٠-٩]", lambda m: str("٠١٢٣٤٥٦٧٨٩".index(m.group(0))), str(s))
+
+
+def load_ledger():
+    """يقرا qa/failure_ledger.json من الريبو وقت الفحص. مفيش كاش ومفيش نسخة مخزّنة.
+    لو الملف مش موجود أو مش مقروء أو مش صالح → البوابة تتوقف (fail closed)."""
+    path = os.path.abspath(LEDGER)
+    if not os.path.exists(path):
+        raise SystemExit("BLOCK — دفتر الأخطاء مش موجود: %s (البوابة ما بتكملش بقواعد قديمة)" % path)
+    try:
+        with open(path, encoding="utf-8") as fh:
+            d = json.load(fh)
+    except Exception as e:
+        raise SystemExit("BLOCK — دفتر الأخطاء مش مقروء: %s (%s)" % (path, e))
+    if not isinstance(d, dict) or "rows" not in d or not isinstance(d["rows"], list):
+        raise SystemExit("BLOCK — دفتر الأخطاء مش صالح (مفيش rows): %s" % path)
+    return d
+
+
+def cancelled_decisions(led=None):
+    led = led if led is not None else load_ledger()
+    out = set()
+    for n in led.get("cancelled_decisions", []) or []:
+        try:
+            out.add(int(_ar2en(n)))
+        except (TypeError, ValueError):
+            continue
+    return out
+
+
+def rows_needing_review(led=None):
+    """أي بند بيستشهد بقرار ملغي → مراجعة بشرية، مش حكم."""
+    led = led if led is not None else load_ledger()
+    canc = cancelled_decisions(led)
+    out = []
+    for r in led.get("rows", []):
+        refs = {int(x) for x in re.findall(r"\d+", _ar2en(r.get("decision_ref", "")))}
+        bad = sorted(refs & canc)
+        if bad:
+            out.append({"rule_id": r.get("rule_id"), "cancelled": bad,
+                        "title": r.get("title", "")})
+    return out
+
+
+def preflight_ledger(verbose=True):
+    """بيتنده قبل أي فحص. fail closed + تقرير البنود اللي محتاجة مراجعة بشرية."""
+    led = load_ledger()
+    review = rows_needing_review(led)
+    if verbose:
+        print("الدفتر: %d بند · قرارات ملغية: %d · بنود محتاجة مراجعة بشرية: %d"
+              % (len(led.get("rows", [])), len(cancelled_decisions(led)), len(review)))
+        for r in review:
+            print("  - %s يستشهد بقرار ملغي %s → مراجعة بشرية (مش حكم آلي): %s"
+                  % (r["rule_id"], "، ".join(str(x) for x in r["cancelled"]), r["title"][:60]))
+    return led, review
+
+
+# ============ قرار ٣٠٢: البشر مسموحين بملامحهم ============
+
+MARKS_FORBIDDEN = ("earring", "حلق", "bracelet", "أسورة", "اسورة", "accessory", "إكسسوار", "اكسسوار")
+CLOTHING_BAD = ("nudity", "عري", "عاري", "revealing", "ضيق", "tight", "crop", "صدر مكشوف", "ظهر مكشوف")
+
+
+def check_people(ann):
+    """حكم حتمي على وصف كادر فيه بشر — قرار ٣٠٢. وجود الوش لوحده مش سبب رفض."""
+    reasons = []
+    if ann.get("prophet_depiction"):
+        reasons.append("تجسيد نبي/صحابي/الله — ممنوع")
+    for c in ann.get("clothing", []) or []:
+        if any(k in str(c).lower() for k in CLOTHING_BAD):
+            reasons.append("لبس مخالف شرعيًا: %s" % c)
+            break
+    if ann.get("makeup_heavy"):
+        reasons.append("تبرّج أو مكياج لافت")
+    if ann.get("dance") or ann.get("seductive"):
+        reasons.append("رقص أو حركة إغراء")
+    if ann.get("closeup_woman"):
+        reasons.append("كلوز-أب على وش ست")
+    if ann.get("woman_is_subject"):
+        reasons.append("الست/البنت محور اللقطة")
+    for m in ann.get("marks", []) or []:
+        if any(k in str(m).lower() for k in MARKS_FORBIDDEN):
+            reasons.append("علامة ممنوعة على الشخص: %s" % m)
+            break
+    return (not reasons), reasons
+
 
 def main():
     ap = argparse.ArgumentParser(description="بوابة فحص المحتوى — زاد في دقيقة")
