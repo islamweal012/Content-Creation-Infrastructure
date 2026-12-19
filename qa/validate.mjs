@@ -86,5 +86,20 @@ try {
   }
 } catch (e) { errs.push('safe-area check failed: ' + e.message); }
 
+
+// سطر كارت النهاية: «زاد جديد باستمرار» ممنوع في أي ملف حيّ (قرار ٢٤١/٢٦٤)
+try {
+  const live = fs.readdirSync('Library').filter(f => f.endsWith('.md') && !/^v14/.test(f) && f !== 'checklist-history.md');
+  const voidMark = /(ملغي|VOID|void|اتلغى|بيلغي|حل محله|حل محلها|اتصلح)/;
+  for (const f of live) {
+    const txt = fs.readFileSync('Library/' + f, 'utf8');
+    txt.split('\n').forEach((line, i) => {
+      if (line.includes('زاد جديد باستمرار') && !voidMark.test(line)) {
+        errs.push(`${f}:${i + 1}: end-card line «باستمرار» without void marker (decision 241)`);
+      }
+    });
+  }
+} catch (e) { errs.push('end-card check failed: ' + e.message); }
+
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 console.log(`ok: ${led.rows.length} rows`, JSON.stringify(counts));
