@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // بوابة القياس الإجبارية — بتطبع أرقام وبتخرج بـexit code.
-// الاستخدام: node qa/gate.mjs --video <file.mp4> [--caption cap.txt ...] [--srt file.srt] [--button-rect x,y,w,h] [--endcard-start <ث>]
+// الاستخدام: node qa/gate.mjs --video <file.mp4> [--caption cap.txt ...] [--srt file.srt] [--button-rect x,y,w,h] [--endcard-start <ث>] [--hashes qa/clip-hashes.json --name "<اسم الحلقة>"]
 // كل بند بيطبع: PASS|FAIL <اسم البند> <الرقم> — وأي FAIL = exit 1.
 import fs from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -189,7 +189,12 @@ try {
     '-vf', "select='gt(scene,0.3)',showinfo", '-f', 'null', '-'],
     { encoding: 'utf8', maxBuffer: 128 * 1024 * 1024 });
   const times = [...((cutOut.stderr || '').matchAll(/pts_time:([0-9.]+)/g))].map((m) => Number(m[1]));
-  const shots = [0, ...times.filter((t) => t > 0.2 && t < dur - 0.2), dur - 0.3];
+  // نقط القطع القريبة جدًا (فلاش/قطعتين في نفس اللحظة) تتدمج — مش لقطة مكررة
+  const cuts = [];
+  for (const t of times.filter((t) => t > 0.2 && t < dur - 0.2)) {
+    if (!cuts.length || t - cuts[cuts.length - 1] > 0.5) cuts.push(t);
+  }
+  const shots = [0, ...cuts, dur - 0.3];
   const mids = [];
   for (let i = 0; i < shots.length - 1; i++) mids.push((shots[i] + shots[i + 1]) / 2);
   const hashes = mids.map((t) => {
@@ -207,7 +212,9 @@ try {
   if (hashRef && fs.existsSync(hashRef)) {
     const ref = JSON.parse(fs.readFileSync(hashRef, 'utf8'));
     let best = 999, bestName = '';
+    const selfName = arg('--name');
     for (const ep of ref.episodes || []) {
+      if (selfName && ep.name === selfName) continue; // مقارنة الحلقة بنفسها = ٠ دايمًا
       for (const rh of ep.hashes || []) {
         for (const h of hashes) {
           const d = hamming(h.h, rh);
