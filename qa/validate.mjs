@@ -55,7 +55,7 @@ try {
   const items = grab(/بنود البوابة السارية\*\* \| \*\*(\d+)/);
   const dec = grab(/القرارات المسجلة\*\* \| \*\*(\d+)/);
   const errsN = grab(/الأخطاء المسجلة\*\* \| \*\*(\d+)/);
-  const log = ar2en(fs.readFileSync('Library/decisions-log.md', 'utf8'));
+  const log = ['Library/decisions-log.md', ...fs.readdirSync('Library/decisions').filter(f => f.endsWith('.md')).map(f => 'Library/decisions/' + f)].map(f => ar2en(fs.readFileSync(f, 'utf8'))).join('\n');
   const lastDec = grabLast(log);
   if (items === null || dec === null || errsN === null) errs.push('counts.md: numbers not found');
   if (errsN !== null && errsN !== led.rows.length) errs.push(`counts.md errors ${errsN} != ledger rows ${led.rows.length}`);
@@ -71,7 +71,7 @@ function grabLast(logText) {
 // المنطقة الآمنة: أي إحداثي رأسي ١٤٠٠–١٩٩٩ (غير ١٩٢٠ = ارتفاع الفريم) في بند «المنطقة الآمنة»
 // لازم يكون من أرقام قرار ٢٦٢. وأرقام قرار ٢٥٢ الملغية ممنوعة في المكتبة كلها.
 try {
-  const log2 = ar2en(fs.readFileSync('Library/decisions-log.md', 'utf8'));
+  const log2 = ['Library/decisions-log.md', ...fs.readdirSync('Library/decisions').filter(f => f.endsWith('.md')).map(f => 'Library/decisions/' + f)].map(f => ar2en(fs.readFileSync(f, 'utf8'))).join('\n');
   const row262 = (log2.match(/^\| 262 \|.*$/m) || [''])[0];
   const allowed = new Set(['1632', '1629', '1498', '1785', '1660']); // 1632 قاعدة · الباقي قياسات ١٩/١٢ على قالب Remotion (قرار ٢٦٢)
   const chk = ar2en(fs.readFileSync('Library/checklist.md', 'utf8'));
