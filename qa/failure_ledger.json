@@ -2567,12 +2567,28 @@
    "check": "frame review: count people per frame + evidence",
    "family": "visual_manual",
    "frames_checked": null
+  },
+  {
+   "rule_id": "ERR-S-06",
+   "group": "فحص اللقطات",
+   "title": "اسم الكليب مش دليل على محتواه — مشهد ديني يتأكد من ٣ فريمات",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "أي كليب اسمه بيوعد بمشهد ديني: ٣ فريمات على الأقل قبل التسجيل؛ الاسم مش دليل"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#S/6",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "city_mosques = كنيس يهودي (كيباه وتاليت) · mosque_chandelier = مطر على زجاج",
+   "check": "frame review (>=3 frames) for any clip whose name promises a religious scene",
+   "family": "visual_manual",
+   "frames_checked": null
   }
  ],
  "counts": {
-  "total": 151,
+  "total": 152,
   "by_severity": {
-   "BLOCK": 128,
+   "BLOCK": 129,
    "VOID": 12,
    "ARCHIVE": 11
   },
