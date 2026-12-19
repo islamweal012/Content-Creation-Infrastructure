@@ -162,6 +162,36 @@ if (baseRaw) {
   }
 }
 
+// ٣-د) ممنوع ملف بوابة في المكان الغلط (حادثة ١٩ ديسمبر: gate.py اتحط في qa/ كمان)
+const CANON = {
+  'gate.py': ['qa/python/gate.py'],
+  'failure_ledger.json': ['qa/failure_ledger.json'],
+  'lint-rules.mjs': ['qa/lint-rules.mjs'],
+  'validate.mjs': ['qa/validate.mjs'],
+  'counts.mjs': ['qa/counts.mjs'],
+  'superseded-decisions.json': ['Library/superseded-decisions.json'],
+  'checklist.md': ['Library/checklist.md'],
+  'production-rules.md': ['RULES/production-rules.md'],
+  'check.yml': ['.github/workflows/check.yml'],
+};
+function walk(dir, out = []) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (['.git', 'node_modules', '__pycache__', 'archive'].includes(e.name)) continue;
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) walk(full, out);
+    else out.push(path.relative(ROOT, full));
+  }
+  return out;
+}
+for (const rel of walk(ROOT)) {
+  const base = path.basename(rel);
+  const allowed = CANON[base];
+  if (!allowed) continue;
+  if (!allowed.includes(rel)) {
+    errs.push(`ملف بوابة في المكان الغلط: ${rel} — مكانه الصح ${allowed.join(' أو ')}`);
+  }
+}
+
 // ٤) قواعد الإنتاج
 const rules = read(RULES);
 if (rules) {
