@@ -2628,17 +2628,83 @@
    "check": "frame review (>=3 frames) for any clip whose name promises a religious scene",
    "family": "visual_manual",
    "frames_checked": null
+  },
+  {
+   "rule_id": "ERR-V-37",
+   "group": "الفيديو والرندرة",
+   "title": "لقطة احتفال/مركب/ألعاب نارية على كلام عبادة أو دعاء",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "اللقطة من فئة الجملة — ممنوع احتفال/مركب/ألعاب نارية على عبادة أو دعاء أو تواضع (قرار ٢٨٦)"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/37",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "«ليلة رأس السنة ٢٠٢٧ — الشيخ أمجد سمير»: لقطة مركب ترفيهي على كلام عبادة",
+   "check": "classify sentence (عبادة/غفلة/احتفال/عذاب/دعاء) then check shot category matches",
+   "family": "manual",
+   "decision_ref": "قرار ٢٨٦",
+   "frames_checked": null
+  },
+  {
+   "rule_id": "ERR-V-38",
+   "group": "الفيديو والرندرة",
+   "title": "لقطة نهارية على كلام عن الليل أو قيام الليل",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "الكلام عن الليل أو قيام الليل = لقطة ليل — ممنوع نهاري (قرار ٢٨٦)"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/38",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "نفس الحلقة: سبحة وبدلة رمادي في لقطة نهارية على كلام قيام الليل",
+   "check": "day/night of shot vs day/night of spoken sentence",
+   "family": "manual",
+   "decision_ref": "قرار ٢٨٦",
+   "frames_checked": null
+  },
+  {
+   "rule_id": "ERR-T-25",
+   "group": "النص والكابشن",
+   "title": "جملة منطوقة بدون كابشن متزامن",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "كل جملة منطوقة لازم كابشن متزامن — ممنوع جملة بدون كابشن (قرار ٢٨٦)"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#T/25",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "جملة الخاتمة في «ليلة رأس السنة ٢٠٢٧» نزلت بدون كابشن",
+   "check": "every spoken sentence has a caption covering its time range",
+   "family": "caption_present",
+   "decision_ref": "قرار ٢٨٦"
+  },
+  {
+   "rule_id": "ERR-A-21",
+   "group": "الصوت",
+   "title": "فجوة صامتة بين الهوك وكلام الشيخ أكبر من ٠٫٤ ث",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "الفجوة الصامتة بين الهوك وكلام الشيخ ≤ ٠٫٤ ث (قرار ٢٨٦)"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#A/21",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "فراغ صامت ١٫٧ ث في «ليلة رأس السنة ٢٠٢٧»",
+   "check": "measure silence gap between hook end and sheikh speech start; > 0.4s = FAIL",
+   "family": "manual",
+   "decision_ref": "قرار ٢٨٦"
   }
  ],
  "counts": {
-  "total": 155,
+  "total": 159,
   "by_severity": {
-   "BLOCK": 135,
-   "VOID": 9,
+   "BLOCK": 136,
+   "VOID": 12,
    "ARCHIVE": 11
   },
   "by_family": {
-   "manual": 63,
+   "manual": 66,
    "no_instruments": 5,
    "void_or_archived": 18,
    "no_faces": 4,
@@ -2654,7 +2720,8 @@
    "publish_ops": 4,
    "manifest": 1,
    "visual_manual": 6,
-   "process": 2
+   "process": 2,
+   "caption_present": 1
   }
  }
 }
