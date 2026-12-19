@@ -10,12 +10,15 @@ jobs:
   syntax:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: بوابة القواعد (lint-rules — أول خطوة، قبل أي حاجة)
         run: node qa/lint-rules.mjs
 
-      - uses: actions/setup-python@v5
+      - name: التحقق من دفتر الأخطاء والأعداد (validate)
+        run: node qa/validate.mjs
+
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
 
