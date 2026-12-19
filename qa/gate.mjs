@@ -91,8 +91,8 @@ try {
   const m = out.match(/\{[\s\S]*"input_i"[\s\S]*\}/);
   const j = JSON.parse(m[0]);
   const li = Number(j.input_i), tp = Number(j.input_tp);
-  add(Math.abs(li + 14) <= 0.5, 'جهارة LUFS', li.toFixed(2));
-  add(tp <= -1, 'True Peak dBTP', tp.toFixed(2));
+  add(Math.abs(li + 14) <= 0.3, 'جهارة LUFS (−١٤ ±٠٫٣)', li.toFixed(2));
+  add(tp <= -1.5, 'True Peak dBTP (≤ −١٫٥)', tp.toFixed(2));
 } catch (e) { add(false, 'الجهارة', 'خطأ: ' + e.message.slice(0, 120)); }
 
 // ٥) ارتفاع حبر الكابشن على عيّنة فريمات
@@ -137,6 +137,29 @@ function rawRGB(file, ss, x, y, w, h) {
     { maxBuffer: 64 * 1024 * 1024 });
   return buf;
 }
+function redBBox(file, ss) {
+  // يلاقي مستطيل الزرار الأحمر قبل الضغط — عشان مفيش rect ثابت يتنقل بين حلقات بمقاسات مختلفة
+  const probe = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries',
+    'stream=width,height', '-of', 'json', file], { encoding: 'utf8' });
+  const st = JSON.parse(probe).streams[0];
+  const W = st.width, H = st.height;
+  const buf = execFileSync('ffmpeg', ['-v', 'error', '-ss', String(ss), '-i', file,
+    '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 256 * 1024 * 1024 });
+  let minX = 1e9, minY = 1e9, maxX = -1, maxY = -1, n = 0;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 3;
+      if (buf[i] > 150 && buf[i + 1] < 60 && buf[i + 2] < 60) {
+        n++;
+        if (x < minX) minX = x; if (x > maxX) maxX = x;
+        if (y < minY) minY = y; if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (n < 500) return null; // مش زرار — أقل من ٥٠٠ بكسل أحمر
+  return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1, n };
+}
+
 function dHash(buf, w = 9, h = 8) {
   // بصمة إدراكية ٦٤-بت من صورة رمادية w×h
   let bits = '';
@@ -153,35 +176,55 @@ function hamming(a, b) {
   return d;
 }
 
-// ٨) لون زرار الاشتراك بعد الضغط (ERR-V-32 · النشر ٣٢)
-// التوقيت نسبي دايمًا — كارت النهاية آخر ٤ ثواني في كل الحلقات، فمفيش توقيت مطلق.
-// الأولوية: --click-at (قياس صريح) ← --endcard-start + ١٫٥ ← المدة − ١٫٨
+// ٨) لون الزرار — فئة مش رقم مطابق (قرار ٣٠٧ · ERR-V-32 · النشر ٣٢)
+// التوقيت نسبي دايمًا: --click-at ← --endcard-start + ١٫٥ ← المدة − ١٫٨
 try {
   const relClick = clickAt ? Number(clickAt)
     : endcardStart ? Number(endcardStart) + 1.5
     : dur - 1.8;
   const relSrc = clickAt ? '--click-at' : endcardStart ? 'endcard+1.5' : 'duration-1.8';
-  const TARGET = [0x27, 0x27, 0x27]; // #272727
-  const RED = [0xe8, 0x00, 0x01];    // #E80001
-  if (!btnRect) {
-    add(false, 'لون الزرار #272727', 'مفيش --button-rect — الفحص ما اتنفذش');
-  } else if (!(relClick > 0 && relClick < dur)) {
-    add(false, 'لون الزرار #272727', `توقيت الضغط ${relClick.toFixed(2)}s بره الفيديو (${dur.toFixed(2)}s)`);
-  } else {
-    const [bx, by, bw, bh] = btnRect.split(',').map(Number);
-    const t = relClick + 10 / (fps || 30);
-    const buf = rawRGB(video, t, bx, by, bw, bh);
-    let r = 0, g = 0, b = 0, n = buf.length / 3;
-    for (let i = 0; i < buf.length; i += 3) { r += buf[i]; g += buf[i + 1]; b += buf[i + 2]; }
-    r /= n; g /= n; b /= n;
-    const hex = '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
-    const dT = Math.max(Math.abs(r - TARGET[0]), Math.abs(g - TARGET[1]), Math.abs(b - TARGET[2]));
-    const dR = Math.max(Math.abs(r - RED[0]), Math.abs(g - RED[1]), Math.abs(b - RED[2]));
-    const stillRed = r > 150 && g < 60;
-    add(dT <= 15 && !stillRed, 'لون الزرار #272727 (والأحمر غايب)',
-      `المقاس ${hex} (${r.toFixed(0)}/${g.toFixed(0)}/${b.toFixed(0)}) · فرق ${dT.toFixed(0)} عن #272727 · فرق ${dR.toFixed(0)} عن #E80001 · ${relSrc} @${t.toFixed(2)}s`);
+  let rect = btnRect, rectSrc = '--button-rect';
+  if (!rect) {
+    const bb = redBBox(video, Math.max(0.2, relClick - 1.0));
+    if (bb) { rect = `${bb.x},${bb.y},${bb.w},${bb.h}`; rectSrc = `auto (${bb.n}px أحمر)`; }
   }
-} catch (e) { add(false, 'لون الزرار #272727', 'خطأ: ' + e.message.slice(0, 100)); }
+  const hex = (r, g, b) => '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+  if (!rect) {
+    add(false, 'لون الزرار', 'مفيش --button-rect ومفيش زرار أحمر اتلقى قبل الضغط — الفحص ما اتنفذش');
+  } else if (!(relClick > 0 && relClick < dur)) {
+    add(false, 'لون الزرار', `توقيت الضغط ${relClick.toFixed(2)}s بره الفيديو (${dur.toFixed(2)}s)`);
+  } else {
+    const [bx, by, bw, bh] = rect.split(',').map(Number);
+    // قياس اللون من منطقة فاضية جوه الزرار — مش المستطيل الكامل (النص الأبيض بيرفع المتوسط)
+    const sample = arg('--button-sample')
+      || `${Math.round(bx + 0.05 * bw)},${Math.round(by + 0.25 * bh)},${Math.round(0.15 * bw)},${Math.round(0.5 * bh)}`;
+    const [sx, sy, sw, sh] = sample.split(',').map(Number);
+    const statOf = (t) => {
+      const buf = rawRGB(video, t, sx, sy, sw, sh);
+      let r = 0, g = 0, b = 0, red = 0;
+      const n = buf.length / 3;
+      for (let k = 0; k < buf.length; k += 3) {
+        const R = buf[k], G = buf[k + 1], B = buf[k + 2];
+        r += R; g += G; b += B;
+        if (R > 150 && G < 60) red++;
+      }
+      return { r: r / n, g: g / n, b: b / n, red, n };
+    };
+    const tBefore = Math.max(0.2, relClick - 1.0);
+    const bef = statOf(tBefore);
+    const isRed = bef.r >= 200 && bef.g <= 40 && bef.b <= 40;
+    add(isRed, 'الزرار قبل الضغط (أحمر R≥200 · G≤40 · B≤40)',
+      `${hex(bef.r, bef.g, bef.b)} (${bef.r.toFixed(0)}/${bef.g.toFixed(0)}/${bef.b.toFixed(0)}) · أحمر ${(100 * bef.red / bef.n).toFixed(0)}% · rect ${rect} · عيّنة ${sample} · ${relSrc} @${tBefore.toFixed(2)}s`);
+    const tAfter = relClick + 10 / (fps || 30);
+    const aft = statOf(tAfter);
+    const mean = (aft.r + aft.g + aft.b) / 3;
+    const neutral = Math.abs(aft.r - aft.g) <= 6 && Math.abs(aft.g - aft.b) <= 6;
+    const inRange = mean >= 40 && mean <= 80;
+    const noRed = aft.red === 0;
+    add(neutral && inRange && noRed, 'الزرار بعد الضغط (رمادي ٤٠–٨٠ · صفر أحمر)',
+      `${hex(aft.r, aft.g, aft.b)} (${aft.r.toFixed(0)}/${aft.g.toFixed(0)}/${aft.b.toFixed(0)}) · متوسط ${mean.toFixed(1)} · |R−G| ${Math.abs(aft.r - aft.g).toFixed(0)} · |G−B| ${Math.abs(aft.g - aft.b).toFixed(0)} · بكسل أحمر ${aft.red} · rect ${rect} · عيّنة ${sample} · ${rectSrc} @${tAfter.toFixed(2)}s`);
+  }
+} catch (e) { add(false, 'لون الزرار', 'خطأ: ' + e.message.slice(0, 100)); }
 
 // ٩) بصمة اللقطات — جوه الحلقة وضد آخر ٥ حلقات (ERR-V-33 · الفيديو ٣٦ و٣٨)
 try {
@@ -197,18 +240,26 @@ try {
   const shots = [0, ...cuts, dur - 0.3];
   const mids = [];
   for (let i = 0; i < shots.length - 1; i++) mids.push((shots[i] + shots[i + 1]) / 2);
+  // الفريم الغامق (mean < ٢٥) بصمته بلا معلومة — بتتصادم مع أي مشهد ليلي، فبيتستبعد
   const hashes = mids.map((t) => {
-    try { return { t, h: dHash(rawGray(video, t, 9, 8)) }; } catch { return null; }
-  }).filter(Boolean);
+    try {
+      const g = rawGray(video, t, 64, 64);
+      let sum = 0;
+      for (let k = 0; k < g.length; k++) sum += g[k];
+      return { t, mean: sum / g.length, h: dHash(rawGray(video, t, 9, 8)) };
+    } catch { return null; }
+  }).filter(Boolean).filter((o) => o.mean >= 25);
+  const darkSkipped = mids.length - hashes.length;
   let worstIn = 999, worstPair = '';
   for (let i = 0; i < hashes.length; i++) {
     for (let j = i + 1; j < hashes.length; j++) {
+      if (Math.abs(hashes[i].mean - hashes[j].mean) > 25) continue; // لمعان مختلف = مش نفس اللقطة
       const d = hamming(hashes[i].h, hashes[j].h);
       if (d < worstIn) { worstIn = d; worstPair = `${hashes[i].t.toFixed(1)}s/${hashes[j].t.toFixed(1)}s`; }
     }
   }
   const inDup = hashes.length > 1 && worstIn <= 10;
-  add(!inDup, 'تكرار جوه الحلقة (أقل مسافة hamming)', hashes.length > 1 ? `${worstIn} (${worstPair})` : 'لقطة واحدة');
+  add(!inDup, 'تكرار جوه الحلقة (أقل مسافة hamming)', (hashes.length > 1 ? `${worstIn} (${worstPair})` : 'لقطة واحدة') + ` · ${hashes.length} لقطة · ${darkSkipped} فريم غامق مستبعد`);
   if (hashRef && fs.existsSync(hashRef)) {
     const ref = JSON.parse(fs.readFileSync(hashRef, 'utf8'));
     let best = 999, bestName = '';
@@ -223,29 +274,37 @@ try {
       }
     }
     if (best === 999) add(false, 'تكرار ضد آخر ٥ حلقات (أقل مسافة hamming)', 'المرجع فاضي — مفيش بصمات مسجلة');
-    else add(best > 10, 'تكرار ضد آخر ٥ حلقات (أقل مسافة hamming)', `${best} (${bestName})`);
+    else add(best > 10, 'تكرار ضد آخر ٥ حلقات (أقل مسافة hamming)', `${best} (${bestName}) · ${hashes.length} لقطة · ${darkSkipped} فريم غامق مستبعد`);
   } else {
     add(false, 'تكرار ضد آخر ٥ حلقات', 'مفيش ملف بصمات --hashes');
   }
 } catch (e) { add(false, 'بصمة اللقطات', 'خطأ: ' + e.message.slice(0, 100)); }
 
-// ١٠) كشف الشاشة السودة — متوسط اللمعان لكل ثانية (ERR-V-04)
+// ١٠) كشف الشاشة السودة — شرط مزدوج على منطقة الفيديو (قرار ٣٠٧ · ERR-V-04)
+// FAIL بس لو mean < ١٠ **و** p99 < ٤٥ مع بعض. مستبعد: شريط اللوجو فوق (١٥٪) وشريط الكابشن تحت (٢٥٪).
 try {
   const secs = Math.floor(dur);
-  const buf = execFileSync('ffmpeg', ['-v', 'error', '-i', video,
-    '-vf', 'fps=1,scale=64:64,format=gray', '-f', 'rawvideo', '-'],
+  const band = 'crop=iw:ih*0.6:0:ih*0.15,fps=1,scale=64:64,format=gray';
+  const buf = execFileSync('ffmpeg', ['-v', 'error', '-i', video, '-vf', band, '-f', 'rawvideo', '-'],
     { maxBuffer: 256 * 1024 * 1024 });
   const frame = 64 * 64;
-  const means = [];
+  const stat = [];
   for (let i = 0; i < secs && (i + 1) * frame <= buf.length; i++) {
+    const vals = [];
     let sum = 0;
-    for (let k = 0; k < frame; k++) sum += buf[i * frame + k];
-    means.push(sum / frame);
+    for (let k = 0; k < frame; k++) { const v = buf[i * frame + k]; vals.push(v); sum += v; }
+    vals.sort((a, b) => a - b);
+    const p99 = vals[Math.floor(0.99 * (vals.length - 1))];
+    stat.push({ i, mean: sum / frame, p99 });
   }
-  const lastSafe = Math.max(0, secs - 2); // آخر ثانيتين = الـfade
-  const dark = means.map((m, i) => ({ i, m })).filter((o) => o.i < lastSafe && o.m < 20);
-  add(dark.length === 0, 'شاشة سودة (أقل متوسط لمعان في ثانية)',
-    means.length ? `أقل ${Math.min(...means).toFixed(2)} · ${dark.length} ثانية تحت ٢٠${dark.length ? ' عند ' + dark.slice(0, 4).map((o) => o.i + 's').join(',') : ''}` : 'مفيش قياس');
+  const lastSafe = Math.max(0, secs - 2);
+  const gaps = stat.filter((o) => o.i < lastSafe && o.mean < 10 && o.p99 < 45);
+  const dark = stat.filter((o) => o.i < lastSafe && o.mean < 10 && o.p99 >= 45);
+  const low = stat.length ? stat.reduce((a, b) => (b.mean < a.mean ? b : a)) : null;
+  add(gaps.length === 0, 'شاشة سودة (mean<١٠ وp99<٤٥ مع بعض)',
+    stat.length
+      ? `أقل mean ${low.mean.toFixed(1)} (p99 ${low.p99}) @${low.i}s · فجوات ${gaps.length}${gaps.length ? ' عند ' + gaps.slice(0, 4).map((o) => o.i + 's').join(',') : ''} · كادر غامق بمحتوى ${dark.length} · المنطقة: وسط ٦٠٪ بدون لوجو/كابشن`
+      : 'مفيش قياس');
 } catch (e) { add(false, 'شاشة سودة', 'خطأ: ' + e.message.slice(0, 100)); }
 
 let fails = 0;
