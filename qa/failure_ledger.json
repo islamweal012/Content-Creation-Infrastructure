@@ -2162,14 +2162,29 @@
    "example": "check-endcard-text.py رفض فريمين سليمين (تيك توك ٥px وبيلّي إنستجرام ٩٦px)",
    "check": "human confirm every automated FAIL before counting it",
    "family": "void_or_archived"
+  },
+  {
+   "rule_id": "ERR-X-11",
+   "group": "الأرشيف — أخطاء مشاريع تانية",
+   "title": "كارت اسم الشيخ — الاسم المتوثّق لا يعني نسبة المقطع له",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "اسم الشيخ المتوثّق مش دليل إن المقطع ليه — يتأكد المصدر قبل الكارت (أرشيف)"
+   },
+   "severity": "ARCHIVE",
+   "source": "Library/errors.md#X/20",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "كارت باسم شيخ متوثق على مقطع مش متأكد إنه ليه",
+   "check": "human check of attribution before the card",
+   "family": "void_or_archived"
   }
  ],
  "counts": {
-  "total": 131,
+  "total": 132,
   "by_severity": {
    "BLOCK": 113,
    "VOID": 8,
-   "ARCHIVE": 10
+   "ARCHIVE": 11
   },
   "by_family": {
    "manual": 60,
