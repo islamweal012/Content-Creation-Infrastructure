@@ -1,0 +1,17 @@
+{
+ "faces": [
+  "man",
+  "woman"
+ ],
+ "clothing": [
+  "modest"
+ ],
+ "dance": false,
+ "closeup_woman": false,
+ "woman_is_subject": false,
+ "prophet_depiction": false,
+ "makeup_heavy": false,
+ "marks": [
+  "earring"
+ ]
+}
