@@ -11,6 +11,7 @@ qa/
 ├── validate.mjs          التحقق (يفشل على أي تعارض أو باترن عام)
 ├── counts.mjs            مولّد أرقام counts.md
 ├── hadith_source.mjs     بوابة مصدر الحديث (القائمة من checklist.md)
+├── allowlist_gate.mjs    بوابة الكليبات (exit 1 لو كليب مش في allow-list)
 ├── manual-review.md      جدول السطور اللي لسه manual
 ├── README.md             الملف ده
 └── python/               البوابة نفسها (Python)
