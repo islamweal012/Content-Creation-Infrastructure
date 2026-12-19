@@ -237,5 +237,16 @@ try {
   }
 } catch (e) { errs.push('endcard elements check failed: ' + e.message); }
 
+
+// سطر «العدد الحالي» في الشيك ليست لازم يطابق counts.md
+try {
+  const chkRaw = ar2en(fs.readFileSync('Library/checklist.md', 'utf8'));
+  const m = chkRaw.match(/العدد الحالي: (\d+) بند/);
+  const counts = ar2en(fs.readFileSync('Library/counts.md', 'utf8'));
+  const c = counts.match(/بنود البوابة السارية\*\* \| \*\*(\d+)/);
+  if (m && c && Number(m[1]) !== Number(c[1])) errs.push(`checklist header says ${m[1]} items, counts.md says ${c[1]}`);
+  if (!m) errs.push('checklist: «العدد الحالي» line missing');
+} catch (e) { errs.push('checklist header check failed: ' + e.message); }
+
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 console.log(`ok: ${led.rows.length} rows`, JSON.stringify(counts));
