@@ -786,13 +786,46 @@ def load_ledger():
     return d
 
 
-def cancelled_decisions(led=None):
-    led = led if led is not None else load_ledger()
+SUPERSEDED = os.path.normpath(os.path.join(HERE, "..", "..", "Library", "superseded-decisions.json"))
+
+
+def load_superseded(path=None):
+    """المصدر الوحيد للقرارات الملغية/المستبدلة: Library/superseded-decisions.json."""
+    path = path or SUPERSEDED
+    with open(path, encoding="utf-8") as fh:
+        d = json.load(fh)
+    if not isinstance(d, dict):
+        raise SystemExit("BLOCK — ملف القرارات الملغية مش صالح: %s" % path)
+    return d
+
+
+def cancelled_decisions(led=None, path=None):
+    """القرارات الملغية/المستبدلة — من الملف المركزي.
+
+    لو اتسمى دفتر فيه cancelled_decisions صريح (اختبارات قديمة) بنستخدمه،
+    وإلا بنقرا الملف المركزي. القرارات اللي تحت المراجعة بتتشال من الحكم
+    (تعارض مفتوح بيتحسم من اسلام، مش بحكم آلي).
+    """
+    if led is not None and isinstance(led.get("cancelled_decisions"), list) and led["cancelled_decisions"]:
+        out = set()
+        for n in led["cancelled_decisions"]:
+            try:
+                out.add(int(_ar2en(n)))
+            except (TypeError, ValueError):
+                continue
+        return out
+    doc = load_superseded(path)
     out = set()
-    for n in led.get("cancelled_decisions", []) or []:
+    for key in ("superseded", "void"):
+        for n in doc.get(key, []) or []:
+            try:
+                out.add(int(_ar2en(n)))
+            except (TypeError, ValueError):
+                continue
+    for item in doc.get("under_review", []) or []:
         try:
-            out.add(int(_ar2en(n)))
-        except (TypeError, ValueError):
+            out.discard(int(_ar2en(item.get("decision"))))
+        except (TypeError, ValueError, AttributeError):
             continue
     return out
 
