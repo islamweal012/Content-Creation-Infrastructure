@@ -1650,7 +1650,7 @@
    "example": "باستمرار",
    "check": "qa/endcard.mjs --text <end_card_text> --max-chars 60",
    "family": "end_card_len",
-   "decision_ref": "قرار 210",
+   "decision_ref": "قرار 241 (حل محل 210 و219)",
    "merged_with": "ERR-I-05",
    "status": "active"
   },
