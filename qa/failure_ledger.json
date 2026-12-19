@@ -2147,14 +2147,29 @@
    "example": "حديث على الشاشة بمصدر مش في القائمة المسموحة",
    "check": "node qa/hadith_source.mjs --file <screen_text>",
    "family": "gate_item"
+  },
+  {
+   "rule_id": "ERR-X-10",
+   "group": "الأرشيف — أخطاء مشاريع تانية",
+   "title": "فحص كان بيدي FAIL كاذب واتصلح",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "أي FAIL من سكربت فحص لازم يتأكد بصريًا قبل ما يتحسب FAIL — الفحص الكاذب خطير زي الناقص (قرار ٢٦٣)"
+   },
+   "severity": "ARCHIVE",
+   "source": "Library/errors.md#X/19",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "check-endcard-text.py رفض فريمين سليمين (تيك توك ٥px وبيلّي إنستجرام ٩٦px)",
+   "check": "human confirm every automated FAIL before counting it",
+   "family": "void_or_archived"
   }
  ],
  "counts": {
-  "total": 130,
+  "total": 131,
   "by_severity": {
    "BLOCK": 113,
    "VOID": 8,
-   "ARCHIVE": 9
+   "ARCHIVE": 10
   },
   "by_family": {
    "manual": 60,
