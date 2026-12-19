@@ -747,6 +747,18 @@ def cmd_stats(a):
     return 0
 
 
+def cmd_cleanplate(a):
+    import cleanplate as CP
+    ok, problems, facts = CP.check(a.episode_dir)
+    if a.json:
+        print(json.dumps({"ok": ok, "problems": problems, "facts": facts},
+                         ensure_ascii=False, indent=1))
+    else:
+        print("BLOCK — Clean Plate" if not ok else "عدّى — Clean Plate")
+        for p in problems:
+            print(" - %s" % p)
+    return 0 if ok else 1
+
 def main():
     ap = argparse.ArgumentParser(description="بوابة فحص المحتوى — زاد في دقيقة")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -801,6 +813,11 @@ def main():
 
     st = sub.add_parser("stats", help="معدل خطأ البوابة")
     st.set_defaults(func=cmd_stats)
+
+    cp = sub.add_parser("cleanplate", help="بوابة Clean Plate (قرار ٢٩٢): ممنوع قفل حلقة من غير نسخة نضيفة")
+    cp.add_argument("episode_dir")
+    cp.add_argument("--json", action="store_true")
+    cp.set_defaults(func=cmd_cleanplate)
 
     args = ap.parse_args()
     sys.exit(args.func(args))
