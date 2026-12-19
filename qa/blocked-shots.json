@@ -1,7 +1,7 @@
 {
   "purpose": "لقطات محظورة نهائيًا — أي حلقة تستخدمها = BLOCK (قرار اسلام عبر الـmain ١٩ ديسمبر ٢٠٢٦، ١٠:٤٨ م)",
   "reference": "Library/clips-blocklist.md",
-  "how": "dHash ٦٤-بت على ٣ فريمات من اللقطة. البوابة (qa/gate.mjs) بتقارن كل لقطة في الحلقة بيهم: مسافة ≤ ٦ = FAIL.",
+  "how": "dHash ٦٤-بت على ٣ فريمات من اللقطة. البوابة (qa/gate.mjs) بتقارن كل لقطة في الحلقة بيهم: مسافة ≤ الحد المكتوب في `threshold` (١٢) = BLOCK.",
   "blocked": [
     {
       "id": "selimiye-purple-night",
