@@ -315,6 +315,25 @@ try {
   } else {
     add(false, 'تكرار ضد آخر ٥ حلقات', 'مفيش ملف بصمات --hashes');
   }
+// ٩-ب) لقطات محظورة — أي لقطة قريبة من قائمة الحظر = BLOCK
+try {
+  const blockedFile = arg('--blocked') || 'qa/blocked-shots.json';
+  if (fs.existsSync(blockedFile)) {
+    const bl = JSON.parse(fs.readFileSync(blockedFile, 'utf8'));
+    let hit = null;
+    for (const sh of bl.blocked || []) {
+      for (const bh of sh.hashes || []) {
+        for (const h of hashes) {
+          if (hamming(h.h, bh) <= 6) { hit = `${sh.id} @${h.t.toFixed(1)}s`; break; }
+        }
+        if (hit) break;
+      }
+      if (hit) break;
+    }
+    add(!hit, 'لقطات محظورة (قائمة الحظر)', hit ? `مخالفة: ${hit} — BLOCK` : `مفيش تطابق مع ${(bl.blocked || []).length} لقطة محظورة`);
+  }
+} catch (e) { add(false, 'لقطات محظورة', 'خطأ: ' + e.message.slice(0, 100)); }
+
 } catch (e) { add(false, 'بصمة اللقطات', 'خطأ: ' + e.message.slice(0, 100)); }
 
 // ١٠) كشف الشاشة السودة — شرط مزدوج على منطقة الفيديو (قرار ٣٠٧ · ERR-V-04)
