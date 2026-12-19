@@ -101,5 +101,14 @@ try {
   }
 } catch (e) { errs.push('end-card check failed: ' + e.message); }
 
+
+// مجلد واحد بس: ممنوع QA/ (حرف كبير) جنب qa/
+try {
+  if (fs.existsSync('QA')) errs.push('duplicate folder QA/ exists — everything must live in qa/ (qa/python/ for the python gate)');
+  for (const f of ['gate.py', 'shots.py', 'gemini_client.py', 'ledger.py']) {
+    if (!fs.existsSync('qa/python/' + f)) errs.push('missing qa/python/' + f);
+  }
+} catch (e) { errs.push('layout check failed: ' + e.message); }
+
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 console.log(`ok: ${led.rows.length} rows`, JSON.stringify(counts));
