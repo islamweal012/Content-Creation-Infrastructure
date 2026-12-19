@@ -2237,12 +2237,74 @@
    "example": "علامة تجارية أو نص أجنبي ظاهر في لقطة",
    "check": "qa/burned_text.mjs --clip <clip> --reject-on brand,foreign_text",
    "family": "gate_item"
+  },
+  {
+   "rule_id": "ERR-P-15",
+   "group": "النشر والمنصات",
+   "title": "محرر إنستجرام بيضيف هاشتاج من عنده",
+   "pattern": {
+    "kind": "text_len",
+    "target": "caption",
+    "require": "length after editing == length before editing (no auto hashtag)"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#P",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "إنستجرام: هاشتاج مضاف من المحرر · Share مش بينشر · كابشن متكرر",
+   "check": "qa/text_len.mjs --field caption --expect-unchanged",
+   "family": "publish_ops"
+  },
+  {
+   "rule_id": "ERR-P-16",
+   "group": "النشر والمنصات",
+   "title": "زرار Share بيرد على الإحداثيات مش على العنصر",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "بعد Share: لازم يظهر «Sharing» وعدّاد البوستات يزيد — clicked=true مش نشر"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#P",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "إنستجرام: هاشتاج مضاف من المحرر · Share مش بينشر · كابشن متكرر",
+   "check": "page result check, not tool return",
+   "family": "publish_ops"
+  },
+  {
+   "rule_id": "ERR-P-17",
+   "group": "النشر والمنصات",
+   "title": "تعبئة الكابشن بتتكرر مرتين",
+   "pattern": {
+    "kind": "text_len",
+    "target": "caption",
+    "require": "field length == intended length after fill (no duplication)"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#P",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "إنستجرام: هاشتاج مضاف من المحرر · Share مش بينشر · كابشن متكرر",
+   "check": "qa/text_len.mjs --field caption --expect-exact",
+   "family": "publish_ops"
+  },
+  {
+   "rule_id": "ERR-P-18",
+   "group": "النشر والمنصات",
+   "title": "المسار الكامل اللي اشتغل على إنستجرام خطوة خطوة",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "اتّبع المسار المسجل حرفيًا: Escape ← كليك محايد ← مقارنة الطول ← Share بالإحداثيات ← تأكيد «Sharing»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#P",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "إنستجرام: هاشتاج مضاف من المحرر · Share مش بينشر · كابشن متكرر",
+   "check": "follow the recorded runbook",
+   "family": "publish_ops"
   }
  ],
  "counts": {
-  "total": 136,
+  "total": 140,
   "by_severity": {
-   "BLOCK": 117,
+   "BLOCK": 121,
    "VOID": 8,
    "ARCHIVE": 11
   },
