@@ -85,13 +85,17 @@ class NarratorHookRule(unittest.TestCase):
         self.assertIn(130, c['superseded'])
         self.assertIn(206, c['superseded'])
 
-    def test_stale_ban_row_is_flagged_not_silent(self):
-        pending = {x['decision'] for x in central().get('under_review', [])}
+    def test_stale_ban_row_follows_288(self):
+        """ERR-A-20 اتحسم ١٩ ديسمبر على صيغة ٢٨٨: المنع على > ٧ ثواني بس."""
         row = ledger_row('ERR-A-20')
         self.assertIsNotNone(row)
-        if '206' in en(str(row.get('decision_ref', ''))):
-            self.assertIn(206, pending,
-                          'ERR-A-20 لسه بيستشهد بـ٢٠٦ الملغي ومش معلّم للمراجعة')
+        self.assertEqual(row['status'], 'active')
+        ref = en(str(row.get('decision_ref', '')))
+        self.assertIn('288', ref)
+        self.assertTrue(ref.startswith('قرار 288'), ref)
+        text = str(row.get('example', '')) + str(row.get('title', ''))
+        self.assertIn('٧', text)
+        self.assertIn('Sadaltager', text)
 
 
 class SfxRule(unittest.TestCase):
