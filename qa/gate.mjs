@@ -200,7 +200,8 @@ try {
         }
       }
     }
-    add(best > 10, 'تكرار ضد آخر ٥ حلقات (أقل مسافة hamming)', `${best} (${bestName})`);
+    if (best === 999) add(false, 'تكرار ضد آخر ٥ حلقات (أقل مسافة hamming)', 'المرجع فاضي — مفيش بصمات مسجلة');
+    else add(best > 10, 'تكرار ضد آخر ٥ حلقات (أقل مسافة hamming)', `${best} (${bestName})`);
   } else {
     add(false, 'تكرار ضد آخر ٥ حلقات', 'مفيش ملف بصمات --hashes');
   }
