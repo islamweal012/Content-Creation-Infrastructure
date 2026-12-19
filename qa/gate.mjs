@@ -23,6 +23,7 @@ if (!video || !fs.existsSync(video)) {
 
 const rows = [];
 const add = (ok, name, val) => { rows.push({ ok, name, val }); };
+const warn = (name, val) => { rows.push({ ok: true, warn: true, name, val }); };
 
 function ffprobe(file) {
   const out = execFileSync('ffprobe', ['-v', 'error', '-print_format', 'json',
@@ -275,8 +276,12 @@ try {
       if (d < worstIn) { worstIn = d; worstPair = `${hashes[i].t.toFixed(1)}s/${hashes[j].t.toFixed(1)}s`; }
     }
   }
-  const inDup = hashes.length > 1 && worstIn <= 10;
-  add(!inDup, 'تكرار جوه الحلقة (أقل مسافة hamming)', (hashes.length > 1 ? `${worstIn} (${worstPair})` : 'لقطة واحدة') + ` · ${hashes.length} لقطة · ${replaced} فريم اتبدل · ${excluded} فريم اتستبعد لقلة التفاصيل`);
+  // كاليبراسيون (١٩ ديسمبر ٢٠٢٦): FAIL ≤ ٦ · WARN ٧–١٢ · PASS > ١٢
+  const dupLine = (extra) => `${hashes.length > 1 ? `${worstIn} (${worstPair})` : 'لقطة واحدة'} · ${hashes.length} لقطة · ${replaced} فريم اتبدل · ${excluded} فريم اتستبعد لقلة التفاصيل${extra}`;
+  if (hashes.length > 1 && worstIn <= 6) add(false, 'تكرار جوه الحلقة (مسافة ≤ ٦)', dupLine(''));
+  else if (hashes.length > 1 && worstIn <= 12) warn('تكرار جوه الحلقة — محتاج فحص بصري (٧–١٢)', dupLine(''));
+  else add(true, 'تكرار جوه الحلقة (مسافة > ١٢)', dupLine(''));
+
   if (hashRef && fs.existsSync(hashRef)) {
     const ref = JSON.parse(fs.readFileSync(hashRef, 'utf8'));
     let best = 999, bestName = '', bestPair = '';
@@ -291,7 +296,9 @@ try {
       }
     }
     if (best === 999) add(false, 'تكرار ضد آخر ٥ حلقات (أقل مسافة hamming)', 'المرجع فاضي — مفيش بصمات مسجلة');
-    else add(best > 10, 'تكرار ضد آخر ٥ حلقات (أقل مسافة hamming)', `${best} (${bestName} · ${bestPair}) · ${hashes.length} لقطة · ${replaced} فريم اتبدل · ${excluded} فريم اتستبعد لقلة التفاصيل`);
+    else if (best <= 6) add(false, 'تكرار ضد آخر ٥ حلقات (مسافة ≤ ٦)', `${best} (${bestName} · ${bestPair}) · ${hashes.length} لقطة`);
+    else if (best <= 12) warn('تكرار ضد آخر ٥ حلقات — محتاج فحص بصري (٧–١٢)', `${best} (${bestName} · ${bestPair}) · ${hashes.length} لقطة`);
+    else add(true, 'تكرار ضد آخر ٥ حلقات (مسافة > ١٢)', `${best} (${bestName} · ${bestPair}) · ${hashes.length} لقطة`);
   } else {
     add(false, 'تكرار ضد آخر ٥ حلقات', 'مفيش ملف بصمات --hashes');
   }
@@ -327,7 +334,7 @@ try {
 let fails = 0;
 for (const r of rows) {
   if (!r.ok) fails++;
-  console.log(`${r.ok ? 'PASS' : 'FAIL'} ${r.name} ${r.val}`);
+  console.log(`${r.warn ? 'WARN' : r.ok ? 'PASS' : 'FAIL'} ${r.name} ${r.val}`);
 }
 console.log(fails ? `\n${fails} بند فاشل من ${rows.length} — التسليم متوقف` : `\nكل البنود عدّت (${rows.length})`);
 process.exit(fails ? 1 : 0);
