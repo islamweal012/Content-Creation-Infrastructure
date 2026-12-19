@@ -84,3 +84,11 @@ Stated by Islam on WhatsApp, Nov 26–Dec 1, 2026, while reviewing channel video
 - Religious look, not ad look: after a caption-style demo copied from a shop ad reel, "غير شكل الفيديو بما يتماشي مع الفيديوهات الدينيه" (Dec 8 22:10). Instinct offered (أ) channel identity — B&W, gold frame, word box, progress bar, end card — and (ب) clean colour with calmer caption and «زاد في دقيقة / تابعنا» ending; no pick observed by Dec 9 06:08.
 - One idea per video (stated Dec 9 18:19, «مين بيشرب من قلبك؟»): "اتكلم عن تفصيله واحده مش كله مع بعضه عشان العقل مش يتوه" — viewers swipe away before the end otherwise; a draft packing drain + boundaries + haram + return was cut to one idea (1:01) and the rest became separate video ideas. Also: lines must not let a viewer exclude himself — he rejected a hook tying sadness to sin ("لو واحده فهمها قليل هتقول قلبي مش حزين يبقي انا في السليم", 18:06).
 - First frame: start with speech from frame one, no logo or intro — Instinct's fix for TikTok drop-off at 2 s, 👍'd by Islam (Dec 9 ~09:1x), applied from the next video.
+
+---
+
+## قاعدة حاكمة على الستات والوشوش (١٩ ديسمبر ٢٠٢٦)
+
+**أي قاعدة عن الستات أو الوشوش ترجع لقرار ١٤٢ مش لأي ملف قديم.** قرار ١٤٢ (١٧ ديسمبر ٢٠٢٦): الوشوش تظهر عادي — رجالة وستات وولاد — بشرط مفيش مخالفة شرعية، ومفيش كلوز-أب على وش بنت (بند ١١٤). **قرار ١٨٢ (مفيش نساء) وقرار ١٥٦ (مفيش ملامح وش) ملغيين** — اتأكد بكلام اسلام ١٩ ديسمبر: «يا غبي لا بقولك تظهر» (رسالة 177642603).
+
+> الملف القديم `tiktok-video-style` (آخر تحديث ١٧ ديسمبر) كان قبل التصحيح ومش موجود في الريبو — **متستخدمهوش كمرجع للستات.**
