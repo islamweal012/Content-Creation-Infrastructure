@@ -2692,7 +2692,7 @@
    "title": "كليب بيدخل البناء من غير تسجيل",
    "pattern": {
     "kind": "gate_item",
-    "gate": "أي كليب يدخل الرندر لازم يكون متسجل «آمن» في Library/clips-allowlist.md ومعاه مسار الفريم؛ source_type: library-clip|stock|generated-still"
+    "gate": "أي كليب يدخل الرندر لازم يكون متسجل «آمن» في Library/clips/allow-list.csv (md5 + canonical + aliases) وبصمة فريم أول من Library/shots-fingerprints.md؛ source_type: library-clip|stock|generated-still"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#P/20",
