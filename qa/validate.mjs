@@ -216,5 +216,17 @@ try {
   if (!sp.includes('endcard-spec.md')) errs.push('spec-zad-style-v1.md must point at Library/endcard-spec.md');
 } catch (e) { errs.push('endcard check failed: ' + e.message); }
 
+
+// كارت النهاية مرآة للخطة: نص زر المشاركة لازم يطابق plan.md
+try {
+  const ec = fs.readFileSync('Library/endcard-spec.md', 'utf8');
+  const plan = fs.readFileSync('Library/plan.md', 'utf8');
+  const share = (t) => (t.match(/«ابعته لحد [^»]+»/) || [''])[0];
+  const a = share(ec), b = share(plan);
+  if (!a || !b) errs.push('endcard/plan: share-button text not found in one of them');
+  else if (a !== b) errs.push(`endcard-spec share text ${a} != plan.md ${b} (decision 267)`);
+  if (ec.includes('يتحبه')) errs.push('endcard-spec: «يتحبه» typo — approved text is «بتحبه»');
+} catch (e) { errs.push('endcard mirror check failed: ' + e.message); }
+
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 console.log(`ok: ${led.rows.length} rows`, JSON.stringify(counts));
