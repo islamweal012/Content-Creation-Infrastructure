@@ -314,7 +314,15 @@ def cmd_record(a):
 # ------------------------------------------------------------ دفتر الأخطاء
 DIACRITICS = re.compile(r"[\u064B-\u0652\u0670\u06D6-\u06ED]")
 LATIN = re.compile(r"[A-Za-z]")
-LIB = os.path.join(HERE, "..", "Library")
+LIB = os.path.join(HERE, "..", "..", "Library")  # bugfix: كان مسار غلط (qa/Library) فكل فحص بيقرا من المكتبة كان بيقول «مش موجودة»
+
+def checklist_text():
+    """البوابة كاملة: Library/checklist.md + Library/checklist/*.md (قرار ٢٤٣)."""
+    files = [os.path.join(LIB, "checklist.md")]
+    files += [os.path.join(LIB, f) for f in sorted(os.listdir(LIB))
+              if f.startswith("checklist-") and f.endswith(".md") and f != "checklist-history.md"]
+    return "\n".join(open(f, encoding="utf-8").read() for f in files if os.path.exists(f))
+
 ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 
 
@@ -324,7 +332,8 @@ def library_number(patterns, files=("decisions-log.md", "checklist.md", "v14.md"
         p = os.path.join(LIB, fn)
         if not os.path.exists(p):
             continue
-        for line in open(p, encoding="utf-8"):
+        lines = checklist_text().splitlines() if fn == "checklist.md" else open(p, encoding="utf-8")
+        for line in lines:
             for pat in patterns:
                 m = re.search(pat, line)
                 if m:
@@ -355,10 +364,9 @@ def _chk_no_latin(ctx):
 
 def allowed_sources():
     """القائمة المسموحة من Library/checklist.md — مش محفوظة في الكود."""
-    p = os.path.join(LIB, "checklist.md")
-    if not os.path.exists(p):
+    if not os.path.exists(os.path.join(LIB, "checklist.md")):
         return None
-    for line in open(p, encoding="utf-8"):
+    for line in checklist_text().splitlines():
         if "كارت الحديث" in line and "رواه" in line:
             names = set(re.findall(r"رواه\s+([^\s».،]+)", line))
             return {n.strip("«»\"") for n in names} or None
@@ -451,7 +459,8 @@ def caption_limit():
         p = os.path.join(LIB, fn)
         if not os.path.exists(p):
             continue
-        for line in open(p, encoding="utf-8"):
+        lines = checklist_text().splitlines() if fn == "checklist.md" else open(p, encoding="utf-8")
+        for line in lines:
             if "كابشن" not in line or "كارت" in line:
                 continue
             if "آمنة" not in line and "آخر بيكسل" not in line:

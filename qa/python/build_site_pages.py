@@ -143,6 +143,8 @@ def main():
     items, decs, errs, sfx = read_counts(root)
 
     chk = (root / 'Library/checklist.md').read_text(encoding='utf-8')
+    for pf in sorted((root / 'Library').glob('checklist-*.md')):
+        chk += '\n' + pf.read_text(encoding='utf-8')
     i = chk.index('# بوابة المكتبة — شيك ليست إلزامية')
     gate_md = chk[i:]
     log = (root / 'Library/decisions-log.md').read_text(encoding='utf-8')
