@@ -248,5 +248,27 @@ try {
   if (!m) errs.push('checklist: «العدد الحالي» line missing');
 } catch (e) { errs.push('checklist header check failed: ' + e.message); }
 
+// توزيع حالات القرارات: counts.md هو المصدر الوحيد، ولازم يطابق صفوف السجل
+try {
+  const files = ['Library/decisions-log.md', ...fs.readdirSync('Library/decisions').filter((f) => f.endsWith('.md')).map((f) => 'Library/decisions/' + f)];
+  const rowLines = files.flatMap((f) => ar2en(fs.readFileSync(f, 'utf8')).split('\n')).filter((l) => /^\| \d+ \|/.test(l));
+  const tally = { void: 0, partial: 0, superseded: 0, merged: 0 };
+  for (const r of rowLines) {
+    for (const k of Object.keys(tally)) {
+      if (new RegExp('status:\\s*\\*{0,2}' + k).test(r)) tally[k]++;
+    }
+  }
+  const md = ar2en(fs.readFileSync('Library/counts.md', 'utf8'));
+  const m = md.match(/حالة القرارات[^|]*\| \*\*(\d+) · (\d+) · (\d+) · (\d+)\*\*/);
+  if (!m) errs.push('counts.md: status tally line missing (ملغي · جزئي · مستبدل · مدموج)');
+  else {
+    const got = m.slice(1, 5).map(Number);
+    const want = [tally.void, tally.partial, tally.superseded, tally.merged];
+    if (got.join(',') !== want.join(',')) errs.push(`counts.md status tally ${got.join('/')} != log ${want.join('/')}`);
+  }
+  const dl = ar2en(fs.readFileSync('Library/decisions-log.md', 'utf8'));
+  if (/منهم \d+ ملغي/.test(dl)) errs.push('decisions-log: hand-written status tally — the numbers come from counts.md only');
+} catch (e) { errs.push('status tally check failed: ' + e.message); }
+
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 console.log(`ok: ${led.rows.length} rows`, JSON.stringify(counts));

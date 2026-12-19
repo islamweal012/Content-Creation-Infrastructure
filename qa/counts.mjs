@@ -23,6 +23,14 @@ const logFiles = ['Library/decisions-log.md', ...fs.readdirSync('Library/decisio
 const log = logFiles.map(f => ar2en(fs.readFileSync(f, 'utf8'))).join('\n');
 const decs = [...log.matchAll(/^\| (\d+) \|/gm)].map((m) => Number(m[1]));
 const lastDec = decs.length ? Math.max(...decs) : 0;
+// توزيع حالات القرارات (void/partial/superseded/merged) — بيتحسب من الصفوف نفسها، مفيش رقم بالإيد
+const rowLines = log.split('\n').filter((l) => /^\| \d+ \|/.test(l));
+const tally = { void: 0, partial: 0, superseded: 0, merged: 0 };
+for (const r of rowLines) {
+  for (const k of Object.keys(tally)) {
+    if (new RegExp('status:\\s*\\*{0,2}' + k).test(r)) tally[k]++;
+  }
+}
 const ledger = JSON.parse(fs.readFileSync('qa/failure_ledger.json', 'utf8'));
 const errs = ledger.rows.length;
 
@@ -30,5 +38,12 @@ let md = fs.readFileSync('Library/counts.md', 'utf8');
 md = md.replace(/(بنود البوابة السارية\*\* \| \*\*)[٠-٩0-9]+/, `$1${en2ar(items)}`);
 md = md.replace(/(القرارات المسجلة\*\* \| \*\*)[٠-٩0-9]+/, `$1${en2ar(lastDec)}`);
 md = md.replace(/(الأخطاء المسجلة\*\* \| \*\*)[٠-٩0-9]+/, `$1${en2ar(errs)}`);
+const statusLine = `| **حالة القرارات (ملغي · جزئي · مستبدل · مدموج)** | **${en2ar(tally.void)} · ${en2ar(tally.partial)} · ${en2ar(tally.superseded)} · ${en2ar(tally.merged)}** |`;
+if (/^\| \*\*حالة القرارات.*$/m.test(md)) {
+  md = md.replace(/^\| \*\*حالة القرارات.*$/m, statusLine);
+} else {
+  md = md.replace(/^(\| \*\*القرارات المسجلة\*\* \|.*)$/m, `$1\n${statusLine}`);
+}
+md = md.replace(/(\*\*آخر قرار:\*\* )[٠-٩0-9]+/, `$1${en2ar(lastDec)}`);
 fs.writeFileSync('Library/counts.md', md);
-console.log(JSON.stringify({ items, decisions: lastDec, errors: errs }));
+console.log(JSON.stringify({ items, decisions: lastDec, errors: errs, status: tally }));
