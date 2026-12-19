@@ -40,6 +40,15 @@ if (/^\| \*\*حالة القرارات.*$/m.test(md)) {
 } else {
   md = md.replace(/^(\| \*\*القرارات المسجلة\*\* \|.*)$/m, `$1\n${statusLine}`);
 }
+// ختم الوقت يتحدث مع كل توليد — عشان "آخر تحديث" ما يفضلش قديم
+const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit', year: 'numeric',
+  hour: '2-digit', minute: '2-digit', hour12: false,
+}).formatToParts(new Date()).map((p) => [p.type, p.value]));
+const ar = (x) => String(x).replace(/[0-9]/g, (c) => '٠١٢٣٤٥٦٧٨٩'[Number(c)]);
+const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const nowAr = `${ar(String(Number(parts.day)))} ${MONTHS[Number(parts.month) - 1]} ${ar(parts.year)}، ${ar(parts.hour)}:${ar(parts.minute)}`;
+md = md.replace(/(\*\*آخر تحديث:\*\* )[^\n]+/, `$1${nowAr}`);
 const maxDec = decs.length ? Math.max(...decs) : 0;
 md = md.replace(/(\*\*آخر رقم قرار:\*\* )[٠-٩0-9]+/, `$1${en2ar(maxDec)}`);
 fs.writeFileSync('Library/counts.md', md);
