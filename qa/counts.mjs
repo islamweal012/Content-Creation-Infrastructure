@@ -19,7 +19,8 @@ for (const g of groups) {
   const nums = new Set([...seg.matchAll(/^(\d+)\. /gm)].map((m) => m[1]));
   items += nums.size;
 }
-const log = ar2en(fs.readFileSync('Library/decisions-log.md', 'utf8'));
+const logFiles = ['Library/decisions-log.md', ...fs.readdirSync('Library/decisions').filter(f => f.endsWith('.md')).map(f => 'Library/decisions/' + f)];
+const log = logFiles.map(f => ar2en(fs.readFileSync(f, 'utf8'))).join('\n');
 const decs = [...log.matchAll(/^\| (\d+) \|/gm)].map((m) => Number(m[1]));
 const lastDec = decs.length ? Math.max(...decs) : 0;
 const ledger = JSON.parse(fs.readFileSync('qa/failure_ledger.json', 'utf8'));
