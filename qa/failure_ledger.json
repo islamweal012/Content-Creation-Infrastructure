@@ -2533,12 +2533,27 @@
    "check": "qa/framesheet.mjs --require master_md5,generated_at",
    "family": "process",
    "frames_checked": null
+  },
+  {
+   "rule_id": "ERR-P-20",
+   "group": "النشر والمنصات",
+   "title": "مكتبتين كليبات في نفس القناة",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "مصدر الكليبات الوحيد Library/clips-allowlist.md بحالة «آمن»؛ أي كليب برّه = BLOCK"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#P/20",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "الباني بياخد من ستوك (4630696 · 4630689 · 10505854) والفحص على مكتبة القناة (١٣٣ كليب)",
+   "check": "qa/allowlist_gate.mjs --episode <manifest>",
+   "family": "process"
   }
  ],
  "counts": {
-  "total": 149,
+  "total": 150,
   "by_severity": {
-   "BLOCK": 129,
+   "BLOCK": 130,
    "VOID": 9,
    "ARCHIVE": 11
   },
