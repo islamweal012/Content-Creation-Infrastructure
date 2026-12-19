@@ -189,5 +189,21 @@ try {
   });
 } catch (e) { if (!/ENOENT/.test(e.message)) errs.push('allowlist check failed: ' + e.message); }
 
+
+// أرقام الأخطاء: مصدر واحد (counts.md) — ممنوع رقم مكتوب بالإيد في errors.md أو qa/README
+try {
+  for (const f of ['Library/errors.md', 'qa/README.md']) {
+    const t = fs.readFileSync(f, 'utf8');
+    const m = t.match(/[٠-٩]+ خطأ/);
+    if (m) errs.push(`${f}: hardcoded error count «${m[0]}» — numbers come from counts.md only`);
+  }
+} catch (e) { errs.push('single-source numbers check failed: ' + e.message); }
+
+// أي سكربت رندر لازم ينداه البوابة
+try {
+  const r = fs.readFileSync('Video_Automation/render_episode.py', 'utf8');
+  if (!r.includes('allowlist_gate')) errs.push('render_episode.py does not call the allowlist gate (ERR-P-20)');
+} catch (e) { if (!/ENOENT/.test(e.message)) errs.push('render gate check failed: ' + e.message); }
+
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 console.log(`ok: ${led.rows.length} rows`, JSON.stringify(counts));
