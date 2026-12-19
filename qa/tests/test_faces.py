@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""اختبار انحدار — قرار ٣٠٢ + الليدجر (fail closed + القرارات الملغية).
+"""اختبار انحدار — قرار ١١٤ + ١٤٢ + ٢٦٥ + الليدجر (fail closed + القرارات الملغية).
 
 بيتشغّل من جذر الريبو:
     python3 -m unittest discover -s qa/tests -v
@@ -26,7 +26,7 @@ def ann(name):
 
 
 class FacesAllowed(unittest.TestCase):
-    """قرار ٣٠٢: الوش نفسه مش مخالفة."""
+    """قرار ١١٤ + ١٤٢ + ٢٦٥: الوش نفسه مش مخالفة."""
 
     def test_face_frame_passes(self):
         ok, reasons = gate.check_people(ann("faces_ok"))
@@ -93,7 +93,7 @@ class LedgerGate(unittest.TestCase):
 
     def test_active_rule_not_flagged(self):
         p = os.path.join(self.tmp, "led2.json")
-        doc = {"rows": [{"rule_id": "ERR-Y-01", "decision_ref": "قرار ٣٠٢", "title": "بند ساري"}],
+        doc = {"rows": [{"rule_id": "ERR-Y-01", "decision_ref": "قرار ١١٤ + ١٤٢ + ٢٦٥", "title": "بند ساري"}],
                "cancelled_decisions": [156]}
         with open(p, "w", encoding="utf-8") as fh:
             json.dump(doc, fh, ensure_ascii=False)
