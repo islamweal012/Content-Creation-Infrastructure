@@ -139,6 +139,7 @@
 - **explainer-video — مستبعدة كأداة**، لكن بناخد منها فكرتين بقوا بنود فحص إلزامية: **فحص آلي للكابشنات قبل الرندر** (الفيديو ٢٩) و**ماستر صوت −14 LUFS** (الصوت ٢٩). (قرار ٣٦)
 - **diffusers.js — مستبعدة حاليًا:** أقوى موديلاتها رخصها بحثية/غير تجارية. (قرار ٣٦)
 - **vids.new — تحت المراجعة** لحد ما يتحسم. (قرار ٣٦)
+- **مهارات OpenAI الخمسة (pdf · jupyter-notebook · playwright · screenshot · security-best-practices) مثبّتة في `Library/skills/openai/` — الدليل الكامل وأمر التثبيت في `Library/skills-openai.md`.** (١٩ ديسمبر ٢٠٢٦)
 
 ## مراجع الإنتاج (Library/references/)
 
