@@ -40,6 +40,7 @@ if (/^\| \*\*حالة القرارات.*$/m.test(md)) {
 } else {
   md = md.replace(/^(\| \*\*القرارات المسجلة\*\* \|.*)$/m, `$1\n${statusLine}`);
 }
-md = md.replace(/(\*\*آخر قرار:\*\* )[٠-٩0-9]+/, `$1${en2ar(lastDec)}`);
+const maxDec = decs.length ? Math.max(...decs) : 0;
+md = md.replace(/(\*\*آخر رقم قرار:\*\* )[٠-٩0-9]+/, `$1${en2ar(maxDec)}`);
 fs.writeFileSync('Library/counts.md', md);
 console.log(JSON.stringify({ items, decisions: lastDec, errors: errs, status: tally }));
