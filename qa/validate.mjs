@@ -131,5 +131,20 @@ try {
   }
 } catch (e) { errs.push('spec check failed: ' + e.message); }
 
+
+// كل صف قرار لازم يكون له source_type بأربع قيم
+try {
+  const VALID = new Set(['islam-نص', 'islam-إحالة', 'agent', 'unmeasured']);
+  const files = ['Library/decisions-log.md', ...fs.readdirSync('Library/decisions').filter((f) => f.endsWith('.md')).map((f) => 'Library/decisions/' + f)];
+  for (const f of files) {
+    fs.readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
+      if (!/^\| \d+ \|/.test(line)) return;
+      const cells = line.trim().split('|').slice(1, -1).map((c) => c.trim());
+      const st = cells[cells.length - 1];
+      if (!VALID.has(st)) errs.push(`${f}:${i + 1}: decision row without valid source_type (${st.slice(0, 20)})`);
+    });
+  }
+} catch (e) { errs.push('source_type check failed: ' + e.message); }
+
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 console.log(`ok: ${led.rows.length} rows`, JSON.stringify(counts));
