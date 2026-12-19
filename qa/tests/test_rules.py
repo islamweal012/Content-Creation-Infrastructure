@@ -11,6 +11,17 @@ AR = '٠١٢٣٤٥٦٧٨٩'
 
 
 def read(rel):
+    # البوابة مقسومة (قرار ٢٤٣): الملف الأصلي + Library/checklist/*.md مع بعض
+    if rel == 'Library/checklist.md':
+        files = ['Library/checklist.md']
+        lib = os.path.join(ROOT, 'Library')
+        files += sorted('Library/' + f for f in os.listdir(lib)
+                        if f.startswith('checklist-') and f.endswith('.md') and f != 'checklist-history.md')
+        out = []
+        for f in files:
+            with open(os.path.join(ROOT, f), encoding='utf-8') as fh:
+                out.append(fh.read())
+        return '\n'.join(out)
     with open(os.path.join(ROOT, rel), encoding='utf-8') as f:
         return f.read()
 
