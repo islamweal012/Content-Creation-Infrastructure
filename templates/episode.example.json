@@ -29,5 +29,6 @@
     }
   ],
   "output": "out/rough.mp4",
+  "closing_question": "إيه أول حاجة هتعملها النهاردة؟ اكتبها في كومنت",
   "manifest_note": "الدقة والمدة وmd5 وdhash بتتولد من ffprobe على الملف بـ qa/python/manifest_from_files.py — ممنوع تتكتب بالإيد (ERR-S-05)"
 }
