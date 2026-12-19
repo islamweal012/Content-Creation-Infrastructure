@@ -1,17 +1,108 @@
 {
-  "purpose": "جدول حالة الأدوات الحيّ — boot.mjs بيقراه ويطبعه. الحالة تتكتب من فحص فعلي مش من ذاكرة، وأي أداة ما اتفحصتش في الجلسة تتكتب «غير متحقق».",
-  "checked_at": "2026-12-19T21:54+02:00",
-  "checked_by": "حافظ المكتبة (task agent)",
-  "tools": [
-    {"name": "vidIQ", "status": "غير متحقق", "access": "متصفح (تسجيل دخول مطلوب)", "last_checked": null, "evidence": "مفيش فحص في الجلسة دي — مفيش جلسة متصفح مفتوحة على vidIQ", "notes": "مطلوب قبل عنوان أي حلقة (مقترح قرار ٢٩٦)"},
-    {"name": "Metricool", "status": "غير متحقق", "access": "متصفح", "last_checked": null, "evidence": "مفيش فحص في الجلسة دي", "notes": "تحليلات المنصات"},
-    {"name": "Windsor", "status": "غير متحقق", "access": "متصفح", "last_checked": null, "evidence": "مفيش فحص في الجلسة دي", "notes": "تحليلات"},
-    {"name": "YouTube", "status": "غير متحقق", "access": "متصفح — قناة اسلام", "last_checked": null, "evidence": "مفيش فحص في الجلسة دي", "notes": "ممنوع أي فيديو غير النهائي على القناة الحية (قرار ٢٩٥ ملحق أ)"},
-    {"name": "TikTok", "status": "غير متحقق", "access": "متصفح — IP مصري + QR وكود SMS (قرار ١٣٨)", "last_checked": null, "evidence": "مفيش فحص في الجلسة دي", "notes": "الفحص = قياس الـIP من جوّه المتصفح قبل أي رفع"},
-    {"name": "Facebook", "status": "غير متحقق", "access": "متصفح — جلسة إدارة صفحة", "last_checked": null, "evidence": "مفيش فحص في الجلسة دي", "notes": "خطأ P/22: جلسة سابقة كانت بـIP أمريكي — الـIP يتقاس قبل كل رفع"},
-    {"name": "Instagram", "status": "غير متحقق", "access": "متصفح", "last_checked": null, "evidence": "مفيش فحص في الجلسة دي", "notes": ""},
-    {"name": "Drive Archive", "status": "غير متحقق", "access": "متصفح/حساب جوجل", "last_checked": null, "evidence": "مفيش فحص في الجلسة دي", "notes": "أرشيف الماسترات المعتمدة"},
-    {"name": "Vault", "status": "غير متحقق", "access": "خزنة المنصة", "last_checked": null, "evidence": "مفيش فحص في الجلسة دي — مفيش أمر خزنة متاح في نطاق الوكيل ده", "notes": "ممنوع أي مفتاح أو توكن في أي ملف"},
-    {"name": "gemini-api-cli", "status": "شغال", "access": "ملف على القرص: qa/python/gemini_cli.py", "last_checked": "2026-12-19T21:54+02:00", "evidence": "الملف موجود في الريبو (فحص قرص)", "notes": "Free Tier (قرار ٢٩٢)"}
-  ]
+ "purpose": "جدول حالة الأدوات الحيّ — boot.mjs بيقراه ويطبعه. الحالة تتكتب من فحص فعلي مش من ذاكرة، وأي أداة ما اتفحصتش في الجلسة تتكتب «غير متحقق».",
+ "checked_at": "2026-12-19T21:54+02:00",
+ "checked_by": "حافظ المكتبة (task agent)",
+ "tools": [
+  {
+   "name": "vidIQ",
+   "status": "غير متحقق",
+   "access": "متصفح (تسجيل دخول مطلوب)",
+   "last_checked": null,
+   "evidence": "مفيش فحص في الجلسة دي — مفيش جلسة متصفح مفتوحة على vidIQ",
+   "notes": "مطلوب قبل عنوان أي حلقة (مقترح قرار ٢٩٦)",
+   "verified_by": "لسه ما اتفحصتش — محتاجة جلسة متصفح",
+   "next_check": "2026-12-20"
+  },
+  {
+   "name": "Metricool",
+   "status": "غير متحقق",
+   "access": "متصفح",
+   "last_checked": null,
+   "evidence": "مفيش فحص في الجلسة دي",
+   "notes": "تحليلات المنصات",
+   "verified_by": "لسه ما اتفحصتش — محتاجة جلسة متصفح",
+   "next_check": "2026-12-20"
+  },
+  {
+   "name": "Windsor",
+   "status": "غير متحقق",
+   "access": "متصفح",
+   "last_checked": null,
+   "evidence": "مفيش فحص في الجلسة دي",
+   "notes": "تحليلات",
+   "verified_by": "لسه ما اتفحصتش — محتاجة جلسة متصفح",
+   "next_check": "2026-12-20"
+  },
+  {
+   "name": "YouTube",
+   "status": "غير متحقق",
+   "access": "متصفح — قناة اسلام",
+   "last_checked": null,
+   "evidence": "مفيش فحص في الجلسة دي",
+   "notes": "ممنوع أي فيديو غير النهائي على القناة الحية (قرار ٢٩٥ ملحق أ)",
+   "verified_by": "لسه ما اتفحصتش — محتاجة جلسة متصفح",
+   "next_check": "2026-12-20"
+  },
+  {
+   "name": "TikTok",
+   "status": "غير متحقق",
+   "access": "متصفح — IP مصري + QR وكود SMS (قرار ١٣٨)",
+   "last_checked": null,
+   "evidence": "مفيش فحص في الجلسة دي",
+   "notes": "الفحص = قياس الـIP من جوّه المتصفح قبل أي رفع",
+   "verified_by": "لسه ما اتفحصتش — محتاجة جلسة متصفح",
+   "next_check": "2026-12-20"
+  },
+  {
+   "name": "Facebook",
+   "status": "غير متحقق",
+   "access": "متصفح — جلسة إدارة صفحة",
+   "last_checked": null,
+   "evidence": "مفيش فحص في الجلسة دي",
+   "notes": "خطأ P/22: جلسة سابقة كانت بـIP أمريكي — الـIP يتقاس قبل كل رفع",
+   "verified_by": "لسه ما اتفحصتش — محتاجة جلسة متصفح",
+   "next_check": "2026-12-20"
+  },
+  {
+   "name": "Instagram",
+   "status": "غير متحقق",
+   "access": "متصفح",
+   "last_checked": null,
+   "evidence": "مفيش فحص في الجلسة دي",
+   "notes": "",
+   "verified_by": "لسه ما اتفحصتش — محتاجة جلسة متصفح",
+   "next_check": "2026-12-20"
+  },
+  {
+   "name": "Drive Archive",
+   "status": "غير متحقق",
+   "access": "متصفح/حساب جوجل",
+   "last_checked": null,
+   "evidence": "مفيش فحص في الجلسة دي",
+   "notes": "أرشيف الماسترات المعتمدة",
+   "verified_by": "لسه ما اتفحصتش — محتاجة جلسة متصفح",
+   "next_check": "2026-12-20"
+  },
+  {
+   "name": "Vault",
+   "status": "غير متحقق",
+   "access": "خزنة المنصة",
+   "last_checked": null,
+   "evidence": "مفيش فحص في الجلسة دي — مفيش أمر خزنة متاح في نطاق الوكيل ده",
+   "notes": "ممنوع أي مفتاح أو توكن في أي ملف",
+   "verified_by": "لسه ما اتفحصتش — محتاجة جلسة متصفح",
+   "next_check": "2026-12-20"
+  },
+  {
+   "name": "gemini-api-cli",
+   "status": "شغال",
+   "access": "ملف على القرص: qa/python/gemini_cli.py",
+   "last_checked": "2026-12-19T21:54+02:00",
+   "evidence": "الملف موجود في الريبو (فحص قرص)",
+   "notes": "Free Tier (قرار ٢٩٢)",
+   "verified_by": "حافظ المكتبة — فحص قرص (qa/python/gemini_cli.py موجود)",
+   "next_check": "2026-12-26"
+  }
+ ],
+ "verified_by": "حافظ المكتبة"
 }
