@@ -391,17 +391,18 @@ try {
   const blockedFile = arg('--blocked') || 'qa/blocked-shots.json';
   if (fs.existsSync(blockedFile)) {
     const bl = JSON.parse(fs.readFileSync(blockedFile, 'utf8'));
+    const TH = Number(bl.threshold || 12); // الحد من الملف نفسه — مصدر واحد
     let hit = null;
     for (const sh of bl.blocked || []) {
       for (const bh of sh.hashes || []) {
         for (const h of hashes) {
-          if (hamming(h.h, bh) <= 12) { hit = `${sh.id} @${h.t.toFixed(1)}s`; break; }
+          if (hamming(h.h, bh) <= TH) { hit = `${sh.id} @${h.t.toFixed(1)}s (مسافة ${hamming(h.h, bh)} ≤ ${TH})`; break; }
         }
         if (hit) break;
       }
       if (hit) break;
     }
-    add(!hit, 'لقطات محظورة (قائمة الحظر)', hit ? `مخالفة: ${hit} — BLOCK` : `مفيش تطابق مع ${(bl.blocked || []).length} لقطة محظورة`);
+    add(!hit, `لقطات محظورة (الحد ${TH} · من qa/blocked-shots.json)`, hit ? `مخالفة: ${hit} — BLOCK` : `مفيش تطابق مع ${(bl.blocked || []).length} لقطة محظورة`);
   }
 } catch (e) { add(false, 'لقطات محظورة', 'خطأ: ' + e.message.slice(0, 100)); }
 
