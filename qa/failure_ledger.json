@@ -2475,21 +2475,71 @@
     "kind": "gate_item",
     "gate": "النص الثابت في كارت النهاية يطابق القالب حرفيًا — زرار الاشتراك «اشترك» مش «تم الاشتراك»"
    },
-   "severity": "BLOCK",
+   "severity": "VOID",
    "source": "Library/errors.md#V",
    "date": "١٩ ديسمبر ٢٠٢٦",
    "example": "كارت حلقة ١: «تم الاشتراك» بدل «اشترك»",
    "check": "qa/endcard_text.mjs --expect \"اشترك\"",
    "family": "gate_item",
    "frames_checked": null,
-   "clip": "حلقة ١"
+   "clip": "حلقة ١",
+   "void_reason": "مش خطأ — «اشترك» أول ٠٫٥٥ ث ثم «تم الاشتراك ✓» + جرس: أنيميشن مقصود"
+  },
+  {
+   "rule_id": "ERR-V-33",
+   "group": "الفيديو والرندرة",
+   "title": "نفس الكليب مرتين في نفس الحلقة",
+   "pattern": {
+    "kind": "phash_dedup",
+    "target": "episode_shots",
+    "require": "no clip repeated within one episode (incl. end-card background != hook clip)"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "20488159 في الهوك وفي الكارت · 8426053 في سطر ٨ وسطر ١٠",
+   "check": "python qa/python/repeat_check.py <episode_manifest> --within-episode",
+   "family": "visual_manual",
+   "frames_checked": null
+  },
+  {
+   "rule_id": "ERR-V-34",
+   "group": "الفيديو والرندرة",
+   "title": "وش ابن آدم ظاهر في الكادر",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "أي وش بشري واضح ولو لثانية = BLOCK؛ حالة الكليب الافتراضية «غير مفحوص» مش «آمن»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "كليب 10505854: وشوش ظاهرة من ٢٫٦ ث، واتستخدم في حلقتين",
+   "check": "frame review: clip + frame + seconds where the face appears",
+   "family": "visual_manual",
+   "frames_checked": null
+  },
+  {
+   "rule_id": "ERR-P-19",
+   "group": "النشر والمنصات",
+   "title": "شيت فريمات من غير بصمة الماستر",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "شيت الفريمات لازم يحمل md5 الماستر + توقيت التوليد على الصورة نفسها"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "شيت اتبنى ٧:١٦:١٥ والماستر اتعدّل ٧:١٦:٣٠ — مراجعة على صورة قديمة",
+   "check": "qa/framesheet.mjs --require master_md5,generated_at",
+   "family": "process",
+   "frames_checked": null
   }
  ],
  "counts": {
-  "total": 146,
+  "total": 149,
   "by_severity": {
-   "BLOCK": 127,
-   "VOID": 8,
+   "BLOCK": 129,
+   "VOID": 9,
    "ARCHIVE": 11
   },
   "by_family": {
