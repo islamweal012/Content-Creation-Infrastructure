@@ -43,16 +43,24 @@ const mids = [];
 for (let i = 0; i < shots.length - 1; i++) mids.push((shots[i] + shots[i + 1]) / 2);
 
 const hashes = [];
+let darkSkipped = 0;
 for (const t of mids) {
-  try { hashes.push(dHash(rawGray(video, t, 9, 8))); } catch { /* فريم فشل */ }
+  try {
+    const g = rawGray(video, t, 64, 64);
+    let sum = 0;
+    for (let k = 0; k < g.length; k++) sum += g[k];
+    // نفس قاعدة البوابة: الفريم الغامق (mean < ٢٥) بصمته بلا معلومة — مستبعد من المرجع كمان
+    if (sum / g.length < 25) { darkSkipped++; continue; }
+    hashes.push(dHash(rawGray(video, t, 9, 8)));
+  } catch { /* فريم فشل */ }
 }
-console.log(`${name}: ${dur.toFixed(2)}s · ${hashes.length} لقطة · ${hashes.length && hashes[0].length === 64 ? 'dHash ٦٤-بت' : 'مشكلة في الطول'}`);
+console.log(`${name}: ${dur.toFixed(2)}s · ${hashes.length} لقطة · ${darkSkipped} فريم غامق مستبعد · ${hashes.length && hashes[0].length === 64 ? 'dHash ٦٤-بت' : 'مشكلة في الطول'}`);
 if (!hashes.length) process.exit(1);
 
 if (write) {
   const ref = fs.existsSync(REF) ? JSON.parse(fs.readFileSync(REF, 'utf8')) : { purpose: 'بصمات dHash لكل لقطة', episodes: [] };
   ref.episodes = (ref.episodes || []).filter((e) => e.name !== name);
-  ref.episodes.push({ name, date, hashes });
+  ref.episodes.push({ name, date, hashes, excluded_dark: darkSkipped });
   fs.writeFileSync(REF, JSON.stringify(ref, null, 2) + '\n');
   console.log(`اتكتب في ${REF} — ${ref.episodes.length} حلقة`);
 } else {
