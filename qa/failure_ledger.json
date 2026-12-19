@@ -18,7 +18,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-C-02",
@@ -35,7 +36,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-C-03",
@@ -52,7 +54,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-C-04",
@@ -69,7 +72,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-C-05",
@@ -86,7 +90,8 @@
    "example": "الموسيقي مش عاوزها · موسيقي صريحه وده ممنوع",
    "check": "qa/audio_scan.mjs --file <final_mix> --expect no_instruments",
    "family": "no_instruments",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-C-06",
@@ -103,7 +108,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-C-07",
@@ -120,7 +126,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-C-08",
@@ -137,7 +144,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-C-09",
@@ -154,7 +162,8 @@
    "check": "human frame review",
    "family": "void_or_archived",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-C-10",
@@ -170,9 +179,10 @@
    "example": "وش ست أو راجل عادي واضح الملامح = مسموح، مش مخالفة (قرار ٩٩ · ١٤٢ · ١٥٦ ملغي · ٣٠٢). الرفض على اللبس العاري أو الضيق الفاضح، التبرّج، الرقص، الكلوز-أب على وش ست، أو الست تكون محور اللقطة، أو علامات زي حلق ودان/أسورة على الرجالة.",
    "check": "human frame review — راجع اللبس والحركة والعلامات ومحور اللقطة، مش وجود الوش نفسه",
    "family": "no_faces",
-   "decision_ref": "قرار ١٤٢ + ٩٩ + ٣٠٢ (١٥٦ ملغي)",
+   "decision_ref": "قرار ١٤٢ + ٩٩ + ٣٠٢",
    "merged_with": "ERR-C-09",
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-C-11",
@@ -189,7 +199,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": "قرار 9",
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-T-01",
@@ -206,7 +217,8 @@
    "example": "الكابشن والهشتاج فين · الهشتاج والكابشن فين",
    "check": "qa/delivery_manifest.mjs --require caption,hashtags --min-hashtags 3",
    "family": "caption_specific",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-T-02",
@@ -223,7 +235,8 @@
    "example": "٠:٣٥ اختلاف الكلام المكتوب عن المنطوق",
    "check": "qa/transcript_diff.mjs --script <script> --transcript <asr.json>",
    "family": "transcript_vs_script",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-T-03",
@@ -240,7 +253,8 @@
    "example": "وابتكر وبكّر · ولم يَلغُ",
    "check": "qa/text_diff.mjs --a <screen_text> --b <source_text> --normalize tashkeel",
    "family": "caption_specific",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-T-04",
@@ -257,7 +271,8 @@
    "example": "الكابشنين معكوسين ورقم حديث مسلم فيه غلطة مطبعية",
    "check": "qa/caption_order.mjs --captions <captions.json>",
    "family": "caption_specific",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-T-05",
@@ -274,7 +289,8 @@
    "example": "تفتكرنا · تفكرنا",
    "check": "qa/spell.mjs --glossary Library/language.md",
    "family": "spelling",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-T-06",
@@ -292,7 +308,8 @@
    "family": "no_faces",
    "decision_ref": null,
    "merged_with": "ERR-C-09",
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-T-07",
@@ -309,7 +326,8 @@
    "example": "أنا عاوز كل كابشن لوحده",
    "check": "qa/unique.mjs --field caption --scope all-videos",
    "family": "caption_specific",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-T-08",
@@ -326,7 +344,8 @@
    "check": "human read of the caption before scheduling",
    "family": "caption_specific",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-T-09",
@@ -343,7 +362,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-T-10",
@@ -361,7 +381,8 @@
    "example": "شيل اللينك... أو شيل اللوجو اللي ظاهر · أقطع الفيديو من ناحية اللوجو",
    "check": "qa/regex_check.mjs --target screen_text --regex \"رواه (البخاري|مسلم)\"",
    "family": "source_citation",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-T-11",
@@ -379,7 +400,8 @@
    "check": "qa/spell.mjs --glossary Library/language.md",
    "family": "spelling",
    "decision_ref": null,
-   "merged_with": "ERR-T-05"
+   "merged_with": "ERR-T-05",
+   "status": "active"
   },
   {
    "rule_id": "ERR-T-12",
@@ -395,7 +417,8 @@
    "example": "رواه البخاري · رواه مسلم",
    "check": "run the named gate item check",
    "family": "gate_item",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-T-13",
@@ -411,7 +434,8 @@
    "example": "نص حديث من غير «» ومن غير تشكيل — الحل: النص بين «» وبالتشكيل الكامل، والمصدر تحته. (١٦ ديسمبر ٢٠٢٦، ٢:٥٤ ص) → بند الفحص: النص ١٦ + النص ٢٠.",
    "check": "run the named gate item check",
    "family": "gate_item",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-T-14",
@@ -428,7 +452,8 @@
    "check": "run the named gate item check",
    "family": "gate_item",
    "decision_ref": null,
-   "merged_with": "ERR-T-12"
+   "merged_with": "ERR-T-12",
+   "status": "active"
   },
   {
    "rule_id": "ERR-T-15",
@@ -444,7 +469,8 @@
    "example": "كابشن صغير أو نازل تحت زراير المنصات — الحل: خط أكبر يتقري على الموبايل، والكابشن جوّه المنطقة الآمنة فوق زراير المنصات. (١٦ ديسمبر ٢٠٢٦، ٢:٥٤ ص) → بند الفحص: النص ٢٨ + الفيديو ٢٩.",
    "check": "run the named gate item check",
    "family": "gate_item",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-T-16",
@@ -460,7 +486,8 @@
    "example": "كابشن بلوكات ثابتة ٥–٨ ثواني — الحل: الكابشن بيتغيّر سطر بسطر متزامن مع الكلام، مش بلوك ثابت. (١٦ ديسمبر ٢٠٢٦، ٢:٥٤ ص) → بند الفحص: النص ٢٨.",
    "check": "run the named gate item check",
    "family": "gate_item",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-T-17",
@@ -476,7 +503,8 @@
    "example": "جملتين في كابشن واحد — الحل: كل جملة في كابشن مستقل. (١٦ ديسمبر ٢٠٢٦، ٢:٥٤ ص) → بند الفحص: النص ٢٩ (بند جديد).",
    "check": "run the named gate item check",
    "family": "gate_item",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-T-18",
@@ -492,7 +520,8 @@
    "example": "إملاء غير موحّد («بايدك» بدل «بإيدك») — الحل: توحيد الهمزة في كل النص، والكلمة تتكتب بنفس الشكل في الكابشن والكارت واللي على الشاشة. (١٦ ديسمبر ٢٠٢٦، ٢:٥٤ ص) → بند الفحص: النص ٣٠ (بند جديد).",
    "check": "run the named gate item check",
    "family": "gate_item",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-T-19",
@@ -509,7 +538,8 @@
    "example": "كابشن تحت المنطقة الآمنة — «الصحبة» (اتكشف ١٨ ديسمبر ٢٠٢٦): الكابشن عند ١٦٣٥–١٨٠٠ في ١٦٣٢، يعني جوه شريط واجهة يوتيوب شورتس وتيك توك. الخلوة سليمة (النص ١٥٩٤، الصندوق ١٦١٩ — الظل بس اللي بينزل)، وشعبان ورأس السنة سليمين.",
    "check": "qa/safe_area.mjs --file <render.json> --max-bottom 1632",
    "family": "safe_area",
-   "decision_ref": "قرار 205"
+   "decision_ref": "قرار 205",
+   "status": "active"
   },
   {
    "rule_id": "ERR-T-20",
@@ -526,7 +556,8 @@
    "check": "human read at full size",
    "family": "caption_specific",
    "decision_ref": "قرار 193",
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-01",
@@ -543,7 +574,8 @@
    "example": "فيه رندرة وفيه مقاطع بترجع تاني... راجعنا بنفس المشاهد بتاعة الأول خالص",
    "check": "qa/phash.mjs --shots <dir> --window 5 --max-hamming 6",
    "family": "duplicate_shot",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-02",
@@ -561,7 +593,8 @@
    "family": "void_or_archived",
    "decision_ref": null,
    "merged_with": "ERR-C-09",
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-03",
@@ -580,7 +613,8 @@
    "check": "qa/regex_check.mjs --target screen_text --regex \"رواه (البخاري|مسلم)\"",
    "family": "source_citation",
    "decision_ref": null,
-   "merged_with": "ERR-T-10"
+   "merged_with": "ERR-T-10",
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-04",
@@ -597,7 +631,8 @@
    "example": "الفيديو مقطع والشاشة بتقلب سودة · الفيديو بيقطع",
    "check": "ffmpeg -vf blackdetect=d=0.1",
    "family": "black_frames",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-05",
@@ -614,7 +649,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-06",
@@ -632,7 +668,8 @@
    "family": "void_or_archived",
    "decision_ref": null,
    "merged_with": "ERR-C-09",
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-07",
@@ -649,7 +686,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-08",
@@ -666,7 +704,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-09",
@@ -683,7 +722,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-10",
@@ -700,7 +740,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-11",
@@ -717,7 +758,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-12",
@@ -735,7 +777,8 @@
    "family": "void_or_archived",
    "decision_ref": null,
    "merged_with": "ERR-C-09",
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-13",
@@ -752,7 +795,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-14",
@@ -769,7 +813,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-15",
@@ -787,7 +832,8 @@
    "family": "void_or_archived",
    "decision_ref": null,
    "merged_with": "ERR-C-09",
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-16",
@@ -804,7 +850,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-17",
@@ -823,7 +870,8 @@
    "check": "qa/regex_check.mjs --target screen_text --regex \"رواه (البخاري|مسلم)\"",
    "family": "source_citation",
    "decision_ref": null,
-   "merged_with": "ERR-T-10"
+   "merged_with": "ERR-T-10",
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-18",
@@ -841,7 +889,8 @@
    "check": "qa/audio_scan.mjs --file <final_mix> --expect no_instruments",
    "family": "no_instruments",
    "decision_ref": null,
-   "merged_with": "ERR-C-05"
+   "merged_with": "ERR-C-05",
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-19",
@@ -858,7 +907,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-20",
@@ -875,7 +925,8 @@
    "example": "إزاي البيت يبني الثقة",
    "check": "qa/artifact_freshness.mjs --build <build_id>",
    "family": "caption_specific",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-21",
@@ -891,7 +942,8 @@
    "example": "لقطة بإضاءة صناعية أو زرقاء — الحل: إضاءة طبيعية، وأي لقطة فيها نيون أو أضواء ملوّنة تتشال. (١٦ ديسمبر ٢٠٢٦، ٢:٥٤ ص) → بند الفحص: الفيديو ٢٧ (٢).",
    "check": "run the named gate item check",
    "family": "gate_item",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-22",
@@ -907,7 +959,8 @@
    "example": "لقطة أبيض وأسود في فيديو ملوّن — الحل: لقطات ملوّنة بس، والأبيض والأسود ممنوع. (١٦ ديسمبر ٢٠٢٦، ٢:٥٤ ص) → بند الفحص: الفيديو ٢١ + الهوية ١٢.",
    "check": "run the named gate item check",
    "family": "gate_item",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-23",
@@ -923,7 +976,8 @@
    "example": "نفس اللقطة أو نفس الشخصية متكررة في الفيديو — الحل: ممنوع التكرار — اللقطة أو الشخصية اللي ظهرت أكتر من مرة تتشال. (١٦ ديسمبر ٢٠٢٦، ٢:٥٤ ص) → بند الفحص: الفيديو ١.",
    "check": "run the named gate item check",
    "family": "gate_item",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-24",
@@ -939,7 +993,8 @@
    "example": "لقطة لا تخدم الجملة اللي بتتقال — الحل: كل شوت يطابق الكلام، والمراجعة شوت شوت قصاد السيناريو قبل الرندر وبعده. (١٦ ديسمبر ٢٠٢٦، ٢:٥٤ ص) → بند الفحص: الفيديو ٨ و٩ و١٠.",
    "check": "run the named gate item check",
    "family": "gate_item",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-25",
@@ -956,7 +1011,8 @@
    "check": "run the named gate item check",
    "family": "gate_item",
    "decision_ref": null,
-   "merged_with": "ERR-V-22"
+   "merged_with": "ERR-V-22",
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-26",
@@ -975,7 +1031,8 @@
    "check": "qa/regex_check.mjs --target screen_text --regex \"رواه (البخاري|مسلم)\"",
    "family": "source_citation",
    "decision_ref": null,
-   "merged_with": "ERR-T-10"
+   "merged_with": "ERR-T-10",
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-27",
@@ -992,7 +1049,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-A-01",
@@ -1009,7 +1067,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-A-02",
@@ -1026,7 +1085,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-A-03",
@@ -1044,7 +1104,8 @@
    "check": "qa/audio_scan.mjs --file <final_mix> --expect no_instruments",
    "family": "no_instruments",
    "decision_ref": null,
-   "merged_with": "ERR-C-05"
+   "merged_with": "ERR-C-05",
+   "status": "active"
   },
   {
    "rule_id": "ERR-A-04",
@@ -1063,7 +1124,8 @@
    "check": "qa/regex_check.mjs --target screen_text --regex \"رواه (البخاري|مسلم)\"",
    "family": "source_citation",
    "decision_ref": null,
-   "merged_with": "ERR-T-10"
+   "merged_with": "ERR-T-10",
+   "status": "active"
   },
   {
    "rule_id": "ERR-A-05",
@@ -1080,7 +1142,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-A-06",
@@ -1097,7 +1160,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-A-07",
@@ -1114,7 +1178,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-A-08",
@@ -1131,7 +1196,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-A-09",
@@ -1148,7 +1214,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-A-10",
@@ -1165,7 +1232,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-A-11",
@@ -1182,7 +1250,8 @@
    "check": "human review against the gate item",
    "family": "void_or_archived",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-A-12",
@@ -1200,7 +1269,8 @@
    "check": "qa/audio_scan.mjs --file <final_mix> --expect no_instruments",
    "family": "void_or_archived",
    "decision_ref": null,
-   "merged_with": "ERR-C-05"
+   "merged_with": "ERR-C-05",
+   "status": "active"
   },
   {
    "rule_id": "ERR-A-13",
@@ -1218,7 +1288,8 @@
    "check": "qa/audio_scan.mjs --file <final_mix> --expect no_instruments",
    "family": "no_instruments",
    "decision_ref": null,
-   "merged_with": "ERR-C-05"
+   "merged_with": "ERR-C-05",
+   "status": "active"
   },
   {
    "rule_id": "ERR-A-14",
@@ -1236,7 +1307,8 @@
    "family": "no_faces",
    "decision_ref": null,
    "merged_with": "ERR-C-09",
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-A-15",
@@ -1254,7 +1326,8 @@
    "check": "qa/audio_scan.mjs --file <final_mix> --expect no_instruments",
    "family": "void_or_archived",
    "decision_ref": null,
-   "merged_with": "ERR-C-05"
+   "merged_with": "ERR-C-05",
+   "status": "active"
   },
   {
    "rule_id": "ERR-A-16",
@@ -1272,7 +1345,8 @@
    "check": "qa/audio_scan.mjs --file <final_mix> --expect no_instruments",
    "family": "no_instruments",
    "decision_ref": null,
-   "merged_with": "ERR-C-05"
+   "merged_with": "ERR-C-05",
+   "status": "active"
   },
   {
    "rule_id": "ERR-A-17",
@@ -1288,7 +1362,8 @@
    "example": "خلفية صوتية عالية في كارت النهاية — الحل: fade-out ناعم للخلفية مع دخول الكارت، وصوت الكليك والجرس يبانوا فوقها. (١٦ ديسمبر ٢٠٢٦، ٢:٥٤ ص) → بند الفحص: الصوت ٣٢ (بند جديد).",
    "check": "run the named gate item check",
    "family": "gate_item",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-A-18",
@@ -1304,7 +1379,8 @@
    "example": "الأناشيد فيها دف عادي... إنما تشغل آلات موسيقية وبيانو أو كمانجا وكده لا",
    "check": "run the named gate item check",
    "family": "gate_item",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-A-19",
@@ -1322,7 +1398,8 @@
    "check": "qa/transcript_diff.mjs --script <script> --transcript <asr.json>",
    "family": "transcript_vs_script",
    "decision_ref": null,
-   "merged_with": "ERR-T-02"
+   "merged_with": "ERR-T-02",
+   "status": "active"
   },
   {
    "rule_id": "ERR-A-20",
@@ -1339,7 +1416,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": "قرار 206",
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-I-01",
@@ -1356,7 +1434,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-I-02",
@@ -1373,7 +1452,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-I-03",
@@ -1390,7 +1470,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-I-04",
@@ -1407,7 +1488,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-I-05",
@@ -1424,7 +1506,8 @@
    "example": "كارت النهاية — لوجو واسم الصفحة ومتابعة وسؤال ختام، والخلفية الصوتية مكملة للنهاية. (١ ديسمبر)",
    "check": "qa/endcard.mjs --text <end_card_text> --max-chars 60",
    "family": "end_card_len",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-I-06",
@@ -1441,7 +1524,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": "قرار 12",
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-I-07",
@@ -1459,7 +1543,8 @@
    "check": "qa/endcard.mjs --text <end_card_text> --max-chars 60",
    "family": "end_card_len",
    "decision_ref": null,
-   "merged_with": "ERR-I-05"
+   "merged_with": "ERR-I-05",
+   "status": "active"
   },
   {
    "rule_id": "ERR-I-08",
@@ -1476,7 +1561,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-I-09",
@@ -1493,7 +1579,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-I-10",
@@ -1509,7 +1596,8 @@
    "example": "لوجو مكرر في كارت النهاية — لوجو صغير فوق يمين + لوجو كبير في النص. الحل: لوجو واحد بس في كارت النهاية. (١٦ ديسمبر ٢٠٢٦، ٢:٥٤ ص) → بند الفحص: الهوية ١٣ (بند جديد).",
    "check": "run the named gate item check",
    "family": "gate_item",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-I-11",
@@ -1526,7 +1614,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-I-12",
@@ -1543,7 +1632,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": "قرار 192",
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-I-13",
@@ -1561,7 +1651,8 @@
    "check": "qa/endcard.mjs --text <end_card_text> --max-chars 60",
    "family": "end_card_len",
    "decision_ref": "قرار 210",
-   "merged_with": "ERR-I-05"
+   "merged_with": "ERR-I-05",
+   "status": "active"
   },
   {
    "rule_id": "ERR-I-14",
@@ -1578,7 +1669,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-P-01",
@@ -1595,7 +1687,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-P-02",
@@ -1612,7 +1705,8 @@
    "example": "النشر على المنصات كلها في نفس الوقت ونفس الجدولة، واختلاف النهاية اللي تناسب كل منصة",
    "check": "qa/schedule.mjs --plan <plan.json> --max-skew 5",
    "family": "caption_specific",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-P-03",
@@ -1630,7 +1724,8 @@
    "family": "no_faces",
    "decision_ref": null,
    "merged_with": "ERR-C-09",
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-P-04",
@@ -1647,7 +1742,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-P-05",
@@ -1664,7 +1760,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-P-06",
@@ -1681,7 +1778,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-P-07",
@@ -1698,7 +1796,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-P-08",
@@ -1715,7 +1814,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-P-09",
@@ -1732,7 +1832,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-P-10",
@@ -1749,7 +1850,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-P-11",
@@ -1766,7 +1868,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-P-12",
@@ -1784,7 +1887,8 @@
    "check": "qa/phash.mjs --shots <dir> --window 5 --max-hamming 6",
    "family": "duplicate_shot",
    "decision_ref": null,
-   "merged_with": "ERR-V-01"
+   "merged_with": "ERR-V-01",
+   "status": "active"
   },
   {
    "rule_id": "ERR-P-13",
@@ -1800,7 +1904,8 @@
    "example": "حفظ · اشترك",
    "check": "run the named gate item check",
    "family": "gate_item",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-P-14",
@@ -1818,7 +1923,8 @@
    "check": "qa/phash.mjs --shots <dir> --window 5 --max-hamming 6",
    "family": "duplicate_shot",
    "decision_ref": null,
-   "merged_with": "ERR-V-01"
+   "merged_with": "ERR-V-01",
+   "status": "active"
   },
   {
    "rule_id": "ERR-D-01",
@@ -1835,7 +1941,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-D-02",
@@ -1852,7 +1959,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-D-03",
@@ -1869,7 +1977,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-D-04",
@@ -1886,7 +1995,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-D-05",
@@ -1903,7 +2013,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-D-06",
@@ -1920,7 +2031,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-D-07",
@@ -1937,7 +2049,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-D-08",
@@ -1954,7 +2067,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-D-09",
@@ -1971,7 +2085,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-D-10",
@@ -1988,7 +2103,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-D-11",
@@ -2005,7 +2121,8 @@
    "example": "Scheduled posts cannot be edited",
    "check": "qa/delivery_manifest.mjs --require caption,platform_tail --before schedule",
    "family": "caption_specific",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-D-12",
@@ -2022,7 +2139,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-D-13",
@@ -2040,7 +2158,8 @@
    "check": "qa/endcard.mjs --text <end_card_text> --max-chars 60",
    "family": "end_card_len",
    "decision_ref": "قرار 95",
-   "merged_with": "ERR-I-05"
+   "merged_with": "ERR-I-05",
+   "status": "active"
   },
   {
    "rule_id": "ERR-D-14",
@@ -2057,7 +2176,8 @@
    "check": "human review against the gate item",
    "family": "manual",
    "decision_ref": "قرار 193",
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-X-01",
@@ -2075,7 +2195,8 @@
    "check": "qa/endcard.mjs --text <end_card_text> --max-chars 60",
    "family": "void_or_archived",
    "decision_ref": null,
-   "merged_with": "ERR-I-05"
+   "merged_with": "ERR-I-05",
+   "status": "active"
   },
   {
    "rule_id": "ERR-X-02",
@@ -2092,7 +2213,8 @@
    "check": "human review against the gate item",
    "family": "void_or_archived",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-X-03",
@@ -2109,7 +2231,8 @@
    "check": "human review against the gate item",
    "family": "void_or_archived",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-X-04",
@@ -2126,7 +2249,8 @@
    "check": "human review against the gate item",
    "family": "void_or_archived",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-X-05",
@@ -2143,7 +2267,8 @@
    "check": "not applied to channel",
    "family": "caption_specific",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-X-06",
@@ -2160,7 +2285,8 @@
    "check": "human review against the gate item",
    "family": "void_or_archived",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-X-07",
@@ -2177,7 +2303,8 @@
    "check": "human review against the gate item",
    "family": "void_or_archived",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-X-08",
@@ -2194,7 +2321,8 @@
    "check": "human review against the gate item",
    "family": "void_or_archived",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-X-09",
@@ -2211,7 +2339,8 @@
    "check": "human review against the gate item",
    "family": "void_or_archived",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-T-22",
@@ -2226,7 +2355,8 @@
    "date": "١٩ ديسمبر ٢٠٢٦",
    "example": "حديث على الشاشة بمصدر مش في القائمة المسموحة",
    "check": "node qa/hadith_source.mjs --file <screen_text>",
-   "family": "gate_item"
+   "family": "gate_item",
+   "status": "active"
   },
   {
    "rule_id": "ERR-X-10",
@@ -2242,7 +2372,8 @@
    "example": "check-endcard-text.py رفض فريمين سليمين (تيك توك ٥px وبيلّي إنستجرام ٩٦px)",
    "check": "human confirm every automated FAIL before counting it",
    "family": "void_or_archived",
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-X-11",
@@ -2258,7 +2389,8 @@
    "example": "كارت باسم شيخ متوثق على مقطع مش متأكد إنه ليه",
    "check": "human check of attribution before the card",
    "family": "void_or_archived",
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-T-23",
@@ -2273,7 +2405,8 @@
    "date": "١٩ ديسمبر ٢٠٢٦",
    "example": "الفاصل ١٦٩px بعد ما القياس الأول (٥٨px) كان على ظل الكارت",
    "check": "qa/caption_gap.mjs --min-gap 24",
-   "family": "gate_item"
+   "family": "gate_item",
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-29",
@@ -2288,7 +2421,8 @@
    "date": "١٩ ديسمبر ٢٠٢٦",
    "example": "26_mosque_arches فيها لوحة خط ويافطة «HANİFE HATUN CAMİİ»",
    "check": "qa/burned_text.mjs --clip <clip> (OCR + human confirm)",
-   "family": "gate_item"
+   "family": "gate_item",
+   "status": "active"
   },
   {
    "rule_id": "ERR-S-01",
@@ -2304,7 +2438,8 @@
    "example": "BUDGET · Steadfast محفورة · أوراق نقدية بنص لاتيني · زجاجات كحول",
    "check": "human full-frame review at clip selection",
    "family": "manual",
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-S-02",
@@ -2319,7 +2454,8 @@
    "date": "١٩ ديسمبر ٢٠٢٦",
    "example": "علامة تجارية أو نص أجنبي ظاهر في لقطة",
    "check": "qa/burned_text.mjs --clip <clip> --reject-on brand,foreign_text",
-   "family": "gate_item"
+   "family": "gate_item",
+   "status": "active"
   },
   {
    "rule_id": "ERR-P-15",
@@ -2335,7 +2471,8 @@
    "date": "١٩ ديسمبر ٢٠٢٦",
    "example": "إنستجرام: هاشتاج مضاف من المحرر · Share مش بينشر · كابشن متكرر",
    "check": "qa/text_len.mjs --field caption --expect-unchanged",
-   "family": "publish_ops"
+   "family": "publish_ops",
+   "status": "active"
   },
   {
    "rule_id": "ERR-P-16",
@@ -2351,7 +2488,8 @@
    "example": "إنستجرام: هاشتاج مضاف من المحرر · Share مش بينشر · كابشن متكرر",
    "check": "page result check, not tool return",
    "family": "publish_ops",
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-P-17",
@@ -2367,7 +2505,8 @@
    "date": "١٩ ديسمبر ٢٠٢٦",
    "example": "إنستجرام: هاشتاج مضاف من المحرر · Share مش بينشر · كابشن متكرر",
    "check": "qa/text_len.mjs --field caption --expect-exact",
-   "family": "publish_ops"
+   "family": "publish_ops",
+   "status": "active"
   },
   {
    "rule_id": "ERR-P-18",
@@ -2383,7 +2522,8 @@
    "example": "إنستجرام: هاشتاج مضاف من المحرر · Share مش بينشر · كابشن متكرر",
    "check": "follow the recorded runbook",
    "family": "publish_ops",
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-S-03",
@@ -2399,7 +2539,8 @@
    "date": "١٩ ديسمبر ٢٠٢٦",
    "example": "٥ مصادر مكررة بالأسماء · ١٢ مصدر و٢٠ استخدام زايد بالملفات · تبديل خلق تكرار dhash ٢",
    "check": "python qa/python/repeat_check.py <shots_dir>",
-   "family": "duplicate_shot"
+   "family": "duplicate_shot",
+   "status": "active"
   },
   {
    "rule_id": "ERR-S-04",
@@ -2415,7 +2556,8 @@
    "date": "١٩ ديسمبر ٢٠٢٦",
    "example": "٥ مصادر مكررة بالأسماء · ١٢ مصدر و٢٠ استخدام زايد بالملفات · تبديل خلق تكرار dhash ٢",
    "check": "python qa/python/repeat_check.py <shots_dir> --after-swap",
-   "family": "duplicate_shot"
+   "family": "duplicate_shot",
+   "status": "active"
   },
   {
    "rule_id": "ERR-S-05",
@@ -2431,7 +2573,8 @@
    "date": "١٩ ديسمبر ٢٠٢٦",
    "example": "مانيفست «أذكار الجمعة»: ٨ من ٩ لقطات دقة ومدة غلط",
    "check": "python qa/python/manifest_from_files.py <episode> && node qa/validate.mjs",
-   "family": "manifest"
+   "family": "manifest",
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-30",
@@ -2449,7 +2592,8 @@
    "family": "visual_manual",
    "frames_checked": null,
    "clip": "8069057, 4630696",
-   "void_reason": "main طبّق قاعدة ١١ ديسمبر الملغية النهاردة — الرفض لازم يكون على مؤشر حسي مكتوب (قرار ٢٦٥)، و«فيه وش» أو «فيه ست» لوحدهم مش سبب رفض"
+   "void_reason": "main طبّق قاعدة ١١ ديسمبر الملغية النهاردة — الرفض لازم يكون على مؤشر حسي مكتوب (قرار ٢٦٥)، و«فيه وش» أو «فيه ست» لوحدهم مش سبب رفض",
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-31",
@@ -2467,7 +2611,8 @@
    "family": "visual_manual",
    "frames_checked": null,
    "clip": "حلقة ١ — كارت النهاية",
-   "void_reason": "main طبّق قاعدة ١١ ديسمبر الملغية النهاردة — الرفض لازم يكون على مؤشر حسي مكتوب (قرار ٢٦٥)، و«فيه وش» أو «فيه ست» لوحدهم مش سبب رفض"
+   "void_reason": "main طبّق قاعدة ١١ ديسمبر الملغية النهاردة — الرفض لازم يكون على مؤشر حسي مكتوب (قرار ٢٦٥)، و«فيه وش» أو «فيه ست» لوحدهم مش سبب رفض",
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-32",
@@ -2485,7 +2630,8 @@
    "family": "gate_item",
    "frames_checked": null,
    "clip": "حلقة ١",
-   "void_reason": "مش خطأ — «اشترك» أول ٠٫٥٥ ث ثم «تم الاشتراك ✓» + جرس: أنيميشن مقصود"
+   "void_reason": "مش خطأ — «اشترك» أول ٠٫٥٥ ث ثم «تم الاشتراك ✓» + جرس: أنيميشن مقصود",
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-33",
@@ -2502,7 +2648,8 @@
    "example": "20488159 في الهوك وفي الكارت · 8426053 في سطر ٨ وسطر ١٠",
    "check": "python qa/python/repeat_check.py <episode_manifest> --within-episode",
    "family": "visual_manual",
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-34",
@@ -2519,7 +2666,8 @@
    "check": "frame review: clip + frame + seconds where the face appears",
    "family": "visual_manual",
    "frames_checked": null,
-   "void_reason": "main طبّق قاعدة ١١ ديسمبر الملغية النهاردة — الرفض لازم يكون على مؤشر حسي مكتوب (قرار ٢٦٥)، و«فيه وش» أو «فيه ست» لوحدهم مش سبب رفض"
+   "void_reason": "main طبّق قاعدة ١١ ديسمبر الملغية النهاردة — الرفض لازم يكون على مؤشر حسي مكتوب (قرار ٢٦٥)، و«فيه وش» أو «فيه ست» لوحدهم مش سبب رفض",
+   "status": "active"
   },
   {
    "rule_id": "ERR-P-19",
@@ -2535,7 +2683,8 @@
    "example": "شيت اتبنى ٧:١٦:١٥ والماستر اتعدّل ٧:١٦:٣٠ — مراجعة على صورة قديمة",
    "check": "qa/framesheet.mjs --require master_md5,generated_at",
    "family": "process",
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-P-20",
@@ -2550,7 +2699,8 @@
    "date": "١٩ ديسمبر ٢٠٢٦",
    "example": "٣ كليبات «آمنة» في حلقة مرفوضة بالعين: إيد ست بأظافر لمّاعة · إيد ست بأظافر مدببة · وشوش من ٢٫٦ ث",
    "check": "qa/allowlist_gate.mjs --episode <manifest>",
-   "family": "process"
+   "family": "process",
+   "status": "active"
   },
   {
    "rule_id": "ERR-P-21",
@@ -2566,7 +2716,8 @@
    "example": "1_mosque_trees: ٨ أفراد → مرفوض · 34_sunrise: شخص بعيد بلا وش → مسموح",
    "check": "frame review: count people per frame + evidence",
    "family": "visual_manual",
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-S-06",
@@ -2582,7 +2733,8 @@
    "example": "city_mosques = كنيس يهودي (كيباه وتاليت) · mosque_chandelier = مطر على زجاج",
    "check": "frame review (>=3 frames) for any clip whose name promises a religious scene",
    "family": "visual_manual",
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-35",
@@ -2598,7 +2750,8 @@
    "example": "zad-template ١.١.٢: Logo.jsx بيرسم دايرة ذهبية بكلمة «زاد» بالكود بدل تحميل logo_512.png — كل وكيل بيستخدم القالب بيطلع لوجو مخالف لقرار ١١٢/٢٣٨",
    "check": "grep Logo.jsx for inline SVG; assert the component loads logo_512.png from assets/branding",
    "family": "manual",
-   "decision_ref": "قرار ٢٨٣"
+   "decision_ref": "قرار ٢٨٣",
+   "status": "active"
   },
   {
    "rule_id": "ERR-T-24",
@@ -2614,7 +2767,8 @@
    "example": "إسقاط «اليسير ورقة شفافة» · إسقاط «فيفض خاتم الورقة» · تحريف «فيتعجب» إلى «فاعجب» — حلقة «البطاقة»",
    "check": "diff transcript words against caption words; any missing or altered word = FAIL",
    "family": "transcript_vs_script",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-36",
@@ -2630,7 +2784,8 @@
    "example": "لقطة ستارة رمادي أو طيارة أو برج حديث في مشهد رقائق = رفض، مش تفضيل",
    "check": "frame review of every shot in judgement-day / raqa'iq scenes against the banned list",
    "family": "manual",
-   "decision_ref": null
+   "decision_ref": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-37",
@@ -2647,7 +2802,8 @@
    "check": "classify sentence (عبادة/غفلة/احتفال/عذاب/دعاء) then check shot category matches",
    "family": "manual",
    "decision_ref": "قرار ٢٨٦",
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-38",
@@ -2664,7 +2820,8 @@
    "check": "day/night of shot vs day/night of spoken sentence",
    "family": "manual",
    "decision_ref": "قرار ٢٨٦",
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-T-25",
@@ -2680,7 +2837,8 @@
    "example": "جملة الخاتمة في «ليلة رأس السنة ٢٠٢٧» نزلت بدون كابشن",
    "check": "every spoken sentence has a caption covering its time range",
    "family": "caption_present",
-   "decision_ref": "قرار ٢٨٦"
+   "decision_ref": "قرار ٢٨٦",
+   "status": "active"
   },
   {
    "rule_id": "ERR-A-21",
@@ -2696,7 +2854,8 @@
    "example": "فراغ صامت ١٫٧ ث في «ليلة رأس السنة ٢٠٢٧»",
    "check": "measure silence gap between hook end and sheikh speech start; > 0.4s = FAIL",
    "family": "manual",
-   "decision_ref": "قرار ٢٨٦"
+   "decision_ref": "قرار ٢٨٦",
+   "status": "active"
   },
   {
    "rule_id": "ERR-A-22",
@@ -2713,7 +2872,8 @@
    "check": "ffmpeg loudnorm/ebur128 on the final master; FAIL if integrated LUFS outside −14±0.3 or true peak > −1.5 dBTP",
    "family": "manual",
    "decision_ref": "قرار ٢٢٣ · ٢٧٨",
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-T-26",
@@ -2731,7 +2891,8 @@
    "check": "python qa/python/caption_style.py <frame|video> — يكشف بوكس معتم خلف النص ونسبة الذهبي #C9A227 في نطاق الكابشن (معايرة البوكس لسه محتاجة ضبط: بوكس صناعي = ٠٫٩٠، مشهد ليلي نضيف = ٠٫٤٤–٠٫٥٣)",
    "family": "caption_specific",
    "decision_ref": "قرار ٢٣٣ · ٢١٦",
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-39",
@@ -2749,7 +2910,8 @@
    "check": "python qa/python/endcard_manifest.py <card_frame> <episode_manifest.json> — FAIL لو الخلفية سادة أو المانيفست مفيهوش closing_question",
    "family": "gate_item",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-A-23",
@@ -2767,7 +2929,8 @@
    "check": "python qa/python/srt_desync.py <master.mp4> <file.srt> — FAIL لو أقصى فرق بداية > ٠٫٥ ث",
    "family": "transcript_vs_script",
    "decision_ref": "قرار ١٠٥",
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   }
  ],
  "counts": {
@@ -2797,5 +2960,31 @@
    "process": 2,
    "caption_present": 1
   }
- }
+ },
+ "cancelled_decisions": [
+  19,
+  23,
+  26,
+  28,
+  30,
+  31,
+  37,
+  61,
+  76,
+  77,
+  89,
+  91,
+  130,
+  136,
+  156,
+  182,
+  206,
+  208,
+  210,
+  219,
+  230,
+  252,
+  285
+ ],
+ "cancelled_note": "القرارات الملغية/المستبدلة: من status: void/superseded في السجل + قرارات مشطوبة صريحة (١٥٦). أي بند بيستشهد بواحد منها يروح مراجعة بشرية، مش حكم آلي."
 }
