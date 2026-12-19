@@ -1,0 +1,2130 @@
+{
+ "schema_version": "1.0",
+ "purpose": "دفتر أخطاء إلزامي — بوابة الرندر تقرأه وتوقف أي تعديل مخالف",
+ "generated_from": "Library/errors.md",
+ "rows": [
+  {
+   "rule_id": "ERR-C-01",
+   "group": "المحتوى والشرع",
+   "title": "مفيش تجسيد لله",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «المحتوى والشرع»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#C/1",
+   "date": "27 نوفمبر",
+   "example": "الرجوع لله · لا مش هينفع تظهر ايد ربنا",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-C-02",
+   "group": "المحتوى والشرع",
+   "title": "مفيش إيحاء إن ربنا بعيد",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «المحتوى والشرع»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#C/2",
+   "date": "28 نوفمبر",
+   "example": "ربنا بيدعنك · ربنا مبيبقاش بيبعد عن حد، احنا اللي بعاد عنه",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-C-03",
+   "group": "المحتوى والشرع",
+   "title": "مفيش إيحاء إن ربنا نسي الذنب",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «المحتوى والشرع»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#C/3",
+   "date": "30 نوفمبر",
+   "example": "الذنب اللي بتفتكره بالليل... ربنا نسيه من زمان · غلط غلط غلط",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-C-04",
+   "group": "المحتوى والشرع",
+   "title": "الأثر يتقال أثر مش حديث",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «المحتوى والشرع»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#C/4",
+   "date": "30 نوفمبر",
+   "example": "لو يعلم المدبرون عني",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-C-05",
+   "group": "المحتوى والشرع",
+   "title": "مفيش موسيقى ولا آلات",
+   "pattern": {
+    "kind": "audio_scan",
+    "target": "final_mix",
+    "require": "instruments_detected == false"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#C/5",
+   "date": "27 نوفمبر، 2 و3 ديسمبر",
+   "example": "الموسيقي مش عاوزها · موسيقي صريحه وده ممنوع",
+   "check": "qa/audio_scan.mjs --file <final_mix> --expect no_instruments",
+   "family": "no_instruments",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-C-06",
+   "group": "المحتوى والشرع",
+   "title": "الآيات تتقسم على القصة",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «المحتوى والشرع»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#C/8",
+   "date": "1 ديسمبر",
+   "example": "الآيات طويلة... قسم الآيات بناء على الفيديو · الشيخ يبدأ بجزء بسيط وتخش بالآيات",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-C-07",
+   "group": "المحتوى والشرع",
+   "title": "متكتبش اسم شيخ مش متوثق",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «المحتوى والشرع»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#C/9",
+   "date": "4 ديسمبر",
+   "example": "الشيخ هيثم الدخين · الأحوط إنك متكتبش اسمه عشان متتحملش نسبة صوت غير متأكد منها",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-C-08",
+   "group": "المحتوى والشرع",
+   "title": "مفيش فتوى في الردود",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «المحتوى والشرع»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#C/10",
+   "date": "27 نوفمبر",
+   "example": "مفيش فتوى في الردود — قاعدة من أول يوم: الردود على التعليقات بدون أحكام شرعية، وأي سؤال شرعي يتبعتلك قبل الرد. (٢٧ نوفمبر)",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-C-09",
+   "group": "المحتوى والشرع",
+   "title": "الوجوه بزي شرعي كامل",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "المحتوى والشرع ٩ + قرار ١٤٢"
+   },
+   "severity": "VOID",
+   "source": "Library/errors.md#C/11",
+   "date": "30 نوفمبر، 1 ديسمبر",
+   "example": "ولو في وجوه ماشي بس في التزام بالزي الشرعي بالكامل · تكون بحجاب ما تكونش بشعرها",
+   "check": "human frame review",
+   "family": "void_or_archived",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-C-10",
+   "group": "المحتوى والشرع",
+   "title": "ممنوع تصوير البشر",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "المحتوى والشرع ٩ + قرار ١٤٢"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#C/13",
+   "date": "9 ديسمبر",
+   "example": "ممنوع تصوير البشر نهائيًا، وخصوصًا البنات · مين بيشرب من قلبك؟",
+   "check": "human frame review",
+   "family": "no_faces",
+   "decision_ref": "قرار 9"
+  },
+  {
+   "rule_id": "ERR-C-11",
+   "group": "المحتوى والشرع",
+   "title": "فكرة واحدة لكل فيديو",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «المحتوى والشرع»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#C/14",
+   "date": "9 ديسمبر",
+   "example": "فكرة واحدة للفيديو، مش ستة",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": "قرار 9"
+  },
+  {
+   "rule_id": "ERR-T-01",
+   "group": "النص والكابشن",
+   "title": "كابشن وهاشتاج مع كل فيديو",
+   "pattern": {
+    "kind": "regex",
+    "target": "caption",
+    "regex": "#|.{40,}"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#T/1",
+   "date": "26، 29، 30 نوفمبر",
+   "example": "الكابشن والهشتاج فين · الهشتاج والكابشن فين",
+   "check": "qa/regex_check.mjs --target caption --regex \"#\"",
+   "family": "caption_present",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-T-02",
+   "group": "النص والكابشن",
+   "title": "النص المكتوب يطابق المنطوق",
+   "pattern": {
+    "kind": "transcript_diff",
+    "target": "audio_transcript vs script",
+    "require": "diff == 0 words"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#T/2",
+   "date": "1 و3 ديسمبر",
+   "example": "٠:٣٥ اختلاف الكلام المكتوب عن المنطوق",
+   "check": "qa/transcript_diff.mjs --script <script> --transcript <asr.json>",
+   "family": "transcript_vs_script",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-T-03",
+   "group": "النص والكابشن",
+   "title": "تشكيل وترتيب الحديث",
+   "pattern": {
+    "kind": "regex",
+    "target": "caption",
+    "regex": "#|.{40,}"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#T/3",
+   "date": "4 ديسمبر",
+   "example": "وابتكر وبكّر · ولم يَلغُ",
+   "check": "qa/regex_check.mjs --target caption --regex \"#\"",
+   "family": "caption_present",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-T-04",
+   "group": "النص والكابشن",
+   "title": "الكابشن مش معكوس",
+   "pattern": {
+    "kind": "regex",
+    "target": "caption",
+    "regex": "#|.{40,}"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#T/4",
+   "date": "30 نوفمبر",
+   "example": "الكابشنين معكوسين ورقم حديث مسلم فيه غلطة مطبعية",
+   "check": "qa/regex_check.mjs --target caption --regex \"#\"",
+   "family": "caption_present",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-T-05",
+   "group": "النص والكابشن",
+   "title": "إملاء ونطق المنقول",
+   "pattern": {
+    "kind": "spellcheck",
+    "target": "script+caption+screen_text",
+    "require": "no unknown tokens vs glossary"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#T/7",
+   "date": "26 و28 نوفمبر",
+   "example": "تفتكرنا · تفكرنا",
+   "check": "qa/spell.mjs --glossary Library/language.md",
+   "family": "spelling",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-T-06",
+   "group": "النص والكابشن",
+   "title": "مفيش نص ثابت على خلفية فاضية",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "المحتوى والشرع ٩ + قرار ١٤٢"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#T/8",
+   "date": "1 و2 ديسمبر",
+   "example": "رب أعني · ابيض واسود ايه؟",
+   "check": "human frame review",
+   "family": "no_faces",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-T-07",
+   "group": "النص والكابشن",
+   "title": "كابشن لكل فيديو لوحده",
+   "pattern": {
+    "kind": "regex",
+    "target": "caption",
+    "regex": "#|.{40,}"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#T/9",
+   "date": "2 ديسمبر",
+   "example": "أنا عاوز كل كابشن لوحده",
+   "check": "qa/regex_check.mjs --target caption --regex \"#\"",
+   "family": "caption_present",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-T-08",
+   "group": "النص والكابشن",
+   "title": "كابشن وهاشتاج يخدم الريتش",
+   "pattern": {
+    "kind": "regex",
+    "target": "caption",
+    "regex": "#|.{40,}"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#T/10",
+   "date": "3 ديسمبر",
+   "example": "اعمله كابشن وهشتاج محترم... حاجة عليا تجيب ريتش",
+   "check": "qa/regex_check.mjs --target caption --regex \"#\"",
+   "family": "caption_present",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-T-09",
+   "group": "النص والكابشن",
+   "title": "صيغة موحدة للنص على الشاشة",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «النص والكابشن»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#T/11",
+   "date": "4 ديسمبر",
+   "example": "صيغة موحدة للنص على الشاشة — نص الصلاة على النبي ظهر بصيغتين مختلفتين في نفس اللقطة (سطر كبير وسطر صغير). (٤ ديسمبر)",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-T-10",
+   "group": "النص والكابشن",
+   "title": "مفيش نص أو لوجو مصدر",
+   "pattern": {
+    "kind": "regex",
+    "target": "screen_text",
+    "regex": "رواه (البخاري|مسلم)"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#T/12",
+   "date": "30 نوفمبر، 1 ديسمبر",
+   "example": "شيل اللينك... أو شيل اللوجو اللي ظاهر · أقطع الفيديو من ناحية اللوجو",
+   "check": "qa/regex_check.mjs --target screen_text --regex \"رواه (البخاري|مسلم)\"",
+   "family": "source_citation",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-T-11",
+   "group": "النص والكابشن",
+   "title": "التشكيل يترندر بطريقة المتصفح",
+   "pattern": {
+    "kind": "spellcheck",
+    "target": "script+caption+screen_text",
+    "require": "no unknown tokens vs glossary"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#T/13",
+   "date": "11 ديسمبر 2026، اتلقط في المراجعة — `docs/production-guide-v2.md`",
+   "example": "التشكيل يترندر بطريقة المتصفح — التشكيل بأي مكتبة نص أو محرك خط محلي فكّ الحراكات عن الحروف وخلّاها طافية على سطر لوحدها، وده بيحصل مع كل الخطوط وكل المحركات. الطريقة المعتمدة: النص على صفحة حقيقية في المتصفح بتكبير ٥x،",
+   "check": "qa/spell.mjs --glossary Library/language.md",
+   "family": "spelling",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-T-12",
+   "group": "النص والكابشن",
+   "title": "حديث من غير مصدر مكتوب",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "النص ١٦"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#T/14",
+   "date": "16 ديسمبر 2026، 2:54 ص — ملاحظات اسلام على فيديو «النظرة»",
+   "example": "رواه البخاري · رواه مسلم",
+   "check": "run the named gate item check",
+   "family": "gate_item",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-T-13",
+   "group": "النص والكابشن",
+   "title": "نص حديث من غير «» ومن غير تشكيل",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "النص ١٦ + النص ٢٠"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#T/15",
+   "date": "16 ديسمبر 2026، 2:54 ص",
+   "example": "نص حديث من غير «» ومن غير تشكيل — الحل: النص بين «» وبالتشكيل الكامل، والمصدر تحته. (١٦ ديسمبر ٢٠٢٦، ٢:٥٤ ص) → بند الفحص: النص ١٦ + النص ٢٠.",
+   "check": "run the named gate item check",
+   "family": "gate_item",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-T-14",
+   "group": "النص والكابشن",
+   "title": "شرحنا مدموج مع نص الحديث",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "النص ١٦"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#T/16",
+   "date": "16 ديسمبر 2026، 2:54 ص",
+   "example": "شرحنا مدموج مع نص الحديث — الشرح كان لازق في نص الحديث فمش باين إيه كلام النبي ﷺ وإيه كلامنا. الحل: فصل بصري — لون أو خط مختلف، أو الشرح برة الكارت. (١٦ ديسمبر ٢٠٢٦، ٢:٥٤ ص) → بند الفحص: النص ١٦.",
+   "check": "run the named gate item check",
+   "family": "gate_item",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-T-15",
+   "group": "النص والكابشن",
+   "title": "كابشن صغير أو نازل تحت زراير المنصات",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "النص ٢٨ + الفيديو ٢٩"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#T/17",
+   "date": "16 ديسمبر 2026، 2:54 ص",
+   "example": "كابشن صغير أو نازل تحت زراير المنصات — الحل: خط أكبر يتقري على الموبايل، والكابشن جوّه المنطقة الآمنة فوق زراير المنصات. (١٦ ديسمبر ٢٠٢٦، ٢:٥٤ ص) → بند الفحص: النص ٢٨ + الفيديو ٢٩.",
+   "check": "run the named gate item check",
+   "family": "gate_item",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-T-16",
+   "group": "النص والكابشن",
+   "title": "كابشن بلوكات ثابتة ٥–٨ ثواني",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "النص ٢٨"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#T/18",
+   "date": "16 ديسمبر 2026، 2:54 ص",
+   "example": "كابشن بلوكات ثابتة ٥–٨ ثواني — الحل: الكابشن بيتغيّر سطر بسطر متزامن مع الكلام، مش بلوك ثابت. (١٦ ديسمبر ٢٠٢٦، ٢:٥٤ ص) → بند الفحص: النص ٢٨.",
+   "check": "run the named gate item check",
+   "family": "gate_item",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-T-17",
+   "group": "النص والكابشن",
+   "title": "جملتين في كابشن واحد",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "النص ٢٩ (بند جديد)"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#T/19",
+   "date": "16 ديسمبر 2026، 2:54 ص",
+   "example": "جملتين في كابشن واحد — الحل: كل جملة في كابشن مستقل. (١٦ ديسمبر ٢٠٢٦، ٢:٥٤ ص) → بند الفحص: النص ٢٩ (بند جديد).",
+   "check": "run the named gate item check",
+   "family": "gate_item",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-T-18",
+   "group": "النص والكابشن",
+   "title": "إملاء غير موحّد («بايدك» بدل «بإيدك»)",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "النص ٣٠ (بند جديد)"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#T/20",
+   "date": "16 ديسمبر 2026، 2:54 ص",
+   "example": "إملاء غير موحّد («بايدك» بدل «بإيدك») — الحل: توحيد الهمزة في كل النص، والكلمة تتكتب بنفس الشكل في الكابشن والكارت واللي على الشاشة. (١٦ ديسمبر ٢٠٢٦، ٢:٥٤ ص) → بند الفحص: النص ٣٠ (بند جديد).",
+   "check": "run the named gate item check",
+   "family": "gate_item",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-T-19",
+   "group": "النص والكابشن",
+   "title": "كابشن تحت المنطقة الآمنة — «الصحبة»",
+   "pattern": {
+    "kind": "bbox",
+    "target": "caption_bbox",
+    "require": "bottom <= 1632"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#T/20",
+   "date": "اتكشف 18 ديسمبر 2026",
+   "example": "كابشن تحت المنطقة الآمنة — «الصحبة» (اتكشف ١٨ ديسمبر ٢٠٢٦): الكابشن عند ١٦٣٥–١٨٠٠ في ١٦٣٢، يعني جوه شريط واجهة يوتيوب شورتس وتيك توك. الخلوة سليمة (النص ١٥٩٤، الصندوق ١٦١٩ — الظل بس اللي بينزل)، وشعبان ورأس السنة سليمين.",
+   "check": "qa/safe_area.mjs --file <render.json> --max-bottom 1632",
+   "family": "safe_area",
+   "decision_ref": "قرار 205"
+  },
+  {
+   "rule_id": "ERR-T-20",
+   "group": "النص والكابشن",
+   "title": "كارت دعاء الكرب — الكارت سليم، والكابشن محتاج فحص",
+   "pattern": {
+    "kind": "regex",
+    "target": "caption",
+    "regex": "#|.{40,}"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#T/21",
+   "date": "اتصحح 18 ديسمبر 2026، 7:26 م",
+   "example": "…رَبُّ السَّمَاوَاتِ **وَرَبُّ** الْأَرْضِ **وَرَبُّ** الْعَرْشِ الْكَرِيمِ · وَرَبُّ",
+   "check": "qa/regex_check.mjs --target caption --regex \"#\"",
+   "family": "caption_present",
+   "decision_ref": "قرار 193"
+  },
+  {
+   "rule_id": "ERR-V-01",
+   "group": "الفيديو والرندرة",
+   "title": "مفيش لقطة متكررة ولا مقطع بيرجع يبدأ",
+   "pattern": {
+    "kind": "phash_dedup",
+    "target": "shots",
+    "require": "hamming<=6 within last 5 episodes -> reject"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/1",
+   "date": "4 ديسمبر",
+   "example": "فيه رندرة وفيه مقاطع بترجع تاني... راجعنا بنفس المشاهد بتاعة الأول خالص",
+   "check": "qa/phash.mjs --shots <dir> --window 5 --max-hamming 6",
+   "family": "duplicate_shot",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-V-02",
+   "group": "الفيديو والرندرة",
+   "title": "شكل الشخصية ثابت",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "المحتوى والشرع ٩ + قرار ١٤٢"
+   },
+   "severity": "VOID",
+   "source": "Library/errors.md#V/2",
+   "date": "4 ديسمبر",
+   "example": "شكل الغلام بيتغير وشكل الراهب بيتغير وشكل الساحر... انت دخلت الفيديوهات كلها في بعض · شخصية واحدة مستمرة",
+   "check": "human frame review",
+   "family": "void_or_archived",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-V-03",
+   "group": "الفيديو والرندرة",
+   "title": "خد أحسن حاجة من كل مصدر",
+   "pattern": {
+    "kind": "regex",
+    "target": "screen_text",
+    "regex": "رواه (البخاري|مسلم)"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/3",
+   "date": "4 ديسمبر",
+   "example": "شخصية الملك متجسدة أحسن تجسيد هاخدها... أنا باخد من كل حاجة أنضف ما فيها وأعلى ما فيها وبجمعهم كلهم في فيديو واحد",
+   "check": "qa/regex_check.mjs --target screen_text --regex \"رواه (البخاري|مسلم)\"",
+   "family": "source_citation",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-V-04",
+   "group": "الفيديو والرندرة",
+   "title": "مفيش تقطيع ولا شاشة سودة",
+   "pattern": {
+    "kind": "ffprobe",
+    "target": "final_mix",
+    "require": "no black frame >= 0.1s, no gap"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/4",
+   "date": "3 و4 ديسمبر",
+   "example": "الفيديو مقطع والشاشة بتقلب سودة · الفيديو بيقطع",
+   "check": "ffmpeg -vf blackdetect=d=0.1",
+   "family": "black_frames",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-V-05",
+   "group": "الفيديو والرندرة",
+   "title": "جودة عالية مش مبكسلة",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الفيديو والرندرة»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/5",
+   "date": "1 و2 ديسمبر",
+   "example": "الفيديو مبكسل كله... صحح اللي انت عملته",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-V-06",
+   "group": "الفيديو والرندرة",
+   "title": "الشخصيات تتحرك مش صور",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "المحتوى والشرع ٩ + قرار ١٤٢"
+   },
+   "severity": "VOID",
+   "source": "Library/errors.md#V/6",
+   "date": "4 ديسمبر",
+   "example": "ليه مخلتش الشخصيات بتتكلم أو بتتحرك؟ انت عبارة عن صور وكلام بس · متعملش صور متحركة",
+   "check": "human frame review",
+   "family": "void_or_archived",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-V-07",
+   "group": "الفيديو والرندرة",
+   "title": "كادر عمودي نضيف",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الفيديو والرندرة»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/7",
+   "date": "29 نوفمبر",
+   "example": "كادر عمودي نضيف — كليب جاهز بترجمة محروقة وكادر أفقي دخل في شورت واتطلب قصه. (٢٩ نوفمبر)",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-V-08",
+   "group": "الفيديو والرندرة",
+   "title": "جغرافيا المكان صح",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الفيديو والرندرة»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/8",
+   "date": "3 ديسمبر",
+   "example": "جغرافيا المكان صح — لقطة سطح أفقها أفق الرياض في مشهد مصري. (٣ ديسمبر)",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-V-09",
+   "group": "الفيديو والرندرة",
+   "title": "الراوي يفتح ويقفل",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الفيديو والرندرة»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/9",
+   "date": "1 و2 ديسمبر",
+   "example": "ليه الراوي مش بادئ في أول الفيديو زي ما إحنا بنعمل؟ أنت بتنسى ليه؟ · فين الشغل بتاعنا الراوي في البداية والنهاية",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-V-10",
+   "group": "الفيديو والرندرة",
+   "title": "هوك في أول ثانيتين",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الفيديو والرندرة»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/10",
+   "date": "29 نوفمبر",
+   "example": "هوك في أول ثانيتين — نظام الحلقة المغلقة اللي اعتمدته: كلمة بحث وهوك من ٠٠:٠٠، لقطة جديدة كل ٤–٥ ثواني، ومفيش شاشة فاضية. (٢٩ نوفمبر)",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-V-11",
+   "group": "الفيديو والرندرة",
+   "title": "الصور تدل على الكلام بالحرف",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الفيديو والرندرة»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/11",
+   "date": "30 نوفمبر",
+   "example": "مش عايز مناظر طبيعية بس... أم يبقى في أم، أب يبقى أب، فلوس يبقى فلوس كتير",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-V-12",
+   "group": "الفيديو والرندرة",
+   "title": "اللوجو مش في طريق الشخصية",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "المحتوى والشرع ٩ + قرار ١٤٢"
+   },
+   "severity": "VOID",
+   "source": "Library/errors.md#V/12",
+   "date": "4 ديسمبر",
+   "example": "شخصية واحدة مستمرة",
+   "check": "human frame review",
+   "family": "void_or_archived",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-V-13",
+   "group": "الفيديو والرندرة",
+   "title": "اللقطة لا تطابق سطر الراوي",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الفيديو والرندرة»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/13",
+   "date": "4 ديسمبر",
+   "example": "اللقطة لا تطابق سطر الراوي — قلت إن ده بيتكرر كتير: اللقطة بتظهر والراوي بيقول حاجة تانية (سطر الفيل من غير فيل، سطر الطيور من غير طيور، الولادة، الأصنام). القاعدة: اللقطة تتحط بس لو محتواها بيطابق الكلام بالعين. (٤ ديسم",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-V-14",
+   "group": "الفيديو والرندرة",
+   "title": "كل لقطة تنتمي للقصة",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الفيديو والرندرة»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/14",
+   "date": "4 ديسمبر",
+   "example": "كل لقطة تنتمي للقصة — في فيديو الأخدود دخلت لقطات من قصة تانية (أبرهة والفيل والطير الأبابيل) بالغلط. (٤ ديسمبر)",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-V-15",
+   "group": "الفيديو والرندرة",
+   "title": "استمرارية الشخصية والتسلسل الزمني",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "المحتوى والشرع ٩ + قرار ١٤٢"
+   },
+   "severity": "VOID",
+   "source": "Library/errors.md#V/15",
+   "date": "4 ديسمبر",
+   "example": "شخصية واحدة مستمرة",
+   "check": "human frame review",
+   "family": "void_or_archived",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-V-16",
+   "group": "الفيديو والرندرة",
+   "title": "اهتزاز الصورة",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الفيديو والرندرة»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/16",
+   "date": "4 ديسمبر",
+   "example": "اهتزاز الصورة — ظهر اهتزاز في الصورة. الفحص الجديد: رندر بضعف الدقة وتصغير، ومراجعة اللقطات. (٤ ديسمبر)",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-V-17",
+   "group": "الفيديو والرندرة",
+   "title": "خلفيات المصدر أقل من جودة التسليم",
+   "pattern": {
+    "kind": "regex",
+    "target": "screen_text",
+    "regex": "رواه (البخاري|مسلم)"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/17",
+   "date": "4 ديسمبر",
+   "example": "خلفيات المصدر أقل من جودة التسليم — خلفية مصدر أقل من دقة التسليم بتبان مبكسلة. المطلوب: الخلفيات بجودة التسليم على الأقل. (٤ ديسمبر)",
+   "check": "qa/regex_check.mjs --target screen_text --regex \"رواه (البخاري|مسلم)\"",
+   "family": "source_citation",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-V-18",
+   "group": "الفيديو والرندرة",
+   "title": "مدة وإيقاع الشورت",
+   "pattern": {
+    "kind": "audio_scan",
+    "target": "final_mix",
+    "require": "instruments_detected == false"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/18",
+   "date": "4 ديسمبر",
+   "example": "المدة الطويلة على إيقاع الشورتس السريع",
+   "check": "qa/audio_scan.mjs --file <final_mix> --expect no_instruments",
+   "family": "no_instruments",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-V-19",
+   "group": "الفيديو والرندرة",
+   "title": "سؤال سهل في النهاية",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الفيديو والرندرة»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/19",
+   "date": "27 نوفمبر",
+   "example": "ضيف سؤال سهل في نهاية كل فيديو",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-V-20",
+   "group": "الفيديو والرندرة",
+   "title": "كابشن قديم اتعاد استخدامه من رندر سابق",
+   "pattern": {
+    "kind": "regex",
+    "target": "caption",
+    "regex": "#|.{40,}"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/20",
+   "date": "11 ديسمبر 2026، 7:52 م",
+   "example": "إزاي البيت يبني الثقة",
+   "check": "qa/regex_check.mjs --target caption --regex \"#\"",
+   "family": "caption_present",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-V-21",
+   "group": "الفيديو والرندرة",
+   "title": "لقطة بإضاءة صناعية أو زرقاء",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "الفيديو ٢٧ (٢)"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/21",
+   "date": "16 ديسمبر 2026، 2:54 ص",
+   "example": "لقطة بإضاءة صناعية أو زرقاء — الحل: إضاءة طبيعية، وأي لقطة فيها نيون أو أضواء ملوّنة تتشال. (١٦ ديسمبر ٢٠٢٦، ٢:٥٤ ص) → بند الفحص: الفيديو ٢٧ (٢).",
+   "check": "run the named gate item check",
+   "family": "gate_item",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-V-22",
+   "group": "الفيديو والرندرة",
+   "title": "لقطة أبيض وأسود في فيديو ملوّن",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "الفيديو ٢١ + الهوية ١٢"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/22",
+   "date": "16 ديسمبر 2026، 2:54 ص",
+   "example": "لقطة أبيض وأسود في فيديو ملوّن — الحل: لقطات ملوّنة بس، والأبيض والأسود ممنوع. (١٦ ديسمبر ٢٠٢٦، ٢:٥٤ ص) → بند الفحص: الفيديو ٢١ + الهوية ١٢.",
+   "check": "run the named gate item check",
+   "family": "gate_item",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-V-23",
+   "group": "الفيديو والرندرة",
+   "title": "نفس اللقطة أو نفس الشخصية متكررة في الفيديو",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "الفيديو ١"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/23",
+   "date": "16 ديسمبر 2026، 2:54 ص",
+   "example": "نفس اللقطة أو نفس الشخصية متكررة في الفيديو — الحل: ممنوع التكرار — اللقطة أو الشخصية اللي ظهرت أكتر من مرة تتشال. (١٦ ديسمبر ٢٠٢٦، ٢:٥٤ ص) → بند الفحص: الفيديو ١.",
+   "check": "run the named gate item check",
+   "family": "gate_item",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-V-24",
+   "group": "الفيديو والرندرة",
+   "title": "لقطة لا تخدم الجملة اللي بتتقال",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "الفيديو ٨ و٩ و١٠"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/24",
+   "date": "16 ديسمبر 2026، 2:54 ص",
+   "example": "لقطة لا تخدم الجملة اللي بتتقال — الحل: كل شوت يطابق الكلام، والمراجعة شوت شوت قصاد السيناريو قبل الرندر وبعده. (١٦ ديسمبر ٢٠٢٦، ٢:٥٤ ص) → بند الفحص: الفيديو ٨ و٩ و١٠.",
+   "check": "run the named gate item check",
+   "family": "gate_item",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-V-25",
+   "group": "الفيديو والرندرة",
+   "title": "شاشة أبيض وأسود في نسخة «رب أعني»",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "الفيديو ٢١ + الهوية ١٢"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/25",
+   "date": "1 و2 ديسمبر — مسجّل على الصفحة من الأول، واتضاف للسجل المرقّم 16 ديسمبر 2026 عشان الأرقام تتوحد على 107",
+   "example": "رب أعني · ابيض واسود ايه؟",
+   "check": "run the named gate item check",
+   "family": "gate_item",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-V-26",
+   "group": "الفيديو والرندرة",
+   "title": "تصحيح نص حديث من غير مصدر مطبوع — «باسم الله» اتصلّحت غلط لـ«بسم الله»",
+   "pattern": {
+    "kind": "regex",
+    "target": "screen_text",
+    "regex": "رواه (البخاري|مسلم)"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/21",
+   "date": "18 ديسمبر 2026، 1:34 م",
+   "example": "رقية العين · باسم",
+   "check": "qa/regex_check.mjs --target screen_text --regex \"رواه (البخاري|مسلم)\"",
+   "family": "source_citation",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-V-27",
+   "group": "الفيديو والرندرة",
+   "title": "اسم ملف مضلّل: اللقطة اسمها «موبايل مضيء على الأرض» واللي فيها غابة",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الفيديو والرندرة»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/28",
+   "date": "من باني الصحبة، 18 ديسمبر 2026",
+   "example": "اسم ملف مضلّل: اللقطة اسمها «موبايل مضيء على الأرض» واللي فيها غابة — `ضلمة-موبايل-03-موبايل-مضيء-على-الأرض.mp4` (من باني الصحبة، ١٨ ديسمبر ٢٠٢٦). الاسم بيضلّل اللي بيختار لقطة، فالمطلوب يتصحح اسم الملف أو يتشال من الفهر",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-A-01",
+   "group": "الصوت",
+   "title": "خلفية صوتية في كل فيديو",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الصوت»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#A/1",
+   "date": "30 نوفمبر",
+   "example": "قلت لك عايزين يبقى في باك جراوند... انت ما عملتش كده ليه؟",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-A-02",
+   "group": "الصوت",
+   "title": "تنويع مش نفس النشيد",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الصوت»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#A/2",
+   "date": "30 نوفمبر، 2 ديسمبر",
+   "example": "ما يبقاش كله بنفس الأنشودة... ما تبقى حاجة واحدة ستاندرد · ليه كلها نفس الصوت في الخلفية ليه مفيش تنويع",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-A-03",
+   "group": "الصوت",
+   "title": "همهمة أو موسيقى مرفوضة",
+   "pattern": {
+    "kind": "audio_scan",
+    "target": "final_mix",
+    "require": "instruments_detected == false"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#A/3",
+   "date": "2 ديسمبر",
+   "example": "ولا واحد منهم... مش هيومان فويس ولا أناشيد دينية هادية من غير موسيقى ولا همهمة",
+   "check": "qa/audio_scan.mjs --file <final_mix> --expect no_instruments",
+   "family": "no_instruments",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-A-04",
+   "group": "الصوت",
+   "title": "متشيلش خلفية المصدر لو حلوة",
+   "pattern": {
+    "kind": "regex",
+    "target": "screen_text",
+    "regex": "رواه (البخاري|مسلم)"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#A/4",
+   "date": "2 ديسمبر",
+   "example": "ماتشيلش الـbackground اللي في الفيديو، الـvoice اللي موجود في الفيديو جميل",
+   "check": "qa/regex_check.mjs --target screen_text --regex \"رواه (البخاري|مسلم)\"",
+   "family": "source_citation",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-A-05",
+   "group": "الصوت",
+   "title": "الجملة تتقفل كاملة",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الصوت»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#A/5",
+   "date": "2 و3 ديسمبر",
+   "example": "الجملة تتقفل كاملة — آخر كلمة في جملة الربط مقطوعة عند ٠٠:٥٧، و٧ قطعات صوتية مش نضيفة في حلقة كاملة. (٢ و٣ ديسمبر)",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-A-06",
+   "group": "الصوت",
+   "title": "تزامن الصوت والصورة",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الصوت»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#A/6",
+   "date": "2 ديسمبر",
+   "example": "الصوت سابق الصورة بكتير، ده مش راكب على ده",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-A-07",
+   "group": "الصوت",
+   "title": "سرعة الكلام متوازنة",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الصوت»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#A/7",
+   "date": "26 نوفمبر",
+   "example": "محتاج يهدي من السرعة... بحيث ميبقاش اللي بيسمع يحس إنه بيجري في الكلام",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-A-08",
+   "group": "الصوت",
+   "title": "نطق الفصحى في المنقول",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الصوت»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#A/8",
+   "date": "28 نوفمبر–2 ديسمبر",
+   "example": "ذراع وليس دراع · ولم يَلغُ",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-A-09",
+   "group": "الصوت",
+   "title": "مؤثرات طبيعية وهادية",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الصوت»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#A/9",
+   "date": "27 و29 نوفمبر",
+   "example": "زي قطرة الندى · تك تك",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-A-10",
+   "group": "الصوت",
+   "title": "صوت النهاية يتغير",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الصوت»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#A/10",
+   "date": "29 نوفمبر",
+   "example": "مش عاجبني خالص نهايات الفيديو... خلي في صوت تاني أحلى",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-A-11",
+   "group": "الصوت",
+   "title": "قارئ حقيقي للآيات",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الصوت»"
+   },
+   "severity": "VOID",
+   "source": "Library/errors.md#A/11",
+   "date": "30 نوفمبر",
+   "example": "قارئ حقيقي للآيات — الآية تتقرأ بصوت قارئ (المنشاوي، البنا، الدوسري، عبد الرحمن مسعد) مش بصوت الراوي. (٣٠ نوفمبر) — مُلغى بقرار أحدث (١١ ديسمبر ٢٠٢٦): التلاوة بصوت إسلام نفسه مسجلة منه، وممنوع تسجيل قارئ تجاري (Content I",
+   "check": "human review against the gate item",
+   "family": "void_or_archived",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-A-12",
+   "group": "الصوت",
+   "title": "الراوي فوق الخلفية",
+   "pattern": {
+    "kind": "audio_scan",
+    "target": "final_mix",
+    "require": "instruments_detected == false"
+   },
+   "severity": "VOID",
+   "source": "Library/errors.md#A/12",
+   "date": "3 ديسمبر",
+   "example": "أصواتي",
+   "check": "qa/audio_scan.mjs --file <final_mix> --expect no_instruments",
+   "family": "void_or_archived",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-A-13",
+   "group": "الصوت",
+   "title": "الصحبة طلعت بموسيقى بدل مؤثرات صوتية",
+   "pattern": {
+    "kind": "audio_scan",
+    "target": "final_mix",
+    "require": "instruments_detected == false"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#A/13",
+   "date": "11 ديسمبر 2026، 5:40 م",
+   "example": "القواعد مكتوبة بس مش موجودة في الفيديوهات",
+   "check": "qa/audio_scan.mjs --file <final_mix> --expect no_instruments",
+   "family": "no_instruments",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-A-14",
+   "group": "الصوت",
+   "title": "ذنب الخلوات مفيهوش غير النشيد",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "المحتوى والشرع ٩ + قرار ١٤٢"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#A/14",
+   "date": "11 ديسمبر 2026، 5:40 م",
+   "example": "ذنب الخلوات مفيهوش غير النشيد — ولا مؤثر واحد؛ الفيديو صوت ونشيد بس. نفس البند: مؤثرات طبيعية فعلية ومسموعة، والفحص بالسمع مش بالورق. (١١ ديسمبر ٢٠٢٦، ٥:٤٠ م)",
+   "check": "human frame review",
+   "family": "no_faces",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-A-15",
+   "group": "الصوت",
+   "title": "فيديو منشور من غير تراك النشيد البشري",
+   "pattern": {
+    "kind": "audio_scan",
+    "target": "final_mix",
+    "require": "instruments_detected == false"
+   },
+   "severity": "VOID",
+   "source": "Library/errors.md#A/15",
+   "date": "11 ديسمبر 2026، 7:00 م",
+   "example": "فيديو منشور من غير تراك النشيد البشري — المؤثرات الطبيعية المربوطة بالصورة مش بديل عن النشيد. القرار (١١ ديسمبر ٢٠٢٦، ٧:٠٠ م): تراك نشيد بشري طول الفيديو بدون آلات، تحت الراوي بفارق مسموع، Fade-in قصير وFade-out للصفر، و",
+   "check": "qa/audio_scan.mjs --file <final_mix> --expect no_instruments",
+   "family": "void_or_archived",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-A-16",
+   "group": "الصوت",
+   "title": "تراك اسمه نشيد طلع موسيقى مُنتجة",
+   "pattern": {
+    "kind": "audio_scan",
+    "target": "final_mix",
+    "require": "instruments_detected == false"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#A/16",
+   "date": "11 ديسمبر 2026، 7:58 م",
+   "example": "الصحبة · conscious-nasheed (Remix)",
+   "check": "qa/audio_scan.mjs --file <final_mix> --expect no_instruments",
+   "family": "no_instruments",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-A-17",
+   "group": "الصوت",
+   "title": "خلفية صوتية عالية في كارت النهاية",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "الصوت ٣٢ (بند جديد)"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#A/17",
+   "date": "16 ديسمبر 2026، 2:54 ص",
+   "example": "خلفية صوتية عالية في كارت النهاية — الحل: fade-out ناعم للخلفية مع دخول الكارت، وصوت الكليك والجرس يبانوا فوقها. (١٦ ديسمبر ٢٠٢٦، ٢:٥٤ ص) → بند الفحص: الصوت ٣٢ (بند جديد).",
+   "check": "run the named gate item check",
+   "family": "gate_item",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-A-18",
+   "group": "الصوت",
+   "title": "الأناشيد دف وصوت بشري بس",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "الفيديو ٢٨ + الصوت ٧"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#A/18",
+   "date": "30 نوفمبر — مسجّل على الصفحة من الأول، واتضاف للسجل المرقّم 16 ديسمبر 2026 عشان الأرقام تتوحد على 107",
+   "example": "الأناشيد فيها دف عادي... إنما تشغل آلات موسيقية وبيانو أو كمانجا وكده لا",
+   "check": "run the named gate item check",
+   "family": "gate_item",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-A-19",
+   "group": "الصوت",
+   "title": "مراجعة نطق على السكربت مش على الصوت",
+   "pattern": {
+    "kind": "transcript_diff",
+    "target": "audio_transcript vs script",
+    "require": "diff == 0 words"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#A/33",
+   "date": "18 ديسمبر 2026، 1:38 م",
+   "example": "رقية العين · اشتكي",
+   "check": "qa/transcript_diff.mjs --script <script> --transcript <asr.json>",
+   "family": "transcript_vs_script",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-A-20",
+   "group": "الصوت",
+   "title": "هوك بصوت راوي في «رأس السنة»",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الصوت»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#A/19",
+   "date": "اتصلح 18 ديسمبر 2026",
+   "example": "هوك بصوت راوي في «رأس السنة» (اتصلح ١٨ ديسمبر ٢٠٢٦): الفيديو بدأ بصوت راوي بدل صوت الشيخ. اسلام حدد القاعدة: أول صوت لازم يكون صوت الشيخ، وممنوع أي راوي أو TTS في الأول. الهوك اتشال. القاعدة بقت بوابة تسليم (قرار ٢٠٦).",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": "قرار 206"
+  },
+  {
+   "rule_id": "ERR-I-01",
+   "group": "الهوية واللوجو",
+   "title": "الهوية البصرية في كل فيديو",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الهوية واللوجو»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#I/1",
+   "date": "3 ديسمبر",
+   "example": "ظبط الفيديو ده... وفين الهوية البصرية بتاعتنا",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-I-02",
+   "group": "الهوية واللوجو",
+   "title": "القالب المعتمد يتطبق",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الهوية واللوجو»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#I/2",
+   "date": "2 ديسمبر",
+   "example": "انت نسيت",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-I-03",
+   "group": "الهوية واللوجو",
+   "title": "شاشة سودا فاضية عليها نص أبيض ممنوعة",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الهوية واللوجو»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#I/3",
+   "date": "1 ديسمبر",
+   "example": "رب أعني · ابيض واسود ايه؟",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-I-04",
+   "group": "الهوية واللوجو",
+   "title": "اللوجو في كل فيديو وثابت",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الهوية واللوجو»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#I/4",
+   "date": "26 نوفمبر",
+   "example": "اللوجو في كل فيديو وثابت — من أول يوم: اللوجو على كل فيديو وفوق كل الطبقات. (٢٦ نوفمبر)",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-I-05",
+   "group": "الهوية واللوجو",
+   "title": "كارت النهاية",
+   "pattern": {
+    "kind": "text_len",
+    "target": "end_card_text",
+    "require": "len(chars) <= 60"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#I/5",
+   "date": "1 ديسمبر",
+   "example": "كارت النهاية — لوجو واسم الصفحة ومتابعة وسؤال ختام، والخلفية الصوتية مكملة للنهاية. (١ ديسمبر)",
+   "check": "qa/endcard.mjs --text <end_card_text> --max-chars 60",
+   "family": "end_card_len",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-I-06",
+   "group": "الهوية واللوجو",
+   "title": "ستايل القناة",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الهوية واللوجو»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#I/6",
+   "date": "2 ديسمبر",
+   "example": "ستايل القناة — أسود وذهبي، تظليل الكلام بالذهبي، شريط تقدم، وإطار الهوية. (٢ ديسمبر) — مؤرشف (مش ساري) بقرار ١٢ ديسمبر ٢٠٢٦: الشكل بقى قالب v3 — لقطات ملوّنة سينمائية وبيلز ذهبية وإطار ولوجو زي ما هما (بند الفيديو ٢١). ا",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": "قرار 12"
+  },
+  {
+   "rule_id": "ERR-I-07",
+   "group": "الهوية واللوجو",
+   "title": "مفيش loop-back في النهاية",
+   "pattern": {
+    "kind": "text_len",
+    "target": "end_card_text",
+    "require": "len(chars) <= 60"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#I/7",
+   "date": "11 ديسمبر 2026، اتلقط في المراجعة — `docs/production-guide-v2.md`",
+   "example": "مفيش loop-back في النهاية — بيلد قديم خلص بكارت النهاية وبعده ٠.٨ ثانية من فريم البداية، وإسلام قرا ده إن هوية القناة ناقصة من النهاية. القاعدة: الفيديو يقف على كارت النهاية ٢.٠ ثانية بالظبط، وبحد أقصى ٢.٥ ثانية، وآخر فر",
+   "check": "qa/endcard.mjs --text <end_card_text> --max-chars 60",
+   "family": "end_card_len",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-I-08",
+   "group": "الهوية واللوجو",
+   "title": "مقاس اللوجو مش موحّد بين الفيديوهات",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الهوية واللوجو»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#I/8",
+   "date": "11 ديسمبر 2026، 5:43 م — إسلام",
+   "example": "مقاس اللوجو مش موحّد بين الفيديوهات — الصحبة ١٦٧ بكسل، ذنب الخلوات ١١١، فالق الإصباح ١٨٨ (كلها على عرض ١٠٨٠). القرار: ١٥٠ بكسل قطر (١٣.٩٪ من العرض) لكل الفيديوهات الجاية. (١١ ديسمبر ٢٠٢٦، ٥:٤٣ م — إسلام)",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-I-09",
+   "group": "الهوية واللوجو",
+   "title": "مفيش عناصر غريبة أو بقايا على البرواز",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الهوية واللوجو»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#I/9",
+   "date": "إسلام، 11 ديسمبر 2026، 7:05 م",
+   "example": "مفيش عناصر غريبة أو بقايا على البرواز (نقطة، كرسور، شارد) — فحص إلزامي قبل التسليم. (إسلام، ١١ ديسمبر ٢٠٢٦، ٧:٠٥ م)",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-I-10",
+   "group": "الهوية واللوجو",
+   "title": "لوجو مكرر في كارت النهاية",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "الهوية ١٣ (بند جديد)"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#I/10",
+   "date": "16 ديسمبر 2026، 2:54 ص",
+   "example": "لوجو مكرر في كارت النهاية — لوجو صغير فوق يمين + لوجو كبير في النص. الحل: لوجو واحد بس في كارت النهاية. (١٦ ديسمبر ٢٠٢٦، ٢:٥٤ ص) → بند الفحص: الهوية ١٣ (بند جديد).",
+   "check": "run the named gate item check",
+   "family": "gate_item",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-I-11",
+   "group": "الهوية واللوجو",
+   "title": "الفيديو بيبدأ بتجريد قبل أول صورة معبّرة",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الهوية واللوجو»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#I/11",
+   "date": "18 ديسمبر 2026؛ اتصلحت في v3 — المسجد بقى أول فريم.",
+   "example": "الخلوة",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-I-12",
+   "group": "الهوية واللوجو",
+   "title": "حلقتين متتاليتين بنفس اللقطات",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الهوية واللوجو»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#I/12",
+   "date": "كلام اسلام 18 ديسمبر 2026، 11:03 ص: «بردوا مفيش تنويع في الشوتات»",
+   "example": "أذكار دخول المسجد · أذكار الجمعة",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": "قرار 192"
+  },
+  {
+   "rule_id": "ERR-I-13",
+   "group": "الهوية واللوجو",
+   "title": "قاعدة اتقلبت ٣ مرات في يوم واحد وكلّفت ٨ رندرات زيادة",
+   "pattern": {
+    "kind": "text_len",
+    "target": "end_card_text",
+    "require": "len(chars) <= 60"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#I/12",
+   "date": "16 ديسمبر 11:53 م",
+   "example": "باستمرار",
+   "check": "qa/endcard.mjs --text <end_card_text> --max-chars 60",
+   "family": "end_card_len",
+   "decision_ref": "قرار 210"
+  },
+  {
+   "rule_id": "ERR-I-14",
+   "group": "الهوية واللوجو",
+   "title": "أسئلة كروت النهاية المسجلة في المكتبة مش مطابقة للفريمات — ٣ حالات",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الهوية واللوجو»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#I/12",
+   "date": "اتكشفت 18 ديسمبر 2026، 8:19 م",
+   "example": "أسئلة كروت النهاية المسجلة في المكتبة مش مطابقة للفريمات — ٣ حالات (اتكشفت ١٨ ديسمبر ٢٠٢٦، ٨:١٩ م): الـmain كتب أسئلة الكروت من السجل، ولما فتح الفريمات طلعت مختلفة:",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-P-01",
+   "group": "النشر والمنصات",
+   "title": "الأنستا مش بتتنسي",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «النشر والمنصات»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#P/1",
+   "date": "2 و3 ديسمبر",
+   "example": "ما نشرتش على الأنستا ولا ايه؟ · والأنستا",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-P-02",
+   "group": "النشر والمنصات",
+   "title": "كل المنصات نفس الوقت",
+   "pattern": {
+    "kind": "regex",
+    "target": "caption",
+    "regex": "#|.{40,}"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#P/2",
+   "date": "1 ديسمبر",
+   "example": "النشر على المنصات كلها في نفس الوقت ونفس الجدولة، واختلاف النهاية اللي تناسب كل منصة",
+   "check": "qa/regex_check.mjs --target caption --regex \"#\"",
+   "family": "caption_present",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-P-03",
+   "group": "النشر والمنصات",
+   "title": "نهاية مختلفة لكل منصة",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "المحتوى والشرع ٩ + قرار ١٤٢"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#P/3",
+   "date": "1 ديسمبر",
+   "example": "نهاية مختلفة لكل منصة — يوتيوب: اشترك وفعل الجرس. فيسبوك وإنستا: متابعة وشير ولك الأجر. (١ ديسمبر)",
+   "check": "human frame review",
+   "family": "no_faces",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-P-04",
+   "group": "النشر والمنصات",
+   "title": "الفيس ريلز بس",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «النشر والمنصات»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#P/4",
+   "date": "3 ديسمبر",
+   "example": "خليك ريلزات عشان انتشارها أعلى خصوصا واحنا معندناش متابعين",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-P-05",
+   "group": "النشر والمنصات",
+   "title": "الجروبات",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «النشر والمنصات»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#P/5",
+   "date": "3 ديسمبر",
+   "example": "شير الريلز والمنشورات في الجروبات أنا ضيفت الصفحة في جروبات كبيرة",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-P-06",
+   "group": "النشر والمنصات",
+   "title": "جودة الرفع الأصلية",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «النشر والمنصات»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#P/6",
+   "date": "30 نوفمبر، 1 ديسمبر",
+   "example": "جودة الرفع الأصلية — الرفع من ملفاتنا الأصلية بأعلى جودة، مش نسخة مضغوطة من واتساب. (٣٠ نوفمبر، ١ ديسمبر)",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-P-07",
+   "group": "النشر والمنصات",
+   "title": "ميعاد النشر حسب الموضوع",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «النشر والمنصات»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#P/7",
+   "date": "30 نوفمبر–3 ديسمبر",
+   "example": "ميعاد النشر حسب الموضوع — الصبح رجاء وتوبة وحسن ظن، بالليل قيام ليل وذنوب وقبر، والجمعة الدعاء بعد العصر للمغرب. (٣٠ نوفمبر–٣ ديسمبر)",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-P-08",
+   "group": "النشر والمنصات",
+   "title": "الرد على التعليقات بسرعة وبصح",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «النشر والمنصات»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#P/8",
+   "date": "3 ديسمبر",
+   "example": "الرد على التعليقات بسرعة وبصح — منشور عدّى عليه ساعتين ومردتش، ورد فيه معلومة غلط على فيديو حسن الظن. (٣ ديسمبر)",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-P-09",
+   "group": "النشر والمنصات",
+   "title": "يوتيوب: الفيديو المرتبط",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «النشر والمنصات»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#P/9",
+   "date": "3 ديسمبر",
+   "example": "فعّل الفيديو المرتبط في كل شورت",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-P-10",
+   "group": "النشر والمنصات",
+   "title": "التريلر قبل الحلقة",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «النشر والمنصات»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#P/10",
+   "date": "1 ديسمبر",
+   "example": "التريلر قبل الحلقة — بخمس أو ست ساعات قبل الحلقة. (١ ديسمبر)",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-P-11",
+   "group": "النشر والمنصات",
+   "title": "مفيش نشر من غير «انشر»",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «النشر والمنصات»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#P/11",
+   "date": "27 نوفمبر",
+   "example": "مفيش نشر من غير «انشر» — القاعدة زي ما هي: مفيش نشر ولا جدولة من غير موافقة على الفيديو ده. (٢٧ نوفمبر)",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-P-12",
+   "group": "النشر والمنصات",
+   "title": "تقييد وصول على إنستجرام بسبب محتوى مصنّف مكرر/غير أصلي",
+   "pattern": {
+    "kind": "phash_dedup",
+    "target": "shots",
+    "require": "hamming<=6 within last 5 episodes -> reject"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#P/12",
+   "date": "11 ديسمبر 2026، 10:55 م",
+   "example": "الثقة ح١ · محتوى مكرر أو محتوى لا تملك حقوقًا له",
+   "check": "qa/phash.mjs --shots <dir> --window 5 --max-hamming 6",
+   "family": "duplicate_shot",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-P-13",
+   "group": "النشر والمنصات",
+   "title": "كلمة «حفظ» في نسخة يوتيوب",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "النشر ٦"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#P/13",
+   "date": "16 ديسمبر 2026، 2:54 ص",
+   "example": "حفظ · اشترك",
+   "check": "run the named gate item check",
+   "family": "gate_item",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-P-14",
+   "group": "النشر والمنصات",
+   "title": "التحقق من الجدولة بإعادة فتح نافذة الفيديو وغلطها بـ Escape بيلغي الجدولة",
+   "pattern": {
+    "kind": "phash_dedup",
+    "target": "shots",
+    "require": "hamming<=6 within last 5 episodes -> reject"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#P/14",
+   "date": "18 ديسمبر 2026 — يوتيوب `c7V0H7y9kN4`.",
+   "example": "خاص · مجدوَل",
+   "check": "qa/phash.mjs --shots <dir> --window 5 --max-hamming 6",
+   "family": "duplicate_shot",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-D-01",
+   "group": "التواصل والتسليم",
+   "title": "قول لما تكون مستني مني",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «التواصل والتسليم»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#D/1",
+   "date": "27 نوفمبر",
+   "example": "طب مش المفروض تبعتلي انك منتظرني",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-D-02",
+   "group": "التواصل والتسليم",
+   "title": "بلغ باللي عملته",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «التواصل والتسليم»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#D/2",
+   "date": "27 نوفمبر، 1 ديسمبر",
+   "example": "وقولتلك تبلغني باللي انت عملته · ومبعتس ليه باللي انت عملته",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-D-03",
+   "group": "التواصل والتسليم",
+   "title": "مفيش تأخير",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «التواصل والتسليم»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#D/3",
+   "date": "26–30 نوفمبر",
+   "example": "بقيت بتتاخر · انت مكنتش بتتأخر عليا في الفيديو",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-D-04",
+   "group": "التواصل والتسليم",
+   "title": "متقوليش بعت للمنفذ",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «التواصل والتسليم»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#D/4",
+   "date": "3 ديسمبر",
+   "example": "ليه كل ما أكلمك تقولي بعتها للمنفذ... انت ليه بقيت طريقتك معايا كده وبتتأخر جامد قوي عليا",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-D-05",
+   "group": "التواصل والتسليم",
+   "title": "استخدم الحسابات المسجلة",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «التواصل والتسليم»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#D/5",
+   "date": "2 ديسمبر",
+   "example": "انت مسجل بحسابي في الموقع مبتسحبش انت ليه بقي",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-D-06",
+   "group": "التواصل والتسليم",
+   "title": "مفيش استعجال",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «التواصل والتسليم»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#D/6",
+   "date": "4 ديسمبر",
+   "example": "مش عايز استعجال تاني. اشتغل على مهلك بس تطلع الفيديو من غير ولا غلطة",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-D-07",
+   "group": "التواصل والتسليم",
+   "title": "التسليم هنا وعلى اللينك",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «التواصل والتسليم»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#D/7",
+   "date": "2 ديسمبر",
+   "example": "ابعت هنا بقي وارفع بردوا علي اللينك",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-D-08",
+   "group": "التواصل والتسليم",
+   "title": "افتكر الاتفاقات",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «التواصل والتسليم»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#D/8",
+   "date": "1 و2 ديسمبر",
+   "example": "انت نسيت",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-D-09",
+   "group": "التواصل والتسليم",
+   "title": "البحث مش تسليم",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «التواصل والتسليم»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#D/9",
+   "date": "16 ديسمبر 2026، 6:25 م",
+   "example": "المصادر موجودة · المادة موجودة",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-D-10",
+   "group": "التواصل والتسليم",
+   "title": "التحقق من الرفع من القائمة مش من رسالة النجاح",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «التواصل والتسليم»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#D/10",
+   "date": "16 ديسمبر 2026 — يوتيوب وتيك توك",
+   "example": "تم الحفظ",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-D-11",
+   "group": "التواصل والتسليم",
+   "title": "الكابشن يتكتب كامل بذيل كل منصة قبل الجدولة، مش بعدها",
+   "pattern": {
+    "kind": "regex",
+    "target": "caption",
+    "regex": "#|.{40,}"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#D/11",
+   "date": "16 ديسمبر 2026",
+   "example": "Scheduled posts cannot be edited",
+   "check": "qa/regex_check.mjs --target caption --regex \"#\"",
+   "family": "caption_present",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-D-12",
+   "group": "التواصل والتسليم",
+   "title": "الـsaving browser lease مايحجزش نشر مجدول",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «التواصل والتسليم»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#D/12",
+   "date": "16 ديسمبر 2026",
+   "example": "الـsaving browser lease مايحجزش نشر مجدول — الـlease بتاع بروفايل واحد اتقفل قدام رفع فيديو مستعجل. القاعدة: أي شغل مش مستعجل يسيب الـlease، والنشر المستعجل أولوية. (١٦ ديسمبر ٢٠٢٦)",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-D-13",
+   "group": "التواصل والتسليم",
+   "title": "تصحيح قاعدة اتبعت للوكلاء غلط، مبني على المكتبة بدل رسالة اسلام",
+   "pattern": {
+    "kind": "text_len",
+    "target": "end_card_text",
+    "require": "len(chars) <= 60"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#D/12",
+   "date": "18 ديسمبر 2026، 2:20 م — الخطأ من الـmain",
+   "example": "كل يوم · باستمرار",
+   "check": "qa/endcard.mjs --text <end_card_text> --max-chars 60",
+   "family": "end_card_len",
+   "decision_ref": "قرار 95"
+  },
+  {
+   "rule_id": "ERR-D-14",
+   "group": "التواصل والتسليم",
+   "title": "بلاغ غلط على كارت «الصحبة» بسبب قراءة ثامبنيل",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «التواصل والتسليم»"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#D/13",
+   "date": "18 ديسمبر 2026، 7:08 م",
+   "example": "الرجل على دين خليله",
+   "check": "human review against the gate item",
+   "family": "manual",
+   "decision_ref": "قرار 193"
+  },
+  {
+   "rule_id": "ERR-X-01",
+   "group": "الأرشيف — أخطاء مشاريع تانية",
+   "title": "الاعتماد على رسالة أقدم من غير تدوير على أحدث منها",
+   "pattern": {
+    "kind": "text_len",
+    "target": "end_card_text",
+    "require": "len(chars) <= 60"
+   },
+   "severity": "ARCHIVE",
+   "source": "Library/errors.md#X/14",
+   "date": "19 ديسمبر 2026",
+   "example": "كل يوم · باستمرار",
+   "check": "qa/endcard.mjs --text <end_card_text> --max-chars 60",
+   "family": "void_or_archived",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-X-02",
+   "group": "الأرشيف — أخطاء مشاريع تانية",
+   "title": "تأكيد إصلاح بمراجعة ملف واحد بدل جذر الريبو كله",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الأرشيف — أخطاء مشاريع تانية»"
+   },
+   "severity": "ARCHIVE",
+   "source": "Library/errors.md#X/15",
+   "date": "19 ديسمبر 2026",
+   "example": "كل يوم",
+   "check": "human review against the gate item",
+   "family": "void_or_archived",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-X-03",
+   "group": "الأرشيف — أخطاء مشاريع تانية",
+   "title": "اعتماد تسليم «رأس السنة v4» من جريد ٩ فريمات",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الأرشيف — أخطاء مشاريع تانية»"
+   },
+   "severity": "ARCHIVE",
+   "source": "Library/errors.md#X/16",
+   "date": "19 ديسمبر 2026",
+   "example": "فين الإضاءة في الكلام وفين الشوتات مع كلام الشيخ والصوت بتاع الشوتات انت نسيت",
+   "check": "human review against the gate item",
+   "family": "void_or_archived",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-X-04",
+   "group": "الأرشيف — أخطاء مشاريع تانية",
+   "title": "«انتشر التصحيح لكل الملفات» — والتصحيح كان في ملفات الحكم بس",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الأرشيف — أخطاء مشاريع تانية»"
+   },
+   "severity": "ARCHIVE",
+   "source": "Library/errors.md#X/17",
+   "date": "19 ديسمبر 2026",
+   "example": "كل يوم",
+   "check": "human review against the gate item",
+   "family": "void_or_archived",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-X-05",
+   "group": "الأرشيف — أخطاء مشاريع تانية",
+   "title": "قراءة كلمة من جريد صغير بدل الصوت",
+   "pattern": {
+    "kind": "regex",
+    "target": "caption",
+    "regex": "#|.{40,}"
+   },
+   "severity": "ARCHIVE",
+   "source": "Library/errors.md#X/18",
+   "date": "19 ديسمبر 2026",
+   "example": "ربنا يهديهم قولوا آمين · يوجعهم",
+   "check": "qa/regex_check.mjs --target caption --regex \"#\"",
+   "family": "void_or_archived",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-X-06",
+   "group": "الأرشيف — أخطاء مشاريع تانية",
+   "title": "مفيش تقليد صوت شيخ",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الأرشيف — أخطاء مشاريع تانية»"
+   },
+   "severity": "ARCHIVE",
+   "source": "Library/errors.md#X/7",
+   "date": "29 نوفمبر",
+   "example": "بئر رومة",
+   "check": "human review against the gate item",
+   "family": "void_or_archived",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-X-07",
+   "group": "الأرشيف — أخطاء مشاريع تانية",
+   "title": "مفيش أسعار",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الأرشيف — أخطاء مشاريع تانية»"
+   },
+   "severity": "ARCHIVE",
+   "source": "Library/errors.md#X/12",
+   "date": "2 ديسمبر",
+   "example": "مش هنعرض اسعار خالص",
+   "check": "human review against the gate item",
+   "family": "void_or_archived",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-X-08",
+   "group": "الأرشيف — أخطاء مشاريع تانية",
+   "title": "اسم الشيخ الصح",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الأرشيف — أخطاء مشاريع تانية»"
+   },
+   "severity": "ARCHIVE",
+   "source": "Library/errors.md#X/5",
+   "date": "29 نوفمبر، 2 ديسمبر",
+   "example": "احنا عدلنا اسم الشيخ انت نسيت · اسم الشيخ محمد رفعت هو الدكتور احمد العربي",
+   "check": "human review against the gate item",
+   "family": "void_or_archived",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-X-09",
+   "group": "الأرشيف — أخطاء مشاريع تانية",
+   "title": "أسماء الأماكن والأرقام",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية ضد بنود «الأرشيف — أخطاء مشاريع تانية»"
+   },
+   "severity": "ARCHIVE",
+   "source": "Library/errors.md#X/6",
+   "date": "2 ديسمبر",
+   "example": "لاخميين · الاخميين",
+   "check": "human review against the gate item",
+   "family": "void_or_archived",
+   "decision_ref": null
+  }
+ ],
+ "counts": {
+  "total": 129,
+  "by_severity": {
+   "BLOCK": 112,
+   "VOID": 8,
+   "ARCHIVE": 9
+  },
+  "by_family": {
+   "manual": 60,
+   "no_instruments": 5,
+   "void_or_archived": 17,
+   "no_faces": 4,
+   "caption_present": 9,
+   "transcript_vs_script": 2,
+   "spelling": 2,
+   "source_citation": 5,
+   "gate_item": 16,
+   "safe_area": 1,
+   "duplicate_shot": 3,
+   "black_frames": 1,
+   "end_card_len": 4
+  }
+ }
+}
