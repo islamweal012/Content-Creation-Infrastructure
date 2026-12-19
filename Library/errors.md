@@ -2694,17 +2694,34 @@
    "check": "measure silence gap between hook end and sheikh speech start; > 0.4s = FAIL",
    "family": "manual",
    "decision_ref": "قرار ٢٨٦"
+  },
+  {
+   "rule_id": "ERR-A-22",
+   "group": "الصوت",
+   "title": "ماستر مش على −١٤ LUFS / −١٫٥ dBTP",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "قياس الماستر النهائي: −١٤ LUFS (±٠٫٣) والذروة ≤ −١٫٥ dBTP — أي رقم تاني = FAIL (قرار ٢٢٣ · ٢٧٨)"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#A/22",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "الخلوة v3.3 −16.8 LUFS · رأس السنة v17b −16.0 LUFS · الصحبة v3.1 −14.7 LUFS وبيك −3.8 dBTP — التلاتة اتحاددوا لاسلام كده ومش على المواصفة",
+   "check": "ffmpeg loudnorm/ebur128 on the final master; FAIL if integrated LUFS outside −14±0.3 or true peak > −1.5 dBTP",
+   "family": "manual",
+   "decision_ref": "قرار ٢٢٣ · ٢٧٨",
+   "frames_checked": null
   }
  ],
  "counts": {
-  "total": 159,
+  "total": 160,
   "by_severity": {
-   "BLOCK": 136,
+   "BLOCK": 137,
    "VOID": 12,
    "ARCHIVE": 11
   },
   "by_family": {
-   "manual": 66,
+   "manual": 67,
    "no_instruments": 5,
    "void_or_archived": 18,
    "no_faces": 4,
