@@ -184,14 +184,27 @@ try {
     : endcardStart ? Number(endcardStart) + 1.5
     : dur - 1.8;
   const relSrc = clickAt ? '--click-at' : endcardStart ? 'endcard+1.5' : 'duration-1.8';
+  const platform = (arg('--platform') || 'youtube').toLowerCase();
+  // فئة لون الزرار **قبل الضغط** لكل منصة — مش أحمر لكل المنصات
+  const CLASSES = {
+    youtube: { label: 'أحمر', test: (s) => s.r >= 200 && s.g <= 40 && s.b <= 40 },
+    tiktok: { label: 'غامق محايد', test: (s) => Math.max(s.r, s.g, s.b) <= 40 && Math.abs(s.r - s.g) <= 20 && Math.abs(s.g - s.b) <= 20 },
+    instagram: { label: 'تدرج دافئ', test: (s) => s.r >= 180 && s.g >= 120 && s.g <= 200 && s.b >= 60 && s.b <= 140 },
+    facebook: { label: 'أزرق', test: (s) => s.b >= 180 && s.r <= 80 },
+  };
+  const cls = CLASSES[platform];
+  const KNOWN_RECT = '220,1150,640,96'; // مقاس الزرار المعروف على قوالب ١٠٨٠×١٩٢٠ (يوتيوب)
   let rect = btnRect, rectSrc = '--button-rect';
-  if (!rect) {
+  if (!rect && platform === 'youtube') {
     const bb = redBBox(video, Math.max(0.2, relClick - 1.0));
     if (bb) { rect = `${bb.x},${bb.y},${bb.w},${bb.h}`; rectSrc = `auto (${bb.n}px أحمر)`; }
+    else { rect = KNOWN_RECT; rectSrc = 'افتراضي معروف'; }
   }
   const hex = (r, g, b) => '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
-  if (!rect) {
-    add(false, 'لون الزرار', 'مفيش --button-rect ومفيش زرار أحمر اتلقى قبل الضغط — الفحص ما اتنفذش');
+  if (!cls) {
+    add(false, 'لون الزرار', `--platform «${platform}» مش معروف (youtube|tiktok|instagram|facebook)`);
+  } else if (!rect) {
+    add(false, 'لون الزرار', `محتاج --button-rect للمنصة دي (${platform}) — الأوتو-ديتكت لليوتيوب بس`);
   } else if (!(relClick > 0 && relClick < dur)) {
     add(false, 'لون الزرار', `توقيت الضغط ${relClick.toFixed(2)}s بره الفيديو (${dur.toFixed(2)}s)`);
   } else {
@@ -213,8 +226,8 @@ try {
     };
     const tBefore = Math.max(0.2, relClick - 1.0);
     const bef = statOf(tBefore);
-    const isRed = bef.r >= 200 && bef.g <= 40 && bef.b <= 40;
-    add(isRed, 'الزرار قبل الضغط (أحمر R≥200 · G≤40 · B≤40)',
+    const okClass = cls.test(bef);
+    add(okClass, `الزرار قبل الضغط — ${platform} (${cls.label})`,
       `${hex(bef.r, bef.g, bef.b)} (${bef.r.toFixed(0)}/${bef.g.toFixed(0)}/${bef.b.toFixed(0)}) · أحمر ${(100 * bef.red / bef.n).toFixed(0)}% · rect ${rect} · عيّنة ${sample} · ${relSrc} @${tBefore.toFixed(2)}s`);
     const tAfter = relClick + 10 / (fps || 30);
     const aft = statOf(tAfter);
