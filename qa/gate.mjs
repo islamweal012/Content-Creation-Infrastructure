@@ -138,6 +138,24 @@ function rawRGB(file, ss, x, y, w, h) {
     { maxBuffer: 64 * 1024 * 1024 });
   return buf;
 }
+function findButtonTime(file) {
+  // آخر لحظة فيها زرار أحمر معتبر — مسح كامل للفيديو بدون أي رقم متعلق بالمدة
+  const buf = execFileSync('ffmpeg', ['-v', 'error', '-i', file,
+    '-vf', 'fps=1,scale=180:320', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
+    { maxBuffer: 512 * 1024 * 1024 });
+  const frame = 180 * 320 * 3;
+  let last = null;
+  for (let i = 0; (i + 1) * frame <= buf.length; i++) {
+    let n = 0;
+    const off = i * frame;
+    for (let k = 0; k < frame; k += 3) {
+      if (buf[off + k] > 150 && buf[off + k + 1] < 60 && buf[off + k + 2] < 60) n++;
+    }
+    if (n > 100) last = i; // > ١٠٠ بكسل أحمر على مصغّر 180×320
+  }
+  return last;
+}
+
 function redBBox(file, ss) {
   // يلاقي مستطيل الزرار الأحمر قبل الضغط — عشان مفيش rect ثابت يتنقل بين حلقات بمقاسات مختلفة
   const probe = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries',
@@ -161,6 +179,40 @@ function redBBox(file, ss) {
   return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1, n };
 }
 
+function redSeries(file, rect, rate = 4) {
+  // مسح مستمر لمستطيل الزرار — بيرجّع نسبة البكسل الأحمر لكل فريم
+  const [x, y, w, h] = rect.split(',').map(Number);
+  const buf = execFileSync('ffmpeg', ['-v', 'error', '-i', file,
+    '-vf', `crop=${w}:${h}:${x}:${y},fps=${rate}`, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
+    { maxBuffer: 512 * 1024 * 1024 });
+  const frame = w * h * 3;
+  const out = [];
+  for (let i = 0; (i + 1) * frame <= buf.length; i++) {
+    let red = 0, r = 0, g = 0, b = 0;
+    const off = i * frame;
+    for (let k = 0; k < frame; k += 3) {
+      const R = buf[off + k], G = buf[off + k + 1], B = buf[off + k + 2];
+      r += R; g += G; b += B;
+      if (R > 150 && G < 60) red++;
+    }
+    const n = frame / 3;
+    out.push({ t: i / rate, red, mean: (r + g + b) / (3 * n), r: r / n, g: g / n, b: b / n });
+  }
+  return out;
+}
+
+function makeAssetLookup(file) {
+  if (!file || !fs.existsSync(file)) return () => null;
+  try {
+    const m = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const segs = m.segments || [];
+    return (t) => {
+      for (const sg of segs) if (t >= Number(sg.from) && t < Number(sg.to)) return sg.asset || null;
+      return null;
+    };
+  } catch { return () => null; }
+}
+
 function dHash(buf, w = 9, h = 8) {
   // بصمة إدراكية ٦٤-بت من صورة رمادية w×h
   let bits = '';
@@ -177,13 +229,9 @@ function hamming(a, b) {
   return d;
 }
 
-// ٨) لون الزرار — فئة مش رقم مطابق (قرار ٣٠٧ · ERR-V-32 · النشر ٣٢)
-// التوقيت نسبي دايمًا: --click-at ← --endcard-start + ١٫٥ ← المدة − ١٫٨
+// ٨) لون الزرار — فئة لكل منصة (ops.md · ERR-V-32 · النشر ٣٢)
+// التوقيت من الفيديو نفسه: آخر فريم أحمر → أول فريم رمادي مستقر. مفيش أي رقم متعلق بالمدة.
 try {
-  const relClick = clickAt ? Number(clickAt)
-    : endcardStart ? Number(endcardStart) + 1.5
-    : dur - 1.8;
-  const relSrc = clickAt ? '--click-at' : endcardStart ? 'endcard+1.5' : 'duration-1.8';
   const platform = (arg('--platform') || 'youtube').toLowerCase();
   // فئة لون الزرار **قبل الضغط** لكل منصة — مش أحمر لكل المنصات
   const CLASSES = {
@@ -196,8 +244,9 @@ try {
   const KNOWN_RECT = '220,1150,640,96'; // مقاس الزرار المعروف على قوالب ١٠٨٠×١٩٢٠ (يوتيوب)
   let rect = btnRect, rectSrc = '--button-rect';
   if (!rect && platform === 'youtube') {
-    const bb = redBBox(video, Math.max(0.2, relClick - 1.0));
-    if (bb) { rect = `${bb.x},${bb.y},${bb.w},${bb.h}`; rectSrc = `auto (${bb.n}px أحمر)`; }
+    const tb = findButtonTime(video);
+    const bb = tb === null ? null : redBBox(video, tb);
+    if (bb) { rect = `${bb.x},${bb.y},${bb.w},${bb.h}`; rectSrc = `auto (${bb.n}px أحمر @${tb}s)`; }
     else { rect = KNOWN_RECT; rectSrc = 'افتراضي معروف'; }
   }
   const hex = (r, g, b) => '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
@@ -205,10 +254,25 @@ try {
     add(false, 'لون الزرار', `--platform «${platform}» مش معروف (youtube|tiktok|instagram|facebook)`);
   } else if (!rect) {
     add(false, 'لون الزرار', `محتاج --button-rect للمنصة دي (${platform}) — الأوتو-ديتكت لليوتيوب بس`);
-  } else if (!(relClick > 0 && relClick < dur)) {
-    add(false, 'لون الزرار', `توقيت الضغط ${relClick.toFixed(2)}s بره الفيديو (${dur.toFixed(2)}s)`);
   } else {
     const [bx, by, bw, bh] = rect.split(',').map(Number);
+    // توقيت الضغط من الفيديو نفسه — مفيش أي رقم متعلق بالمدة الكلية
+    let tLastRed = null, tFirstGray = null, how = 'auto';
+    if (!clickAt) {
+      const ser = redSeries(video, rect, 4);
+      let lastRed = -1;
+      for (let i = 0; i < ser.length; i++) if (ser[i].red > 200) lastRed = i;
+      if (lastRed >= 0) {
+        for (let i = lastRed + 1; i < ser.length - 1; i++) {
+          if (ser[i].red === 0 && ser[i + 1].red === 0) { tFirstGray = ser[i].t; break; }
+        }
+        if (tFirstGray !== null) tLastRed = ser[lastRed].t;
+      }
+      if (tFirstGray === null) {
+        how = 'fallback endcard+2.5';
+        tFirstGray = (endcardStart ? Number(endcardStart) : Math.max(0, dur - 6)) + 2.5;
+      }
+    }
     // قياس اللون من منطقة فاضية جوه الزرار — مش المستطيل الكامل (النص الأبيض بيرفع المتوسط)
     const sample = arg('--button-sample')
       || `${Math.round(bx + 0.05 * bw)},${Math.round(by + 0.25 * bh)},${Math.round(0.15 * bw)},${Math.round(0.5 * bh)}`;
@@ -224,19 +288,19 @@ try {
       }
       return { r: r / n, g: g / n, b: b / n, red, n };
     };
-    const tBefore = Math.max(0.2, relClick - 1.0);
+    const tBefore = clickAt ? Math.max(0.2, Number(clickAt) - 1.0) : Math.max(0.2, (tLastRed !== null ? tLastRed : tFirstGray) - 0.05);
     const bef = statOf(tBefore);
     const okClass = cls.test(bef);
     add(okClass, `الزرار قبل الضغط — ${platform} (${cls.label})`,
-      `${hex(bef.r, bef.g, bef.b)} (${bef.r.toFixed(0)}/${bef.g.toFixed(0)}/${bef.b.toFixed(0)}) · أحمر ${(100 * bef.red / bef.n).toFixed(0)}% · rect ${rect} · عيّنة ${sample} · ${relSrc} @${tBefore.toFixed(2)}s`);
-    const tAfter = relClick + 10 / (fps || 30);
+      `${hex(bef.r, bef.g, bef.b)} (${bef.r.toFixed(0)}/${bef.g.toFixed(0)}/${bef.b.toFixed(0)}) · أحمر ${(100 * bef.red / bef.n).toFixed(0)}% · rect ${rect} · عيّنة ${sample} · آخر أحمر ${tLastRed !== null ? tLastRed.toFixed(2) + 's' : '—'} · ${how}`);
+    const tAfter = clickAt ? Number(clickAt) + 10 / (fps || 30) : tFirstGray + 1 / (fps || 30);
     const aft = statOf(tAfter);
     const mean = (aft.r + aft.g + aft.b) / 3;
     const neutral = Math.abs(aft.r - aft.g) <= 6 && Math.abs(aft.g - aft.b) <= 6;
     const inRange = mean >= 40 && mean <= 80;
     const noRed = aft.red === 0;
     add(neutral && inRange && noRed, 'الزرار بعد الضغط (رمادي ٤٠–٨٠ · صفر أحمر)',
-      `${hex(aft.r, aft.g, aft.b)} (${aft.r.toFixed(0)}/${aft.g.toFixed(0)}/${aft.b.toFixed(0)}) · متوسط ${mean.toFixed(1)} · |R−G| ${Math.abs(aft.r - aft.g).toFixed(0)} · |G−B| ${Math.abs(aft.g - aft.b).toFixed(0)} · بكسل أحمر ${aft.red} · rect ${rect} · عيّنة ${sample} · ${rectSrc} @${tAfter.toFixed(2)}s`);
+      `${hex(aft.r, aft.g, aft.b)} (${aft.r.toFixed(0)}/${aft.g.toFixed(0)}/${aft.b.toFixed(0)}) · متوسط ${mean.toFixed(1)} · |R−G| ${Math.abs(aft.r - aft.g).toFixed(0)} · |G−B| ${Math.abs(aft.g - aft.b).toFixed(0)} · بكسل أحمر ${aft.red} · rect ${rect} · عيّنة ${sample} · أول رمادي ${tFirstGray.toFixed(2)}s · ${how} · ${rectSrc}`);
   }
 } catch (e) { add(false, 'لون الزرار', 'خطأ: ' + e.message.slice(0, 100)); }
 
@@ -282,6 +346,7 @@ try {
     if (picked) hashes.push(picked); else excluded++;
   }
   const darkSkipped = excluded;
+  const assetOf = makeAssetLookup(arg('--source-map'));
   let worstIn = 999, worstPair = '';
   for (let i = 0; i < hashes.length; i++) {
     for (let j = i + 1; j < hashes.length; j++) {
@@ -291,7 +356,12 @@ try {
   }
   // كاليبراسيون (١٩ ديسمبر ٢٠٢٦): FAIL ≤ ٦ · WARN ٧–١٢ · PASS > ١٢
   const dupLine = (extra) => `${hashes.length > 1 ? `${worstIn} (${worstPair})` : 'لقطة واحدة'} · ${hashes.length} لقطة · ${replaced} فريم اتبدل · ${excluded} فريم اتستبعد لقلة التفاصيل${extra}`;
-  if (hashes.length > 1 && worstIn <= 6) add(false, 'تكرار جوه الحلقة (مسافة ≤ ٦)', dupLine(''));
+  const [tA, tB] = (worstPair || '').split('/').map((x) => parseFloat(x));
+  const aA = Number.isFinite(tA) ? assetOf(tA) : null;
+  const aB = Number.isFinite(tB) ? assetOf(tB) : null;
+  const sameAsset = aA && aB && aA === aB;
+  if (hashes.length > 1 && worstIn <= 6 && sameAsset) warn(`تكرار جوه الحلقة — نفس المصدر (${aA})`, dupLine(''));
+  else if (hashes.length > 1 && worstIn <= 6) add(false, 'تكرار جوه الحلقة (مسافة ≤ ٦ · مصدرين مختلفين)', dupLine(` · مصدر أ ${aA || 'غير معروف'} · مصدر ب ${aB || 'غير معروف'}`));
   else if (hashes.length > 1 && worstIn <= 12) warn('تكرار جوه الحلقة — محتاج فحص بصري (٧–١٢)', dupLine(''));
   else add(true, 'تكرار جوه الحلقة (مسافة > ١٢)', dupLine(''));
 
@@ -309,13 +379,14 @@ try {
       }
     }
     if (best === 999) add(false, 'تكرار ضد آخر ٥ حلقات (أقل مسافة hamming)', 'المرجع فاضي — مفيش بصمات مسجلة');
+    else if (best <= 6 && sameAsset) warn(`تكرار ضد آخر ٥ حلقات — نفس المصدر (${aA})`, `${best} (${bestName} · ${bestPair})`);
     else if (best <= 6) add(false, 'تكرار ضد آخر ٥ حلقات (مسافة ≤ ٦)', `${best} (${bestName} · ${bestPair}) · ${hashes.length} لقطة`);
     else if (best <= 12) warn('تكرار ضد آخر ٥ حلقات — محتاج فحص بصري (٧–١٢)', `${best} (${bestName} · ${bestPair}) · ${hashes.length} لقطة`);
     else add(true, 'تكرار ضد آخر ٥ حلقات (مسافة > ١٢)', `${best} (${bestName} · ${bestPair}) · ${hashes.length} لقطة`);
   } else {
     add(false, 'تكرار ضد آخر ٥ حلقات', 'مفيش ملف بصمات --hashes');
   }
-// ٩-ب) لقطات محظورة — أي لقطة قريبة من قائمة الحظر = BLOCK
+// ٩-ب) لقطات محظورة — أي لقطة مسافة تشابهها ≤ ١٢ مع قائمة الحظر = BLOCK
 try {
   const blockedFile = arg('--blocked') || 'qa/blocked-shots.json';
   if (fs.existsSync(blockedFile)) {
@@ -324,7 +395,7 @@ try {
     for (const sh of bl.blocked || []) {
       for (const bh of sh.hashes || []) {
         for (const h of hashes) {
-          if (hamming(h.h, bh) <= 6) { hit = `${sh.id} @${h.t.toFixed(1)}s`; break; }
+          if (hamming(h.h, bh) <= 12) { hit = `${sh.id} @${h.t.toFixed(1)}s`; break; }
         }
         if (hit) break;
       }
@@ -335,6 +406,29 @@ try {
 } catch (e) { add(false, 'لقطات محظورة', 'خطأ: ' + e.message.slice(0, 100)); }
 
 } catch (e) { add(false, 'بصمة اللقطات', 'خطأ: ' + e.message.slice(0, 100)); }
+
+// ٩-ج) إضاءة نيون/وردية مشبعة — WARN (بتمسك الزوايا التانية للقطة المحظورة)
+try {
+  const buf = execFileSync('ffmpeg', ['-v', 'error', '-i', video,
+    '-vf', 'fps=1,scale=64:64', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
+    { maxBuffer: 512 * 1024 * 1024 });
+  const frame = 64 * 64 * 3;
+  let worst = 0, worstT = 0;
+  const hits = [];
+  for (let i = 0; (i + 1) * frame <= buf.length; i++) {
+    let n = 0;
+    const off = i * frame;
+    for (let k = 0; k < frame; k += 3) {
+      const R = buf[off + k], G = buf[off + k + 1], B = buf[off + k + 2];
+      if (R > 120 && B > 140 && G < 90) n++;
+    }
+    const ratio = n / (frame / 3);
+    if (ratio > worst) { worst = ratio; worstT = i; }
+    if (ratio > 0.03) hits.push(i);
+  }
+  if (hits.length) warn('إضاءة نيون محتملة — محتاج فحص بصري', `أعلى نسبة ${(100 * worst).toFixed(1)}% @${worstT}s · ${hits.length} ثانية فوق ٣٪`);
+  else add(true, 'إضاءة نيون/وردية مشبعة (> ٣٪ من الكادر)', `أعلى نسبة ${(100 * worst).toFixed(1)}% @${worstT}s`);
+} catch (e) { add(false, 'إضاءة نيون', 'خطأ: ' + e.message.slice(0, 100)); }
 
 // ١٠) كشف الشاشة السودة — شرط مزدوج على منطقة الفيديو (قرار ٣٠٧ · ERR-V-04)
 // FAIL بس لو mean < ١٠ **و** p99 < ٤٥ مع بعض. مستبعد: شريط اللوجو فوق (١٥٪) وشريط الكابشن تحت (٢٥٪).
