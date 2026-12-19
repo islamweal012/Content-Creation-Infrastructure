@@ -2564,30 +2564,81 @@
    "check": "frame review: count people per frame + evidence",
    "family": "visual_manual",
    "frames_checked": null
+  },
+  {
+   "rule_id": "ERR-V-35",
+   "group": "الهوية واللوجو",
+   "title": "اللوجو SVG مرسوم في القالب بدل الملف الرسمي",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "اللوجو لازم يكون الملف الرسمي logo_512.png — مش SVG مرسوم بالكود (قرار ٢٨٣)"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/35",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "zad-template ١.١.٢: Logo.jsx بيرسم دايرة ذهبية بكلمة «زاد» بالكود بدل تحميل logo_512.png — كل وكيل بيستخدم القالب بيطلع لوجو مخالف لقرار ١١٢/٢٣٨",
+   "check": "grep Logo.jsx for inline SVG; assert the component loads logo_512.png from assets/branding",
+   "family": "manual",
+   "decision_ref": "قرار ٢٨٣"
+  },
+  {
+   "rule_id": "ERR-T-24",
+   "group": "النص والكابشن",
+   "title": "كابشن ناقص كلمات عن التفريغ الفعلي للصوت",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "كل كلمة في الترانسكريبت لازم تكون في الكابشن — مطابقة كلمة بكلمة مع الصوت (قاعدة أ، ١٩ ديسمبر ٢٠٢٦)"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#T/24",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "إسقاط «اليسير ورقة شفافة» · إسقاط «فيفض خاتم الورقة» · تحريف «فيتعجب» إلى «فاعجب» — حلقة «البطاقة»",
+   "check": "diff transcript words against caption words; any missing or altered word = FAIL",
+   "family": "transcript_vs_script",
+   "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-V-36",
+   "group": "الفيديو والرندرة",
+   "title": "لقطات ممنوعة في مشاهد يوم القيامة والرقائق",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "ممنوع الستائر الرمادي · الطائرات · ناطحات السحاب الحديثة في مشاهد يوم القيامة والرقائق (قاعدة ب، ١٩ ديسمبر ٢٠٢٦)"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/36",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "لقطة ستارة رمادي أو طيارة أو برج حديث في مشهد رقائق = رفض، مش تفضيل",
+   "check": "frame review of every shot in judgement-day / raqa'iq scenes against the banned list",
+   "family": "manual",
+   "decision_ref": null
   }
  ],
  "counts": {
-  "total": 151,
+  "total": 154,
   "by_severity": {
-   "BLOCK": 131,
+   "BLOCK": 134,
    "VOID": 9,
    "ARCHIVE": 11
   },
   "by_family": {
-   "manual": 60,
+   "manual": 63,
    "no_instruments": 5,
-   "void_or_archived": 17,
+   "void_or_archived": 18,
    "no_faces": 4,
-   "caption_present": 9,
-   "transcript_vs_script": 2,
+   "caption_specific": 10,
+   "transcript_vs_script": 3,
    "spelling": 2,
    "source_citation": 5,
-   "gate_item": 16,
+   "gate_item": 21,
    "safe_area": 1,
-   "duplicate_shot": 3,
+   "duplicate_shot": 5,
    "black_frames": 1,
-   "end_card_len": 4
+   "end_card_len": 4,
+   "publish_ops": 4,
+   "manifest": 1,
+   "visual_manual": 6,
+   "process": 2
   }
  }
 }6. **اسم الكليب مش دليل على محتواه — أي كليب اسمه بيوعد بمشهد ديني يتأكد من ٣ فريمات قبل التسجيل** — `city_mosques` طلع **مشهد كنيس يهودي** (راجل بكيباه وتاليت) مش جامع، و`mosque_chandelier` طلع **مطر على زجاج** مفيش نجفة ولا جامع. الاتنين اتسجلوا «آمن» على الاسم. (١٩ ديسمبر ٢٠٢٦) — `rule_id: ERR-S-06`
-
