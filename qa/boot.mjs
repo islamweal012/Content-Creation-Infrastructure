@@ -78,7 +78,34 @@ for (const g of TASKS[task] || []) {
 try {
   const sup = JSON.parse(fs.readFileSync(path.join(ROOT, 'Library/superseded-decisions.json'), 'utf8'));
   const all = [...(sup.void || []), ...(sup.superseded || [])];
-  console.log('\nقرارات ملغية/مستبدلة (متعتمدش عليها): ' + (all.length ? all.join('، ') : 'مفيش'));
+  // ملغية بسب أخذ البديل — مش أرقام عريانة (عشان محدش يقرا رقم ويطبّق قاعدة قديمة)
+  const notes = {};
+  const AR = '٠١٢٣٤٥٦٧٨٩';
+  const en = (x) => x.replace(/[٠-٩]/g, (c) => AR.indexOf(c));
+  const files = ['Library/decisions-log.md', ...fs.readdirSync(path.join(ROOT, 'Library/decisions'))
+    .filter((f) => f.startsWith('log-')).sort().map((f) => 'Library/decisions/' + f)];
+  for (const f of files) {
+    for (const ln of fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n')) {
+      const m = /^\|\s*([٠-٩]+)\s*\|/.exec(ln);
+      if (!m) continue;
+      const cells = ln.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+      const rep = /حل محله:?[\s*]*([٠-٩]+)/.exec((cells[3] || '') + ' ' + (cells[cells.length - 1] || ''));
+      notes[Number(en(m[1]))] = rep ? ('حل محله ' + rep[1]) : 'ملغي بدون بديل مذكور';
+    }
+  }
+  console.log('\nقرارات ملغية/مستبدلة (متعتمدش عليها):');
+  for (const n of all) console.log(`  ${n} — ${notes[n] || 'السبب مش مقروء من السجل'}`);
+  console.log('  ⚠ ملاحظة: «٩١» و«١٣٦» ملغيين في **سلطة النشر** (حل محلهم ٢٨٢: النشر اليدوي من جهاز اسلام) — **مش** في قاعدة الـIP المصري. قاعدة الـIP سارية من ١٣٨ وبند النشر ٤٢.');
+  // حارس: قرارات حيوية ممنوع تظهر في قائمة الملغية
+  const VITAL = { 138: 'الـIP المصري لتيك توك', 282: 'النشر اليدوي من جهاز اسلام',
+    287: 'شريط التقدم', 292: 'gemini Free Tier', 293: 'Clean Plate' };
+  const bad = Object.keys(VITAL).map(Number).filter((n) => all.includes(n));
+  if (bad.length) {
+    console.log('\nFAIL حارس القرارات الحيوية: ' + bad.map((n) => `${n} (${VITAL[n]})`).join(' · ') + ' ظهرت في قائمة الملغية — راجع التصنيف قبل أي شغل');
+    process.exitCode = 1;
+  } else {
+    console.log('PASS حارس القرارات الحيوية: مفيش قرار حيوي في قائمة الملغية');
+  }
 } catch { console.log('!! superseded-decisions.json مش متاح'); }
 
 console.log('\n' + line());
