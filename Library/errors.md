@@ -2765,12 +2765,29 @@
    "family": "transcript_vs_script",
    "decision_ref": "قرار ١٠٥",
    "frames_checked": null
+  },
+  {
+   "rule_id": "ERR-P-22",
+   "group": "النشر والمنصات",
+   "title": "الرفع على فيسبوك من جلسة IP أمريكي بدل مصري",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "قبل أي رفع على أي منصة: قِس الـIP من جوّه المتصفح نفسه (مش من إعدادات البروكسي) وسجّل البلد في تقرير التسليم — البلد لازم EG، وإلا BLOCK"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#P/22",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "جلسة إدارة صفحة فيسبوك (config-h) كانت ببروفايل شخصي + IP أمريكي (نيويورك، Comcast AS7922)، فكل ريل فيسبوك نزل من الجلسة دي خرج من أمريكا مش من مصر — آخرها ريل «الصدقة» ١٩ ديسمبر ٧:٠٠ ص. اتكشف ١٩ ديسمبر ٩:٣١ م والنشر اتوقف.",
+   "check": "qa/python/gate.py: قراءة IP من داخل جلسة المتصفح (ipify/ipinfo) وتسجيل البلد في تقرير التسليم — بلد ≠ EG = BLOCK",
+   "family": "process",
+   "decision_ref": "قرار ١٣٨ (مسار الـIP المصري) · ٢٨٢",
+   "frames_checked": null
   }
  ],
  "counts": {
-  "total": 163,
+  "total": 164,
   "by_severity": {
-   "BLOCK": 140,
+   "BLOCK": 141,
    "VOID": 12,
    "ARCHIVE": 11
   },
@@ -2791,7 +2808,7 @@
    "publish_ops": 4,
    "manifest": 1,
    "visual_manual": 6,
-   "process": 2,
+   "process": 3,
    "caption_present": 1
   }
  }
