@@ -11,6 +11,9 @@ const argAll = (k) => args.map((a, i) => (a === k ? args[i + 1] : null)).filter(
 const video = arg('--video');
 const captions = argAll('--caption');
 const srt = arg('--srt');
+const clickAt = arg('--click-at');
+const btnRect = arg('--button-rect');
+const hashRef = arg('--hashes');
 
 if (!video || !fs.existsSync(video)) {
   console.error('usage: node qa/gate.mjs --video <file.mp4> [--caption cap.txt ...] [--srt file.srt]');
@@ -118,6 +121,109 @@ if (caps.length) {
 } else {
   add(false, 'الكابشن', 'مفيش ملف كابشن — الفحص ناقص');
 }
+
+
+// ---------- أدوات مساعدة للفحوص التلاتة ----------
+function rawGray(file, ss, w, h) {
+  const buf = execFileSync('ffmpeg', ['-v', 'error', '-ss', String(ss), '-i', file,
+    '-frames:v', '1', '-vf', `scale=${w}:${h},format=gray`, '-f', 'rawvideo', '-'],
+    { maxBuffer: 64 * 1024 * 1024 });
+  return buf;
+}
+function rawRGB(file, ss, x, y, w, h) {
+  const buf = execFileSync('ffmpeg', ['-v', 'error', '-ss', String(ss), '-i', file,
+    '-frames:v', '1', '-vf', `crop=${w}:${h}:${x}:${y}`, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
+    { maxBuffer: 64 * 1024 * 1024 });
+  return buf;
+}
+function dHash(buf, w = 9, h = 8) {
+  // بصمة إدراكية ٦٤-بت من صورة رمادية w×h
+  let bits = '';
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w - 1; x++) {
+      bits += buf[y * w + x] > buf[y * w + x + 1] ? '1' : '0';
+    }
+  }
+  return bits;
+}
+function hamming(a, b) {
+  let d = 0;
+  for (let i = 0; i < Math.min(a.length, b.length); i++) if (a[i] !== b[i]) d++;
+  return d;
+}
+
+// ٨) لون زرار الاشتراك بعد الضغط (ERR-V-32 · النشر ٣٢)
+try {
+  if (!clickAt || !btnRect) {
+    add(false, 'لون زرار الاشتراك', 'مفيش --click-at و--button-rect — الفحص ما اتنفذش');
+  } else {
+    const [bx, by, bw, bh] = btnRect.split(',').map(Number);
+    const t = Number(clickAt) + 10 / (fps || 30);
+    const buf = rawRGB(video, t, bx, by, bw, bh);
+    let r = 0, g = 0, b = 0, n = buf.length / 3;
+    for (let i = 0; i < buf.length; i += 3) { r += buf[i]; g += buf[i + 1]; b += buf[i + 2]; }
+    r /= n; g /= n; b /= n;
+    const stillRed = r > 150 && g < 60;
+    add(!stillRed, 'لون زرار الاشتراك بعد الضغط (RGB)', `${r.toFixed(0)}/${g.toFixed(0)}/${b.toFixed(0)} @${t.toFixed(2)}s`);
+  }
+} catch (e) { add(false, 'لون زرار الاشتراك', 'خطأ: ' + e.message.slice(0, 100)); }
+
+// ٩) بصمة اللقطات — جوه الحلقة وضد آخر ٥ حلقات (ERR-V-33 · الفيديو ٣٦ و٣٨)
+try {
+  const cutOut = spawnSync('ffmpeg', ['-hide_banner', '-i', video,
+    '-vf', "select='gt(scene,0.3)',showinfo", '-f', 'null', '-'],
+    { encoding: 'utf8', maxBuffer: 128 * 1024 * 1024 });
+  const times = [...((cutOut.stderr || '').matchAll(/pts_time:([0-9.]+)/g))].map((m) => Number(m[1]));
+  const shots = [0, ...times.filter((t) => t > 0.2 && t < dur - 0.2), dur - 0.3];
+  const mids = [];
+  for (let i = 0; i < shots.length - 1; i++) mids.push((shots[i] + shots[i + 1]) / 2);
+  const hashes = mids.map((t) => {
+    try { return { t, h: dHash(rawGray(video, t, 9, 8)) }; } catch { return null; }
+  }).filter(Boolean);
+  let worstIn = 999, worstPair = '';
+  for (let i = 0; i < hashes.length; i++) {
+    for (let j = i + 1; j < hashes.length; j++) {
+      const d = hamming(hashes[i].h, hashes[j].h);
+      if (d < worstIn) { worstIn = d; worstPair = `${hashes[i].t.toFixed(1)}s/${hashes[j].t.toFixed(1)}s`; }
+    }
+  }
+  const inDup = hashes.length > 1 && worstIn <= 10;
+  add(!inDup, 'تكرار جوه الحلقة (أقل مسافة hamming)', hashes.length > 1 ? `${worstIn} (${worstPair})` : 'لقطة واحدة');
+  if (hashRef && fs.existsSync(hashRef)) {
+    const ref = JSON.parse(fs.readFileSync(hashRef, 'utf8'));
+    let best = 999, bestName = '';
+    for (const ep of ref.episodes || []) {
+      for (const rh of ep.hashes || []) {
+        for (const h of hashes) {
+          const d = hamming(h.h, rh);
+          if (d < best) { best = d; bestName = ep.name || ep.id || '?'; }
+        }
+      }
+    }
+    add(best > 10, 'تكرار ضد آخر ٥ حلقات (أقل مسافة hamming)', `${best} (${bestName})`);
+  } else {
+    add(false, 'تكرار ضد آخر ٥ حلقات', 'مفيش ملف بصمات --hashes');
+  }
+} catch (e) { add(false, 'بصمة اللقطات', 'خطأ: ' + e.message.slice(0, 100)); }
+
+// ١٠) كشف الشاشة السودة — متوسط اللمعان لكل ثانية (ERR-V-04)
+try {
+  const secs = Math.floor(dur);
+  const buf = execFileSync('ffmpeg', ['-v', 'error', '-i', video,
+    '-vf', 'fps=1,scale=64:64,format=gray', '-f', 'rawvideo', '-'],
+    { maxBuffer: 256 * 1024 * 1024 });
+  const frame = 64 * 64;
+  const means = [];
+  for (let i = 0; i < secs && (i + 1) * frame <= buf.length; i++) {
+    let sum = 0;
+    for (let k = 0; k < frame; k++) sum += buf[i * frame + k];
+    means.push(sum / frame);
+  }
+  const lastSafe = Math.max(0, secs - 2); // آخر ثانيتين = الـfade
+  const dark = means.map((m, i) => ({ i, m })).filter((o) => o.i < lastSafe && o.m < 20);
+  add(dark.length === 0, 'شاشة سودة (أقل متوسط لمعان في ثانية)',
+    means.length ? `أقل ${Math.min(...means).toFixed(2)} · ${dark.length} ثانية تحت ٢٠${dark.length ? ' عند ' + dark.slice(0, 4).map((o) => o.i + 's').join(',') : ''}` : 'مفيش قياس');
+} catch (e) { add(false, 'شاشة سودة', 'خطأ: ' + e.message.slice(0, 100)); }
 
 let fails = 0;
 for (const r of rows) {
