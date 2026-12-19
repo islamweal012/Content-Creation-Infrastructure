@@ -2132,12 +2132,27 @@
    "check": "human review against the gate item",
    "family": "void_or_archived",
    "decision_ref": null
+  },
+  {
+   "rule_id": "ERR-T-22",
+   "group": "النص والكابشن",
+   "title": "مصدر حديث برّة القائمة المسموحة",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "النص ٢١ — مصدر الحديث لازم يكون من القائمة المسموحة اللي في checklist.md"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#T/22",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "حديث على الشاشة بمصدر مش في القائمة المسموحة",
+   "check": "node qa/hadith_source.mjs --file <screen_text>",
+   "family": "gate_item"
   }
  ],
  "counts": {
-  "total": 129,
+  "total": 130,
   "by_severity": {
-   "BLOCK": 112,
+   "BLOCK": 113,
    "VOID": 8,
    "ARCHIVE": 9
   },
