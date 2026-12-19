@@ -27,6 +27,11 @@ jobs:
             bash -n "$f"
           done
 
+      - name: اختبارات البوابة (قرار ٣٠٢ + الليدجر)
+        run: |
+          python -m pip install --quiet pillow imagehash
+          python -m unittest discover -s qa/tests -v
+
       - name: التأكد إن مفيش مفاتيح متسربة
         run: |
           set -e
