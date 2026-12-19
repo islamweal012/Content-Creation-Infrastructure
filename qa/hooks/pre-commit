@@ -1,0 +1,11 @@
+#!/bin/sh
+# بوابة القواعد — بتمنع أي commit فيه بند نشط بيستشهد بقرار ملغي/مستبدل.
+# التنصيب: git config core.hooksPath qa/hooks
+set -e
+echo "→ lint-rules"
+node qa/lint-rules.mjs
+echo "→ اختبارات القواعد"
+python3 -m unittest discover -s qa/tests >/dev/null 2>&1 || {
+  echo "✗ اختبارات القواعد فشلت — شغّل: python3 -m unittest discover -s qa/tests -v" >&2
+  exit 1
+}
