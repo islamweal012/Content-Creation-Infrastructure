@@ -89,8 +89,15 @@ try {
       const m = /^\|\s*([٠-٩]+)\s*\|/.exec(ln);
       if (!m) continue;
       const cells = ln.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
-      const rep = /حل محله:?[\s*]*([٠-٩]+)/.exec((cells[3] || '') + ' ' + (cells[cells.length - 1] || ''));
-      notes[Number(en(m[1]))] = rep ? ('حل محله ' + rep[1]) : 'ملغي بدون بديل مذكور';
+      const note = ((cells[3] || '') + ' ' + (cells[cells.length - 1] || '')).replace(/\*\*/g, '');
+      const rep = /حل محله:?[\s]*([٠-٩]+)/.exec(note);
+      if (rep) notes[Number(en(m[1]))] = 'حل محله ' + rep[1];
+      else {
+        const alt = /(?:بقرار|التنفيذ على|البديل)\s*([٠-٩]+)/.exec(note);
+        const st = /status:\s*(void|superseded|partial)[^—|]*[—|]?\s*([^.]{0,110})/.exec(note);
+        const body = (st ? st[2] : note).replace(/\s+/g, ' ').trim();
+        notes[Number(en(m[1]))] = (alt ? 'البديل ' + alt[1] + ' · ' : '') + (body ? '«' + body.slice(0, 100) + '»' : 'السبب مش مكتوب — محتاج مراجعة');
+      }
     }
   }
   console.log('\nقرارات ملغية/مستبدلة (متعتمدش عليها):');
