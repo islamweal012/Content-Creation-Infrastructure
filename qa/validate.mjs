@@ -146,5 +146,23 @@ try {
   }
 } catch (e) { errs.push('source_type check failed: ' + e.message); }
 
+
+// المانيفست: أي لقطة من غير md5 أو dhash = فشل (ERR-S-05)
+try {
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const p = dir + '/' + e.name;
+    if (e.name === '.git' || e.name === 'node_modules') return [];
+    return e.isDirectory() ? walk(p) : [p];
+  });
+  for (const f of walk('.').filter((f) => f.endsWith('.json') && f !== './qa/failure_ledger.json')) {
+    let j; try { j = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { continue; }
+    const shots = Array.isArray(j.shots) ? j.shots : (Array.isArray(j.scenes) ? j.scenes : null);
+    if (!shots) continue;
+    shots.forEach((sh, i) => {
+      if (!sh.md5 || !sh.dhash) errs.push(`${f}: shot ${i} without md5/dhash — generate the manifest with manifest_from_files.py (ERR-S-05)`);
+    });
+  }
+} catch (e) { errs.push('manifest check failed: ' + e.message); }
+
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 console.log(`ok: ${led.rows.length} rows`, JSON.stringify(counts));
