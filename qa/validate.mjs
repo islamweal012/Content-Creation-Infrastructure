@@ -3,6 +3,7 @@
 // مفيش باترنين متطابقين من غير إعلان دمج، ومفيش باترن أعم من اللازم.
 // وكمان: أرقام counts.md لازم تطابق السجل والدفتر.
 import fs from 'node:fs';
+import { readChecklist } from './lib/checklist.mjs';
 
 const path = process.argv[2] || 'qa/failure_ledger.json';
 const led = JSON.parse(fs.readFileSync(path, 'utf8'));
@@ -74,7 +75,7 @@ try {
   const log2 = ['Library/decisions-log.md', ...fs.readdirSync('Library/decisions').filter(f => f.endsWith('.md')).map(f => 'Library/decisions/' + f)].map(f => ar2en(fs.readFileSync(f, 'utf8'))).join('\n');
   const row262 = (log2.match(/^\| 262 \|.*$/m) || [''])[0];
   const allowed = new Set(['1632', '1629', '1498', '1785', '1660']); // 1632 قاعدة · الباقي قياسات ١٩/١٢ على قالب Remotion (قرار ٢٦٢)
-  const chk = ar2en(fs.readFileSync('Library/checklist.md', 'utf8'));
+  const chk = ar2en(readChecklist());
   const banned = ['1300', '1180'];
   for (const line of chk.split('\n')) {
     if (!line.includes('المنطقة الآمنة')) continue;
@@ -89,10 +90,11 @@ try {
 
 // سطر كارت النهاية: «زاد جديد باستمرار» ممنوع في أي ملف حيّ (قرار ٢٤١/٢٦٤)
 try {
-  const live = fs.readdirSync('Library').filter(f => f.endsWith('.md') && !/^v14/.test(f) && f !== 'checklist-history.md');
+  const live = fs.readdirSync('Library').filter(f => f.endsWith('.md') && !/^v14/.test(f) && f !== 'checklist-history.md').map(f => 'Library/' + f);
+  for (const f of fs.readdirSync('Library').filter(f => /^checklist-(?!history).*\.md$/.test(f))) live.push('Library/' + f);
   const voidMark = /(ملغي|VOID|void|اتلغى|بيلغي|حل محله|حل محلها|اتصلح)/;
   for (const f of live) {
-    const txt = fs.readFileSync('Library/' + f, 'utf8');
+    const txt = fs.readFileSync(f, 'utf8');
     txt.split('\n').forEach((line, i) => {
       if (line.includes('زاد جديد باستمرار') && !voidMark.test(line)) {
         errs.push(`${f}:${i + 1}: end-card line «باستمرار» without void marker (decision 241)`);
@@ -240,7 +242,7 @@ try {
 
 // سطر «العدد الحالي» في الشيك ليست لازم يطابق counts.md
 try {
-  const chkRaw = ar2en(fs.readFileSync('Library/checklist.md', 'utf8'));
+  const chkRaw = ar2en(readChecklist());
   const m = chkRaw.match(/العدد الحالي: (\d+) بند/);
   const counts = ar2en(fs.readFileSync('Library/counts.md', 'utf8'));
   const c = counts.match(/بنود البوابة السارية\*\* \| \*\*(\d+)/);

@@ -1,21 +1,17 @@
 #!/usr/bin/env node
 // يولّد أرقام Library/counts.md من الملفات نفسها. مفيش رقم بيتكتب بالإيد.
 import fs from 'node:fs';
+import { readChecklist, groupSegment } from './lib/checklist.mjs';
 const ar2en = (s) => s.replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c));
 const en2ar = (n) => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
 
 // بنود البوابة: أرقام مرقّمة جوه الـ٩ مجموعات (من غير الموشن/SFX والنسخة القصيرة)
-const chk = ar2en(fs.readFileSync('Library/checklist.md', 'utf8'));
+const chk = ar2en(readChecklist());
 const groups = ['المحتوى والشرع', 'النص والكابشن', 'الفيديو والرندرة', 'الصوت', 'الهوية واللوجو', 'النشر والمنصات', 'الخواتم حسب', 'التواصل والتسليم'];
 let items = 0;
 for (const g of groups) {
-  const i = chk.indexOf('### ' + g);
-  if (i < 0) continue;
-  const rest = chk.slice(i + 4);
-  const j = rest.indexOf('\n### ');
-  const k = rest.indexOf('\n## ');
-  const end = Math.min(j < 0 ? rest.length : j, k < 0 ? rest.length : k);
-  const seg = rest.slice(0, end);
+  const seg = groupSegment(chk, g);
+  if (seg === null) continue;
   const nums = new Set([...seg.matchAll(/^(\d+)\. /gm)].map((m) => m[1]));
   items += nums.size;
 }

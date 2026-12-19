@@ -4,6 +4,7 @@
 // يفشل exit 1 لو أي بند نشط لسه بيستشهد بقرار ملغي/مستبدل.
 import fs from 'node:fs';
 import path from 'node:path';
+import { readChecklist, groupSegment } from './lib/checklist.mjs';
 
 const ROOT = process.cwd();
 const CENTRAL = 'Library/superseded-decisions.json';
@@ -81,18 +82,13 @@ if (ledRaw) {
 }
 
 // ٣) البوابة — بنود المجموعات بس (سطور التحديثات التاريخية مش بنود)
-const chk = read(CHECKLIST);
+const chk = readChecklist();
 if (chk) {
   const t = ar2en(chk);
   let scanned = 0;
   for (const g of GROUPS) {
-    const i = t.indexOf('### ' + g);
-    if (i < 0) continue;
-    const rest = t.slice(i + 4);
-    const j = rest.indexOf('\n### ');
-    const k = rest.indexOf('\n## ');
-    const end = Math.min(j < 0 ? rest.length : j, k < 0 ? rest.length : k);
-    const seg = rest.slice(0, end);
+    const seg = groupSegment(t, g);
+    if (seg === null) continue;
     for (const m of seg.matchAll(/^(\d+)\. (.+)$/gm)) {
       scanned += 1;
       const line = m[2];
@@ -113,14 +109,10 @@ if (chk) {
     (k.numbers || []).forEach((n) => known.set(`${k.group}:${n}`, true));
   });
   for (const g of GROUPS) {
-    const i = t2.indexOf('### ' + g);
-    if (i < 0) continue;
-    const rest = t2.slice(i + 4);
-    const j = rest.indexOf('\n### ');
-    const k = rest.indexOf('\n## ');
-    const end = Math.min(j < 0 ? rest.length : j, k < 0 ? rest.length : k);
+    const seg2 = groupSegment(t2, g);
+    if (seg2 === null) continue;
     const seen = new Map();
-    for (const m of rest.slice(0, end).matchAll(/^(\d+)\. /gm)) {
+    for (const m of seg2.matchAll(/^(\d+)\. /gm)) {
       const n = Number(m[1]);
       seen.set(n, (seen.get(n) || 0) + 1);
     }
@@ -203,6 +195,26 @@ if (rules) {
     const bad = rr.filter((n) => cancelled.has(n) && !pending.has(n));
     if (bad.length) errs.push(`${RULES}:${i + 1} بيستشهد بقرار ملغي ${bad.join('، ')}`);
   });
+}
+
+// ٣-هـ) قرار ٢٤٣: أي ملف في المكتبة يعدّي ٢٠٠KB يتقسّم (الحد اللي كسر الرفع قبل كده)
+const SIZE_LIMIT = 200 * 1024;
+function mdFiles(dir) {
+  if (!fs.existsSync(dir)) return [];
+  const out = [];
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (e.name.startsWith('.')) continue;
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) out.push(...mdFiles(full));
+    else if (e.name.endsWith('.md')) out.push(full);
+  }
+  return out;
+}
+for (const f of mdFiles(path.join(ROOT, 'Library'))) {
+  const rel = path.relative(ROOT, f);
+  if (rel.startsWith('Library/v14')) continue; // ملف قديم مجمّد، مش بوابة حيّة
+  const kb = Math.round(fs.statSync(f).size / 1024);
+  if (kb > SIZE_LIMIT / 1024) errs.push(`${rel}: ${kb}KB — قرار ٢٤٣: أي ملف في المكتبة يعدّي ٢٠٠KB يتقسّم`);
 }
 
 warn.forEach((w) => console.warn('  ! ' + w));

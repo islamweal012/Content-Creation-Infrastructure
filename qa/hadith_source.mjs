@@ -3,12 +3,13 @@
 // من القائمة المسموحة، والقائمة نفسها بتتقرا من المكتبة مش متحفوظة في الكود.
 // الاستخدام: node qa/hadith_source.mjs --file <spec.json|نص> [--text "..."]
 import fs from 'node:fs';
+import { readChecklist } from './lib/checklist.mjs';
 
 const argv = process.argv.slice(2);
 const get = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : null; };
 
 // ١) القائمة المسموحة من المكتبة: بند كارت الحديث في checklist.md (قرار ١٠/٢٣٤)
-const chk = fs.readFileSync('Library/checklist.md', 'utf8');
+const chk = readChecklist();
 const cardItem = chk.split('\n').find((l) => l.includes('كارت الحديث') && l.includes('رواه'));
 if (!cardItem) { console.error('BLOCK: مش لاقي بند كارت الحديث في Library/checklist.md'); process.exit(1); }
 const allowed = new Set([...cardItem.matchAll(/رواه\s+([^\s».،]+)/g)].map((m) => m[1].replace(/[«»"]/g, '')));
