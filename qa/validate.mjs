@@ -110,5 +110,26 @@ try {
   }
 } catch (e) { errs.push('layout check failed: ' + e.message); }
 
+
+// ملفات spec: أرقامها لازم تطابق counts.md، وممنوع كوميت متكتب بالإيد
+try {
+  const ar = (x) => x.replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c));
+  const counts = ar(fs.readFileSync('Library/counts.md', 'utf8'));
+  const grabN = (re) => { const m = counts.match(re); return m ? Number(m[1]) : null; };
+  const cItems = grabN(/بنود البوابة السارية\*\* \| \*\*(\d+)/);
+  const cDec = grabN(/القرارات المسجلة\*\* \| \*\*(\d+)/);
+  const cErr = grabN(/الأخطاء المسجلة\*\* \| \*\*(\d+)/);
+  const specs = fs.readdirSync('.').filter((f) => /^spec-.*\.md$/.test(f));
+  for (const f of specs) {
+    const t = ar(fs.readFileSync(f, 'utf8'));
+    if (/\b[0-9a-f]{7,40}\b/.test(t)) errs.push(`${f}: hardcoded commit hash — reference counts.md/HEAD instead`);
+    const refLine = (t.split('\n').find((l) => l.includes('النسخة المرجعية')) || '');
+    for (const [label, want] of [['بند', cItems], ['قرار', cDec], ['خطأ', cErr]]) {
+      const m = refLine.match(new RegExp('(\\d+) ' + label));
+      if (m && want !== null && Number(m[1]) !== want) errs.push(`${f}: reference line says ${m[1]} ${label}, counts.md says ${want}`);
+    }
+  }
+} catch (e) { errs.push('spec check failed: ' + e.message); }
+
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 console.log(`ok: ${led.rows.length} rows`, JSON.stringify(counts));
