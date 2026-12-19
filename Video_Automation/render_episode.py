@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -25,12 +26,28 @@ except ImportError:
     raise SystemExit(1)
 
 
+GATE = Path(__file__).resolve().parent.parent / "qa" / "allowlist_gate.mjs"
+
+
+def allowlist_gate(config_path: Path) -> int:
+    """بوابة الكليبات (ERR-P-20): مفيش رندر بكليب مش مسموح."""
+    if not GATE.exists():
+        print("بوابة الكليبات مش موجودة — الرندر متوقف (ERR-P-20)", file=sys.stderr)
+        return 1
+    return subprocess.run(["node", str(GATE), "--clips", str(config_path)]).returncode
+
+
 def load_config(path: Path) -> dict:
     with path.open(encoding="utf-8") as fh:
         return json.load(fh)
 
 
-def build(cfg: dict, dry_run: bool) -> int:
+def build(cfg: dict, dry_run: bool, config_path: Path | None = None) -> int:
+    if config_path is not None:
+        rc = allowlist_gate(config_path)
+        if rc != 0:
+            print("الرندر اتوقف: كليب مش في الـallow-list.", file=sys.stderr)
+            return 1
     size = tuple(cfg.get("size", [1080, 1920]))
     fps = int(cfg.get("fps", 30))
     scenes = cfg.get("scenes") or []
@@ -126,7 +143,7 @@ def main() -> int:
     if not cfg_path.exists():
         print(f"مفيش ملف إعداد بالمسار ده: {cfg_path}", file=sys.stderr)
         return 1
-    return build(load_config(cfg_path), args.dry_run)
+    return build(load_config(cfg_path), args.dry_run, cfg_path)
 
 
 if __name__ == "__main__":
