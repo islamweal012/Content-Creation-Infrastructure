@@ -105,6 +105,63 @@ if (chk) {
   if (scanned === 0) errs.push(`${CHECKLIST}: مقدرتش أقرا أي بند — التنسيق اتغيّر؟`);
 }
 
+// ٣-ب) تفرد أرقام بنود البوابة + تجميد أرقام القرارات
+if (chk) {
+  const t2 = ar2en(chk);
+  const known = new Map();
+  ((JSON.parse(raw || '{}').known_duplicates) || []).forEach((k) => {
+    (k.numbers || []).forEach((n) => known.set(`${k.group}:${n}`, true));
+  });
+  for (const g of GROUPS) {
+    const i = t2.indexOf('### ' + g);
+    if (i < 0) continue;
+    const rest = t2.slice(i + 4);
+    const j = rest.indexOf('\n### ');
+    const k = rest.indexOf('\n## ');
+    const end = Math.min(j < 0 ? rest.length : j, k < 0 ? rest.length : k);
+    const seen = new Map();
+    for (const m of rest.slice(0, end).matchAll(/^(\d+)\. /gm)) {
+      const n = Number(m[1]);
+      seen.set(n, (seen.get(n) || 0) + 1);
+    }
+    for (const [n, c] of seen) {
+      if (c > 1 && !known.has(`${g}:${n}`)) {
+        errs.push(`${CHECKLIST}: الرقم ${n} متكرر ${c} مرات في «${g}» — كل بند لازم رقم فريد`);
+      }
+    }
+  }
+}
+
+// ٣-ج) أرقام القرارات ≤ ٢٩٣ متجمّدة (ممنوع إعادة ترقيم) + ممنوع رقم قرار مكرر
+const BASE = 'qa/decision-numbers-baseline.json';
+const baseRaw = read(BASE);
+if (baseRaw) {
+  let base;
+  try { base = JSON.parse(baseRaw); } catch (e) { errs.push(`${BASE}: JSON مش صالح`); }
+  if (base && Array.isArray(base.numbers)) {
+    const files = ['Library/decisions-log.md'];
+    try {
+      for (const f of fs.readdirSync(path.join(ROOT, 'Library/decisions'))) {
+        if (f.endsWith('.md')) files.push('Library/decisions/' + f);
+      }
+    } catch (e) { /* المجلد مش موجود */ }
+    const counts = new Map();
+    for (const f of files) {
+      const text = ar2en(read(f) || '');
+      for (const m of text.matchAll(/^\| (\d+) \|/gm)) {
+        const n = Number(m[1]);
+        counts.set(n, (counts.get(n) || 0) + 1);
+      }
+    }
+    for (const n of base.numbers) {
+      if (!counts.has(n)) errs.push(`السجل: القرار ${n} اختفى — إعادة ترقيم قرارات ≤ ${base.frozen_max} ممنوعة`);
+    }
+    for (const [n, c] of counts) {
+      if (c > 1) errs.push(`السجل: القرار ${n} متكرر ${c} مرات`);
+    }
+  }
+}
+
 // ٤) قواعد الإنتاج
 const rules = read(RULES);
 if (rules) {
