@@ -2177,12 +2177,42 @@
    "example": "كارت باسم شيخ متوثق على مقطع مش متأكد إنه ليه",
    "check": "human check of attribution before the card",
    "family": "void_or_archived"
+  },
+  {
+   "rule_id": "ERR-T-23",
+   "group": "النص والكابشن",
+   "title": "تصحيح مش خطأ — الفاصل بين كارت الحديث والكابشن",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "card_vs_caption >= 24px (تصحيح مش خطأ — القياس الأول كان على ظل الكارت)"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#T/23",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "الفاصل ١٦٩px بعد ما القياس الأول (٥٨px) كان على ظل الكارت",
+   "check": "qa/caption_gap.mjs --min-gap 24",
+   "family": "gate_item"
+  },
+  {
+   "rule_id": "ERR-V-29",
+   "group": "الفيديو والرندرة",
+   "title": "نص محروق في اللقطات",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "أي نص عربي محروق في اللقطة يتفحص وقت اختيار الكليب — مش متحقّق منه؟ اللقطة ترفض"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/29",
+   "date": "١٩ ديسمبر ٢٠٢٦",
+   "example": "26_mosque_arches فيها لوحة خط ويافطة «HANİFE HATUN CAMİİ»",
+   "check": "qa/burned_text.mjs --clip <clip> (OCR + human confirm)",
+   "family": "gate_item"
   }
  ],
  "counts": {
-  "total": 132,
+  "total": 134,
   "by_severity": {
-   "BLOCK": 113,
+   "BLOCK": 115,
    "VOID": 8,
    "ARCHIVE": 11
   },
