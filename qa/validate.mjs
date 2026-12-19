@@ -228,5 +228,14 @@ try {
   if (ec.includes('يتحبه')) errs.push('endcard-spec: «يتحبه» typo — approved text is «بتحبه»');
 } catch (e) { errs.push('endcard mirror check failed: ' + e.message); }
 
+
+// المواصفة تطابق plan.md بند ٢٠٩ عنصر بعنصر
+try {
+  const ec = fs.readFileSync('Library/endcard-spec.md', 'utf8');
+  for (const [needle, why] of [['زاد في دقيقة', 'channel name (268)'], ['ليصلك زاد جديد كل يوم', 'promise line'], ['ابعته لحد', 'share button'], ['سؤال القفلة', 'closing question']]) {
+    if (!ec.includes(needle)) errs.push(`endcard-spec missing «${needle}» — ${why}`);
+  }
+} catch (e) { errs.push('endcard elements check failed: ' + e.message); }
+
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 console.log(`ok: ${led.rows.length} rows`, JSON.stringify(counts));
