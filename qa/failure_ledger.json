@@ -9,7 +9,7 @@
    "title": "مفيش تجسيد لله",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «المحتوى والشرع»"
+    "gate_step": "مراجعة بشرية مكتوبة: «مفيش تجسيد لله» (ERR-C-01) ضد بنود المحتوى والشرع"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#C/1",
@@ -25,7 +25,7 @@
    "title": "مفيش إيحاء إن ربنا بعيد",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «المحتوى والشرع»"
+    "gate_step": "مراجعة بشرية مكتوبة: «مفيش إيحاء إن ربنا بعيد» (ERR-C-02) ضد بنود المحتوى والشرع"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#C/2",
@@ -41,7 +41,7 @@
    "title": "مفيش إيحاء إن ربنا نسي الذنب",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «المحتوى والشرع»"
+    "gate_step": "مراجعة بشرية مكتوبة: «مفيش إيحاء إن ربنا نسي الذنب» (ERR-C-03) ضد بنود المحتوى والشرع"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#C/3",
@@ -57,7 +57,7 @@
    "title": "الأثر يتقال أثر مش حديث",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «المحتوى والشرع»"
+    "gate_step": "مراجعة بشرية مكتوبة: «الأثر يتقال أثر مش حديث» (ERR-C-04) ضد بنود المحتوى والشرع"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#C/4",
@@ -90,7 +90,7 @@
    "title": "الآيات تتقسم على القصة",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «المحتوى والشرع»"
+    "gate_step": "مراجعة بشرية مكتوبة: «الآيات تتقسم على القصة» (ERR-C-06) ضد بنود المحتوى والشرع"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#C/8",
@@ -106,7 +106,7 @@
    "title": "متكتبش اسم شيخ مش متوثق",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «المحتوى والشرع»"
+    "gate_step": "مراجعة بشرية مكتوبة: «متكتبش اسم شيخ مش متوثق» (ERR-C-07) ضد بنود المحتوى والشرع"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#C/9",
@@ -122,7 +122,7 @@
    "title": "مفيش فتوى في الردود",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «المحتوى والشرع»"
+    "gate_step": "مراجعة بشرية مكتوبة: «مفيش فتوى في الردود» (ERR-C-08) ضد بنود المحتوى والشرع"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#C/10",
@@ -162,7 +162,8 @@
    "example": "ممنوع تصوير البشر نهائيًا، وخصوصًا البنات · مين بيشرب من قلبك؟",
    "check": "human frame review",
    "family": "no_faces",
-   "decision_ref": "قرار 9"
+   "decision_ref": "قرار 9",
+   "merged_with": "ERR-C-09"
   },
   {
    "rule_id": "ERR-C-11",
@@ -170,7 +171,7 @@
    "title": "فكرة واحدة لكل فيديو",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «المحتوى والشرع»"
+    "gate_step": "مراجعة بشرية مكتوبة: «فكرة واحدة لكل فيديو» (ERR-C-11) ضد بنود المحتوى والشرع"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#C/14",
@@ -185,16 +186,16 @@
    "group": "النص والكابشن",
    "title": "كابشن وهاشتاج مع كل فيديو",
    "pattern": {
-    "kind": "regex",
-    "target": "caption",
-    "regex": "#|.{40,}"
+    "kind": "manifest_required",
+    "target": "delivery",
+    "require": "caption non-empty AND hashtags >= 3 for every platform"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#T/1",
    "date": "26، 29، 30 نوفمبر",
    "example": "الكابشن والهشتاج فين · الهشتاج والكابشن فين",
-   "check": "qa/regex_check.mjs --target caption --regex \"#\"",
-   "family": "caption_present",
+   "check": "qa/delivery_manifest.mjs --require caption,hashtags --min-hashtags 3",
+   "family": "caption_specific",
    "decision_ref": null
   },
   {
@@ -219,16 +220,16 @@
    "group": "النص والكابشن",
    "title": "تشكيل وترتيب الحديث",
    "pattern": {
-    "kind": "regex",
-    "target": "caption",
-    "regex": "#|.{40,}"
+    "kind": "text_diff",
+    "target": "hadith_text vs source_text",
+    "require": "identical after tashkeel normalization (same riwaya)"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#T/3",
    "date": "4 ديسمبر",
    "example": "وابتكر وبكّر · ولم يَلغُ",
-   "check": "qa/regex_check.mjs --target caption --regex \"#\"",
-   "family": "caption_present",
+   "check": "qa/text_diff.mjs --a <screen_text> --b <source_text> --normalize tashkeel",
+   "family": "caption_specific",
    "decision_ref": null
   },
   {
@@ -236,16 +237,16 @@
    "group": "النص والكابشن",
    "title": "الكابشن مش معكوس",
    "pattern": {
-    "kind": "regex",
-    "target": "caption",
-    "regex": "#|.{40,}"
+    "kind": "ordering",
+    "target": "caption_blocks",
+    "require": "block start times strictly increasing and follow script order"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#T/4",
    "date": "30 نوفمبر",
    "example": "الكابشنين معكوسين ورقم حديث مسلم فيه غلطة مطبعية",
-   "check": "qa/regex_check.mjs --target caption --regex \"#\"",
-   "family": "caption_present",
+   "check": "qa/caption_order.mjs --captions <captions.json>",
+   "family": "caption_specific",
    "decision_ref": null
   },
   {
@@ -279,23 +280,24 @@
    "example": "رب أعني · ابيض واسود ايه؟",
    "check": "human frame review",
    "family": "no_faces",
-   "decision_ref": null
+   "decision_ref": null,
+   "merged_with": "ERR-C-09"
   },
   {
    "rule_id": "ERR-T-07",
    "group": "النص والكابشن",
    "title": "كابشن لكل فيديو لوحده",
    "pattern": {
-    "kind": "regex",
-    "target": "caption",
-    "regex": "#|.{40,}"
+    "kind": "uniqueness",
+    "target": "caption per video",
+    "require": "no caption hash reused across videos"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#T/9",
    "date": "2 ديسمبر",
    "example": "أنا عاوز كل كابشن لوحده",
-   "check": "qa/regex_check.mjs --target caption --regex \"#\"",
-   "family": "caption_present",
+   "check": "qa/unique.mjs --field caption --scope all-videos",
+   "family": "caption_specific",
    "decision_ref": null
   },
   {
@@ -303,16 +305,15 @@
    "group": "النص والكابشن",
    "title": "كابشن وهاشتاج يخدم الريتش",
    "pattern": {
-    "kind": "regex",
-    "target": "caption",
-    "regex": "#|.{40,}"
+    "kind": "manual",
+    "gate_step": "قراءة الكابشن كامل قبل النشر: أول ١٢٥ حرف بتحمل موضوع الفيديو + ٣ هاشتاجات على الأقل — حكم بشري مكتوب"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#T/10",
    "date": "3 ديسمبر",
    "example": "اعمله كابشن وهشتاج محترم... حاجة عليا تجيب ريتش",
-   "check": "qa/regex_check.mjs --target caption --regex \"#\"",
-   "family": "caption_present",
+   "check": "human read of the caption before scheduling",
+   "family": "caption_specific",
    "decision_ref": null
   },
   {
@@ -321,7 +322,7 @@
    "title": "صيغة موحدة للنص على الشاشة",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «النص والكابشن»"
+    "gate_step": "مراجعة بشرية مكتوبة: «صيغة موحدة للنص على الشاشة» (ERR-T-09) ضد بنود النص والكابشن"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#T/11",
@@ -338,7 +339,8 @@
    "pattern": {
     "kind": "regex",
     "target": "screen_text",
-    "regex": "رواه (البخاري|مسلم)"
+    "regex": "رواه (البخاري|مسلم)",
+    "require": "match required in screen_text: رواه (البخاري|مسلم)"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#T/12",
@@ -363,7 +365,8 @@
    "example": "التشكيل يترندر بطريقة المتصفح — التشكيل بأي مكتبة نص أو محرك خط محلي فكّ الحراكات عن الحروف وخلّاها طافية على سطر لوحدها، وده بيحصل مع كل الخطوط وكل المحركات. الطريقة المعتمدة: النص على صفحة حقيقية في المتصفح بتكبير ٥x،",
    "check": "qa/spell.mjs --glossary Library/language.md",
    "family": "spelling",
-   "decision_ref": null
+   "decision_ref": null,
+   "merged_with": "ERR-T-05"
   },
   {
    "rule_id": "ERR-T-12",
@@ -411,7 +414,8 @@
    "example": "شرحنا مدموج مع نص الحديث — الشرح كان لازق في نص الحديث فمش باين إيه كلام النبي ﷺ وإيه كلامنا. الحل: فصل بصري — لون أو خط مختلف، أو الشرح برة الكارت. (١٦ ديسمبر ٢٠٢٦، ٢:٥٤ ص) → بند الفحص: النص ١٦.",
    "check": "run the named gate item check",
    "family": "gate_item",
-   "decision_ref": null
+   "decision_ref": null,
+   "merged_with": "ERR-T-12"
   },
   {
    "rule_id": "ERR-T-15",
@@ -499,16 +503,15 @@
    "group": "النص والكابشن",
    "title": "كارت دعاء الكرب — الكارت سليم، والكابشن محتاج فحص",
    "pattern": {
-    "kind": "regex",
-    "target": "caption",
-    "regex": "#|.{40,}"
+    "kind": "manual",
+    "gate_step": "قراءة الكارت والكابشن بالحجم الكامل قبل تسجيل أي خطأ (قرار ١٩٣) — ممنوع التسجيل من نقل"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#T/21",
    "date": "اتصحح 18 ديسمبر 2026، 7:26 م",
    "example": "…رَبُّ السَّمَاوَاتِ **وَرَبُّ** الْأَرْضِ **وَرَبُّ** الْعَرْشِ الْكَرِيمِ · وَرَبُّ",
-   "check": "qa/regex_check.mjs --target caption --regex \"#\"",
-   "family": "caption_present",
+   "check": "human read at full size",
+   "family": "caption_specific",
    "decision_ref": "قرار 193"
   },
   {
@@ -542,7 +545,8 @@
    "example": "شكل الغلام بيتغير وشكل الراهب بيتغير وشكل الساحر... انت دخلت الفيديوهات كلها في بعض · شخصية واحدة مستمرة",
    "check": "human frame review",
    "family": "void_or_archived",
-   "decision_ref": null
+   "decision_ref": null,
+   "merged_with": "ERR-C-09"
   },
   {
    "rule_id": "ERR-V-03",
@@ -551,7 +555,8 @@
    "pattern": {
     "kind": "regex",
     "target": "screen_text",
-    "regex": "رواه (البخاري|مسلم)"
+    "regex": "رواه (البخاري|مسلم)",
+    "require": "match required in screen_text: رواه (البخاري|مسلم)"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#V/3",
@@ -559,7 +564,8 @@
    "example": "شخصية الملك متجسدة أحسن تجسيد هاخدها... أنا باخد من كل حاجة أنضف ما فيها وأعلى ما فيها وبجمعهم كلهم في فيديو واحد",
    "check": "qa/regex_check.mjs --target screen_text --regex \"رواه (البخاري|مسلم)\"",
    "family": "source_citation",
-   "decision_ref": null
+   "decision_ref": null,
+   "merged_with": "ERR-T-10"
   },
   {
    "rule_id": "ERR-V-04",
@@ -584,7 +590,7 @@
    "title": "جودة عالية مش مبكسلة",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الفيديو والرندرة»"
+    "gate_step": "مراجعة بشرية مكتوبة: «جودة عالية مش مبكسلة» (ERR-V-05) ضد بنود الفيديو والرندرة"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#V/5",
@@ -608,7 +614,8 @@
    "example": "ليه مخلتش الشخصيات بتتكلم أو بتتحرك؟ انت عبارة عن صور وكلام بس · متعملش صور متحركة",
    "check": "human frame review",
    "family": "void_or_archived",
-   "decision_ref": null
+   "decision_ref": null,
+   "merged_with": "ERR-C-09"
   },
   {
    "rule_id": "ERR-V-07",
@@ -616,7 +623,7 @@
    "title": "كادر عمودي نضيف",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الفيديو والرندرة»"
+    "gate_step": "مراجعة بشرية مكتوبة: «كادر عمودي نضيف» (ERR-V-07) ضد بنود الفيديو والرندرة"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#V/7",
@@ -632,7 +639,7 @@
    "title": "جغرافيا المكان صح",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الفيديو والرندرة»"
+    "gate_step": "مراجعة بشرية مكتوبة: «جغرافيا المكان صح» (ERR-V-08) ضد بنود الفيديو والرندرة"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#V/8",
@@ -648,7 +655,7 @@
    "title": "الراوي يفتح ويقفل",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الفيديو والرندرة»"
+    "gate_step": "مراجعة بشرية مكتوبة: «الراوي يفتح ويقفل» (ERR-V-09) ضد بنود الفيديو والرندرة"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#V/9",
@@ -664,7 +671,7 @@
    "title": "هوك في أول ثانيتين",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الفيديو والرندرة»"
+    "gate_step": "مراجعة بشرية مكتوبة: «هوك في أول ثانيتين» (ERR-V-10) ضد بنود الفيديو والرندرة"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#V/10",
@@ -680,7 +687,7 @@
    "title": "الصور تدل على الكلام بالحرف",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الفيديو والرندرة»"
+    "gate_step": "مراجعة بشرية مكتوبة: «الصور تدل على الكلام بالحرف» (ERR-V-11) ضد بنود الفيديو والرندرة"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#V/11",
@@ -704,7 +711,8 @@
    "example": "شخصية واحدة مستمرة",
    "check": "human frame review",
    "family": "void_or_archived",
-   "decision_ref": null
+   "decision_ref": null,
+   "merged_with": "ERR-C-09"
   },
   {
    "rule_id": "ERR-V-13",
@@ -712,7 +720,7 @@
    "title": "اللقطة لا تطابق سطر الراوي",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الفيديو والرندرة»"
+    "gate_step": "مراجعة بشرية مكتوبة: «اللقطة لا تطابق سطر الراوي» (ERR-V-13) ضد بنود الفيديو والرندرة"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#V/13",
@@ -728,7 +736,7 @@
    "title": "كل لقطة تنتمي للقصة",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الفيديو والرندرة»"
+    "gate_step": "مراجعة بشرية مكتوبة: «كل لقطة تنتمي للقصة» (ERR-V-14) ضد بنود الفيديو والرندرة"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#V/14",
@@ -752,7 +760,8 @@
    "example": "شخصية واحدة مستمرة",
    "check": "human frame review",
    "family": "void_or_archived",
-   "decision_ref": null
+   "decision_ref": null,
+   "merged_with": "ERR-C-09"
   },
   {
    "rule_id": "ERR-V-16",
@@ -760,7 +769,7 @@
    "title": "اهتزاز الصورة",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الفيديو والرندرة»"
+    "gate_step": "مراجعة بشرية مكتوبة: «اهتزاز الصورة» (ERR-V-16) ضد بنود الفيديو والرندرة"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#V/16",
@@ -777,7 +786,8 @@
    "pattern": {
     "kind": "regex",
     "target": "screen_text",
-    "regex": "رواه (البخاري|مسلم)"
+    "regex": "رواه (البخاري|مسلم)",
+    "require": "match required in screen_text: رواه (البخاري|مسلم)"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#V/17",
@@ -785,7 +795,8 @@
    "example": "خلفيات المصدر أقل من جودة التسليم — خلفية مصدر أقل من دقة التسليم بتبان مبكسلة. المطلوب: الخلفيات بجودة التسليم على الأقل. (٤ ديسمبر)",
    "check": "qa/regex_check.mjs --target screen_text --regex \"رواه (البخاري|مسلم)\"",
    "family": "source_citation",
-   "decision_ref": null
+   "decision_ref": null,
+   "merged_with": "ERR-T-10"
   },
   {
    "rule_id": "ERR-V-18",
@@ -802,7 +813,8 @@
    "example": "المدة الطويلة على إيقاع الشورتس السريع",
    "check": "qa/audio_scan.mjs --file <final_mix> --expect no_instruments",
    "family": "no_instruments",
-   "decision_ref": null
+   "decision_ref": null,
+   "merged_with": "ERR-C-05"
   },
   {
    "rule_id": "ERR-V-19",
@@ -810,7 +822,7 @@
    "title": "سؤال سهل في النهاية",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الفيديو والرندرة»"
+    "gate_step": "مراجعة بشرية مكتوبة: «سؤال سهل في النهاية» (ERR-V-19) ضد بنود الفيديو والرندرة"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#V/19",
@@ -825,16 +837,16 @@
    "group": "الفيديو والرندرة",
    "title": "كابشن قديم اتعاد استخدامه من رندر سابق",
    "pattern": {
-    "kind": "regex",
-    "target": "caption",
-    "regex": "#|.{40,}"
+    "kind": "artifact_freshness",
+    "target": "all_media",
+    "require": "every asset hash/mtime generated inside this build"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#V/20",
    "date": "11 ديسمبر 2026، 7:52 م",
    "example": "إزاي البيت يبني الثقة",
-   "check": "qa/regex_check.mjs --target caption --regex \"#\"",
-   "family": "caption_present",
+   "check": "qa/artifact_freshness.mjs --build <build_id>",
+   "family": "caption_specific",
    "decision_ref": null
   },
   {
@@ -915,7 +927,8 @@
    "example": "رب أعني · ابيض واسود ايه؟",
    "check": "run the named gate item check",
    "family": "gate_item",
-   "decision_ref": null
+   "decision_ref": null,
+   "merged_with": "ERR-V-22"
   },
   {
    "rule_id": "ERR-V-26",
@@ -924,7 +937,8 @@
    "pattern": {
     "kind": "regex",
     "target": "screen_text",
-    "regex": "رواه (البخاري|مسلم)"
+    "regex": "رواه (البخاري|مسلم)",
+    "require": "match required in screen_text: رواه (البخاري|مسلم)"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#V/21",
@@ -932,7 +946,8 @@
    "example": "رقية العين · باسم",
    "check": "qa/regex_check.mjs --target screen_text --regex \"رواه (البخاري|مسلم)\"",
    "family": "source_citation",
-   "decision_ref": null
+   "decision_ref": null,
+   "merged_with": "ERR-T-10"
   },
   {
    "rule_id": "ERR-V-27",
@@ -940,7 +955,7 @@
    "title": "اسم ملف مضلّل: اللقطة اسمها «موبايل مضيء على الأرض» واللي فيها غابة",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الفيديو والرندرة»"
+    "gate_step": "مراجعة بشرية مكتوبة: «اسم ملف مضلّل: اللقطة اسمها «موبايل مضيء على الأرض» واللي في» (ERR-V-27) ضد بنود الفيديو والرندرة"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#V/28",
@@ -956,7 +971,7 @@
    "title": "خلفية صوتية في كل فيديو",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الصوت»"
+    "gate_step": "مراجعة بشرية مكتوبة: «خلفية صوتية في كل فيديو» (ERR-A-01) ضد بنود الصوت"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#A/1",
@@ -972,7 +987,7 @@
    "title": "تنويع مش نفس النشيد",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الصوت»"
+    "gate_step": "مراجعة بشرية مكتوبة: «تنويع مش نفس النشيد» (ERR-A-02) ضد بنود الصوت"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#A/2",
@@ -997,7 +1012,8 @@
    "example": "ولا واحد منهم... مش هيومان فويس ولا أناشيد دينية هادية من غير موسيقى ولا همهمة",
    "check": "qa/audio_scan.mjs --file <final_mix> --expect no_instruments",
    "family": "no_instruments",
-   "decision_ref": null
+   "decision_ref": null,
+   "merged_with": "ERR-C-05"
   },
   {
    "rule_id": "ERR-A-04",
@@ -1006,7 +1022,8 @@
    "pattern": {
     "kind": "regex",
     "target": "screen_text",
-    "regex": "رواه (البخاري|مسلم)"
+    "regex": "رواه (البخاري|مسلم)",
+    "require": "match required in screen_text: رواه (البخاري|مسلم)"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#A/4",
@@ -1014,7 +1031,8 @@
    "example": "ماتشيلش الـbackground اللي في الفيديو، الـvoice اللي موجود في الفيديو جميل",
    "check": "qa/regex_check.mjs --target screen_text --regex \"رواه (البخاري|مسلم)\"",
    "family": "source_citation",
-   "decision_ref": null
+   "decision_ref": null,
+   "merged_with": "ERR-T-10"
   },
   {
    "rule_id": "ERR-A-05",
@@ -1022,7 +1040,7 @@
    "title": "الجملة تتقفل كاملة",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الصوت»"
+    "gate_step": "مراجعة بشرية مكتوبة: «الجملة تتقفل كاملة» (ERR-A-05) ضد بنود الصوت"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#A/5",
@@ -1038,7 +1056,7 @@
    "title": "تزامن الصوت والصورة",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الصوت»"
+    "gate_step": "مراجعة بشرية مكتوبة: «تزامن الصوت والصورة» (ERR-A-06) ضد بنود الصوت"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#A/6",
@@ -1054,7 +1072,7 @@
    "title": "سرعة الكلام متوازنة",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الصوت»"
+    "gate_step": "مراجعة بشرية مكتوبة: «سرعة الكلام متوازنة» (ERR-A-07) ضد بنود الصوت"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#A/7",
@@ -1070,7 +1088,7 @@
    "title": "نطق الفصحى في المنقول",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الصوت»"
+    "gate_step": "مراجعة بشرية مكتوبة: «نطق الفصحى في المنقول» (ERR-A-08) ضد بنود الصوت"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#A/8",
@@ -1086,7 +1104,7 @@
    "title": "مؤثرات طبيعية وهادية",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الصوت»"
+    "gate_step": "مراجعة بشرية مكتوبة: «مؤثرات طبيعية وهادية» (ERR-A-09) ضد بنود الصوت"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#A/9",
@@ -1102,7 +1120,7 @@
    "title": "صوت النهاية يتغير",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الصوت»"
+    "gate_step": "مراجعة بشرية مكتوبة: «صوت النهاية يتغير» (ERR-A-10) ضد بنود الصوت"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#A/10",
@@ -1118,7 +1136,7 @@
    "title": "قارئ حقيقي للآيات",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الصوت»"
+    "gate_step": "مراجعة بشرية مكتوبة: «قارئ حقيقي للآيات» (ERR-A-11) ضد بنود الصوت"
    },
    "severity": "VOID",
    "source": "Library/errors.md#A/11",
@@ -1143,7 +1161,8 @@
    "example": "أصواتي",
    "check": "qa/audio_scan.mjs --file <final_mix> --expect no_instruments",
    "family": "void_or_archived",
-   "decision_ref": null
+   "decision_ref": null,
+   "merged_with": "ERR-C-05"
   },
   {
    "rule_id": "ERR-A-13",
@@ -1160,7 +1179,8 @@
    "example": "القواعد مكتوبة بس مش موجودة في الفيديوهات",
    "check": "qa/audio_scan.mjs --file <final_mix> --expect no_instruments",
    "family": "no_instruments",
-   "decision_ref": null
+   "decision_ref": null,
+   "merged_with": "ERR-C-05"
   },
   {
    "rule_id": "ERR-A-14",
@@ -1176,7 +1196,8 @@
    "example": "ذنب الخلوات مفيهوش غير النشيد — ولا مؤثر واحد؛ الفيديو صوت ونشيد بس. نفس البند: مؤثرات طبيعية فعلية ومسموعة، والفحص بالسمع مش بالورق. (١١ ديسمبر ٢٠٢٦، ٥:٤٠ م)",
    "check": "human frame review",
    "family": "no_faces",
-   "decision_ref": null
+   "decision_ref": null,
+   "merged_with": "ERR-C-09"
   },
   {
    "rule_id": "ERR-A-15",
@@ -1193,7 +1214,8 @@
    "example": "فيديو منشور من غير تراك النشيد البشري — المؤثرات الطبيعية المربوطة بالصورة مش بديل عن النشيد. القرار (١١ ديسمبر ٢٠٢٦، ٧:٠٠ م): تراك نشيد بشري طول الفيديو بدون آلات، تحت الراوي بفارق مسموع، Fade-in قصير وFade-out للصفر، و",
    "check": "qa/audio_scan.mjs --file <final_mix> --expect no_instruments",
    "family": "void_or_archived",
-   "decision_ref": null
+   "decision_ref": null,
+   "merged_with": "ERR-C-05"
   },
   {
    "rule_id": "ERR-A-16",
@@ -1210,7 +1232,8 @@
    "example": "الصحبة · conscious-nasheed (Remix)",
    "check": "qa/audio_scan.mjs --file <final_mix> --expect no_instruments",
    "family": "no_instruments",
-   "decision_ref": null
+   "decision_ref": null,
+   "merged_with": "ERR-C-05"
   },
   {
    "rule_id": "ERR-A-17",
@@ -1259,7 +1282,8 @@
    "example": "رقية العين · اشتكي",
    "check": "qa/transcript_diff.mjs --script <script> --transcript <asr.json>",
    "family": "transcript_vs_script",
-   "decision_ref": null
+   "decision_ref": null,
+   "merged_with": "ERR-T-02"
   },
   {
    "rule_id": "ERR-A-20",
@@ -1267,7 +1291,7 @@
    "title": "هوك بصوت راوي في «رأس السنة»",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الصوت»"
+    "gate_step": "مراجعة بشرية مكتوبة: «هوك بصوت راوي في «رأس السنة»» (ERR-A-20) ضد بنود الصوت"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#A/19",
@@ -1283,7 +1307,7 @@
    "title": "الهوية البصرية في كل فيديو",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الهوية واللوجو»"
+    "gate_step": "مراجعة بشرية مكتوبة: «الهوية البصرية في كل فيديو» (ERR-I-01) ضد بنود الهوية واللوجو"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#I/1",
@@ -1299,7 +1323,7 @@
    "title": "القالب المعتمد يتطبق",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الهوية واللوجو»"
+    "gate_step": "مراجعة بشرية مكتوبة: «القالب المعتمد يتطبق» (ERR-I-02) ضد بنود الهوية واللوجو"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#I/2",
@@ -1315,7 +1339,7 @@
    "title": "شاشة سودا فاضية عليها نص أبيض ممنوعة",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الهوية واللوجو»"
+    "gate_step": "مراجعة بشرية مكتوبة: «شاشة سودا فاضية عليها نص أبيض ممنوعة» (ERR-I-03) ضد بنود الهوية واللوجو"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#I/3",
@@ -1331,7 +1355,7 @@
    "title": "اللوجو في كل فيديو وثابت",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الهوية واللوجو»"
+    "gate_step": "مراجعة بشرية مكتوبة: «اللوجو في كل فيديو وثابت» (ERR-I-04) ضد بنود الهوية واللوجو"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#I/4",
@@ -1364,7 +1388,7 @@
    "title": "ستايل القناة",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الهوية واللوجو»"
+    "gate_step": "مراجعة بشرية مكتوبة: «ستايل القناة» (ERR-I-06) ضد بنود الهوية واللوجو"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#I/6",
@@ -1389,7 +1413,8 @@
    "example": "مفيش loop-back في النهاية — بيلد قديم خلص بكارت النهاية وبعده ٠.٨ ثانية من فريم البداية، وإسلام قرا ده إن هوية القناة ناقصة من النهاية. القاعدة: الفيديو يقف على كارت النهاية ٢.٠ ثانية بالظبط، وبحد أقصى ٢.٥ ثانية، وآخر فر",
    "check": "qa/endcard.mjs --text <end_card_text> --max-chars 60",
    "family": "end_card_len",
-   "decision_ref": null
+   "decision_ref": null,
+   "merged_with": "ERR-I-05"
   },
   {
    "rule_id": "ERR-I-08",
@@ -1397,7 +1422,7 @@
    "title": "مقاس اللوجو مش موحّد بين الفيديوهات",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الهوية واللوجو»"
+    "gate_step": "مراجعة بشرية مكتوبة: «مقاس اللوجو مش موحّد بين الفيديوهات» (ERR-I-08) ضد بنود الهوية واللوجو"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#I/8",
@@ -1413,7 +1438,7 @@
    "title": "مفيش عناصر غريبة أو بقايا على البرواز",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الهوية واللوجو»"
+    "gate_step": "مراجعة بشرية مكتوبة: «مفيش عناصر غريبة أو بقايا على البرواز» (ERR-I-09) ضد بنود الهوية واللوجو"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#I/9",
@@ -1445,7 +1470,7 @@
    "title": "الفيديو بيبدأ بتجريد قبل أول صورة معبّرة",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الهوية واللوجو»"
+    "gate_step": "مراجعة بشرية مكتوبة: «الفيديو بيبدأ بتجريد قبل أول صورة معبّرة» (ERR-I-11) ضد بنود الهوية واللوجو"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#I/11",
@@ -1461,7 +1486,7 @@
    "title": "حلقتين متتاليتين بنفس اللقطات",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الهوية واللوجو»"
+    "gate_step": "مراجعة بشرية مكتوبة: «حلقتين متتاليتين بنفس اللقطات» (ERR-I-12) ضد بنود الهوية واللوجو"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#I/12",
@@ -1486,7 +1511,8 @@
    "example": "باستمرار",
    "check": "qa/endcard.mjs --text <end_card_text> --max-chars 60",
    "family": "end_card_len",
-   "decision_ref": "قرار 210"
+   "decision_ref": "قرار 210",
+   "merged_with": "ERR-I-05"
   },
   {
    "rule_id": "ERR-I-14",
@@ -1494,7 +1520,7 @@
    "title": "أسئلة كروت النهاية المسجلة في المكتبة مش مطابقة للفريمات — ٣ حالات",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الهوية واللوجو»"
+    "gate_step": "مراجعة بشرية مكتوبة: «أسئلة كروت النهاية المسجلة في المكتبة مش مطابقة للفريمات — ٣» (ERR-I-14) ضد بنود الهوية واللوجو"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#I/12",
@@ -1510,7 +1536,7 @@
    "title": "الأنستا مش بتتنسي",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «النشر والمنصات»"
+    "gate_step": "مراجعة بشرية مكتوبة: «الأنستا مش بتتنسي» (ERR-P-01) ضد بنود النشر والمنصات"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#P/1",
@@ -1525,16 +1551,16 @@
    "group": "النشر والمنصات",
    "title": "كل المنصات نفس الوقت",
    "pattern": {
-    "kind": "regex",
-    "target": "caption",
-    "regex": "#|.{40,}"
+    "kind": "schedule_check",
+    "target": "publish_plan",
+    "require": "all platforms published within +-5 min of each other"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#P/2",
    "date": "1 ديسمبر",
    "example": "النشر على المنصات كلها في نفس الوقت ونفس الجدولة، واختلاف النهاية اللي تناسب كل منصة",
-   "check": "qa/regex_check.mjs --target caption --regex \"#\"",
-   "family": "caption_present",
+   "check": "qa/schedule.mjs --plan <plan.json> --max-skew 5",
+   "family": "caption_specific",
    "decision_ref": null
   },
   {
@@ -1551,7 +1577,8 @@
    "example": "نهاية مختلفة لكل منصة — يوتيوب: اشترك وفعل الجرس. فيسبوك وإنستا: متابعة وشير ولك الأجر. (١ ديسمبر)",
    "check": "human frame review",
    "family": "no_faces",
-   "decision_ref": null
+   "decision_ref": null,
+   "merged_with": "ERR-C-09"
   },
   {
    "rule_id": "ERR-P-04",
@@ -1559,7 +1586,7 @@
    "title": "الفيس ريلز بس",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «النشر والمنصات»"
+    "gate_step": "مراجعة بشرية مكتوبة: «الفيس ريلز بس» (ERR-P-04) ضد بنود النشر والمنصات"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#P/4",
@@ -1575,7 +1602,7 @@
    "title": "الجروبات",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «النشر والمنصات»"
+    "gate_step": "مراجعة بشرية مكتوبة: «الجروبات» (ERR-P-05) ضد بنود النشر والمنصات"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#P/5",
@@ -1591,7 +1618,7 @@
    "title": "جودة الرفع الأصلية",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «النشر والمنصات»"
+    "gate_step": "مراجعة بشرية مكتوبة: «جودة الرفع الأصلية» (ERR-P-06) ضد بنود النشر والمنصات"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#P/6",
@@ -1607,7 +1634,7 @@
    "title": "ميعاد النشر حسب الموضوع",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «النشر والمنصات»"
+    "gate_step": "مراجعة بشرية مكتوبة: «ميعاد النشر حسب الموضوع» (ERR-P-07) ضد بنود النشر والمنصات"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#P/7",
@@ -1623,7 +1650,7 @@
    "title": "الرد على التعليقات بسرعة وبصح",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «النشر والمنصات»"
+    "gate_step": "مراجعة بشرية مكتوبة: «الرد على التعليقات بسرعة وبصح» (ERR-P-08) ضد بنود النشر والمنصات"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#P/8",
@@ -1639,7 +1666,7 @@
    "title": "يوتيوب: الفيديو المرتبط",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «النشر والمنصات»"
+    "gate_step": "مراجعة بشرية مكتوبة: «يوتيوب: الفيديو المرتبط» (ERR-P-09) ضد بنود النشر والمنصات"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#P/9",
@@ -1655,7 +1682,7 @@
    "title": "التريلر قبل الحلقة",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «النشر والمنصات»"
+    "gate_step": "مراجعة بشرية مكتوبة: «التريلر قبل الحلقة» (ERR-P-10) ضد بنود النشر والمنصات"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#P/10",
@@ -1671,7 +1698,7 @@
    "title": "مفيش نشر من غير «انشر»",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «النشر والمنصات»"
+    "gate_step": "مراجعة بشرية مكتوبة: «مفيش نشر من غير «انشر»» (ERR-P-11) ضد بنود النشر والمنصات"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#P/11",
@@ -1696,7 +1723,8 @@
    "example": "الثقة ح١ · محتوى مكرر أو محتوى لا تملك حقوقًا له",
    "check": "qa/phash.mjs --shots <dir> --window 5 --max-hamming 6",
    "family": "duplicate_shot",
-   "decision_ref": null
+   "decision_ref": null,
+   "merged_with": "ERR-V-01"
   },
   {
    "rule_id": "ERR-P-13",
@@ -1729,7 +1757,8 @@
    "example": "خاص · مجدوَل",
    "check": "qa/phash.mjs --shots <dir> --window 5 --max-hamming 6",
    "family": "duplicate_shot",
-   "decision_ref": null
+   "decision_ref": null,
+   "merged_with": "ERR-V-01"
   },
   {
    "rule_id": "ERR-D-01",
@@ -1737,7 +1766,7 @@
    "title": "قول لما تكون مستني مني",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «التواصل والتسليم»"
+    "gate_step": "مراجعة بشرية مكتوبة: «قول لما تكون مستني مني» (ERR-D-01) ضد بنود التواصل والتسليم"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#D/1",
@@ -1753,7 +1782,7 @@
    "title": "بلغ باللي عملته",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «التواصل والتسليم»"
+    "gate_step": "مراجعة بشرية مكتوبة: «بلغ باللي عملته» (ERR-D-02) ضد بنود التواصل والتسليم"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#D/2",
@@ -1769,7 +1798,7 @@
    "title": "مفيش تأخير",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «التواصل والتسليم»"
+    "gate_step": "مراجعة بشرية مكتوبة: «مفيش تأخير» (ERR-D-03) ضد بنود التواصل والتسليم"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#D/3",
@@ -1785,7 +1814,7 @@
    "title": "متقوليش بعت للمنفذ",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «التواصل والتسليم»"
+    "gate_step": "مراجعة بشرية مكتوبة: «متقوليش بعت للمنفذ» (ERR-D-04) ضد بنود التواصل والتسليم"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#D/4",
@@ -1801,7 +1830,7 @@
    "title": "استخدم الحسابات المسجلة",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «التواصل والتسليم»"
+    "gate_step": "مراجعة بشرية مكتوبة: «استخدم الحسابات المسجلة» (ERR-D-05) ضد بنود التواصل والتسليم"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#D/5",
@@ -1817,7 +1846,7 @@
    "title": "مفيش استعجال",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «التواصل والتسليم»"
+    "gate_step": "مراجعة بشرية مكتوبة: «مفيش استعجال» (ERR-D-06) ضد بنود التواصل والتسليم"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#D/6",
@@ -1833,7 +1862,7 @@
    "title": "التسليم هنا وعلى اللينك",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «التواصل والتسليم»"
+    "gate_step": "مراجعة بشرية مكتوبة: «التسليم هنا وعلى اللينك» (ERR-D-07) ضد بنود التواصل والتسليم"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#D/7",
@@ -1849,7 +1878,7 @@
    "title": "افتكر الاتفاقات",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «التواصل والتسليم»"
+    "gate_step": "مراجعة بشرية مكتوبة: «افتكر الاتفاقات» (ERR-D-08) ضد بنود التواصل والتسليم"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#D/8",
@@ -1865,7 +1894,7 @@
    "title": "البحث مش تسليم",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «التواصل والتسليم»"
+    "gate_step": "مراجعة بشرية مكتوبة: «البحث مش تسليم» (ERR-D-09) ضد بنود التواصل والتسليم"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#D/9",
@@ -1881,7 +1910,7 @@
    "title": "التحقق من الرفع من القائمة مش من رسالة النجاح",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «التواصل والتسليم»"
+    "gate_step": "مراجعة بشرية مكتوبة: «التحقق من الرفع من القائمة مش من رسالة النجاح» (ERR-D-10) ضد بنود التواصل والتسليم"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#D/10",
@@ -1896,16 +1925,16 @@
    "group": "التواصل والتسليم",
    "title": "الكابشن يتكتب كامل بذيل كل منصة قبل الجدولة، مش بعدها",
    "pattern": {
-    "kind": "regex",
-    "target": "caption",
-    "regex": "#|.{40,}"
+    "kind": "manifest_required",
+    "target": "delivery",
+    "require": "caption + per-platform tail present BEFORE scheduling"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#D/11",
    "date": "16 ديسمبر 2026",
    "example": "Scheduled posts cannot be edited",
-   "check": "qa/regex_check.mjs --target caption --regex \"#\"",
-   "family": "caption_present",
+   "check": "qa/delivery_manifest.mjs --require caption,platform_tail --before schedule",
+   "family": "caption_specific",
    "decision_ref": null
   },
   {
@@ -1914,7 +1943,7 @@
    "title": "الـsaving browser lease مايحجزش نشر مجدول",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «التواصل والتسليم»"
+    "gate_step": "مراجعة بشرية مكتوبة: «الـsaving browser lease مايحجزش نشر مجدول» (ERR-D-12) ضد بنود التواصل والتسليم"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#D/12",
@@ -1939,7 +1968,8 @@
    "example": "كل يوم · باستمرار",
    "check": "qa/endcard.mjs --text <end_card_text> --max-chars 60",
    "family": "end_card_len",
-   "decision_ref": "قرار 95"
+   "decision_ref": "قرار 95",
+   "merged_with": "ERR-I-05"
   },
   {
    "rule_id": "ERR-D-14",
@@ -1947,7 +1977,7 @@
    "title": "بلاغ غلط على كارت «الصحبة» بسبب قراءة ثامبنيل",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «التواصل والتسليم»"
+    "gate_step": "مراجعة بشرية مكتوبة: «بلاغ غلط على كارت «الصحبة» بسبب قراءة ثامبنيل» (ERR-D-14) ضد بنود التواصل والتسليم"
    },
    "severity": "BLOCK",
    "source": "Library/errors.md#D/13",
@@ -1972,7 +2002,8 @@
    "example": "كل يوم · باستمرار",
    "check": "qa/endcard.mjs --text <end_card_text> --max-chars 60",
    "family": "void_or_archived",
-   "decision_ref": null
+   "decision_ref": null,
+   "merged_with": "ERR-I-05"
   },
   {
    "rule_id": "ERR-X-02",
@@ -1980,7 +2011,7 @@
    "title": "تأكيد إصلاح بمراجعة ملف واحد بدل جذر الريبو كله",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الأرشيف — أخطاء مشاريع تانية»"
+    "gate_step": "مراجعة بشرية مكتوبة: «تأكيد إصلاح بمراجعة ملف واحد بدل جذر الريبو كله» (ERR-X-02) ضد بنود الأرشيف — أخطاء مشاريع تانية"
    },
    "severity": "ARCHIVE",
    "source": "Library/errors.md#X/15",
@@ -1996,7 +2027,7 @@
    "title": "اعتماد تسليم «رأس السنة v4» من جريد ٩ فريمات",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الأرشيف — أخطاء مشاريع تانية»"
+    "gate_step": "مراجعة بشرية مكتوبة: «اعتماد تسليم «رأس السنة v4» من جريد ٩ فريمات» (ERR-X-03) ضد بنود الأرشيف — أخطاء مشاريع تانية"
    },
    "severity": "ARCHIVE",
    "source": "Library/errors.md#X/16",
@@ -2012,7 +2043,7 @@
    "title": "«انتشر التصحيح لكل الملفات» — والتصحيح كان في ملفات الحكم بس",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الأرشيف — أخطاء مشاريع تانية»"
+    "gate_step": "مراجعة بشرية مكتوبة: ««انتشر التصحيح لكل الملفات» — والتصحيح كان في ملفات الحكم بس» (ERR-X-04) ضد بنود الأرشيف — أخطاء مشاريع تانية"
    },
    "severity": "ARCHIVE",
    "source": "Library/errors.md#X/17",
@@ -2027,16 +2058,15 @@
    "group": "الأرشيف — أخطاء مشاريع تانية",
    "title": "قراءة كلمة من جريد صغير بدل الصوت",
    "pattern": {
-    "kind": "regex",
-    "target": "caption",
-    "regex": "#|.{40,}"
+    "kind": "manual",
+    "gate_step": "مشروع مؤرشف — مش على القناة؛ لو رجع يتعمل له فحص آلي وقتها"
    },
    "severity": "ARCHIVE",
    "source": "Library/errors.md#X/18",
    "date": "19 ديسمبر 2026",
    "example": "ربنا يهديهم قولوا آمين · يوجعهم",
-   "check": "qa/regex_check.mjs --target caption --regex \"#\"",
-   "family": "void_or_archived",
+   "check": "not applied to channel",
+   "family": "caption_specific",
    "decision_ref": null
   },
   {
@@ -2045,7 +2075,7 @@
    "title": "مفيش تقليد صوت شيخ",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الأرشيف — أخطاء مشاريع تانية»"
+    "gate_step": "مراجعة بشرية مكتوبة: «مفيش تقليد صوت شيخ» (ERR-X-06) ضد بنود الأرشيف — أخطاء مشاريع تانية"
    },
    "severity": "ARCHIVE",
    "source": "Library/errors.md#X/7",
@@ -2061,7 +2091,7 @@
    "title": "مفيش أسعار",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الأرشيف — أخطاء مشاريع تانية»"
+    "gate_step": "مراجعة بشرية مكتوبة: «مفيش أسعار» (ERR-X-07) ضد بنود الأرشيف — أخطاء مشاريع تانية"
    },
    "severity": "ARCHIVE",
    "source": "Library/errors.md#X/12",
@@ -2077,7 +2107,7 @@
    "title": "اسم الشيخ الصح",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الأرشيف — أخطاء مشاريع تانية»"
+    "gate_step": "مراجعة بشرية مكتوبة: «اسم الشيخ الصح» (ERR-X-08) ضد بنود الأرشيف — أخطاء مشاريع تانية"
    },
    "severity": "ARCHIVE",
    "source": "Library/errors.md#X/5",
@@ -2093,7 +2123,7 @@
    "title": "أسماء الأماكن والأرقام",
    "pattern": {
     "kind": "manual",
-    "gate_step": "مراجعة بشرية ضد بنود «الأرشيف — أخطاء مشاريع تانية»"
+    "gate_step": "مراجعة بشرية مكتوبة: «أسماء الأماكن والأرقام» (ERR-X-09) ضد بنود الأرشيف — أخطاء مشاريع تانية"
    },
    "severity": "ARCHIVE",
    "source": "Library/errors.md#X/6",
