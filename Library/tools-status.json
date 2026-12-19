@@ -38,7 +38,7 @@
       "status": "جاهز لباقة ٢٠ ديسمبر",
       "access": "متصفح — قناة اسلام",
       "last_checked": null,
-      "evidence": "فحص main: مسجل في البروفايل المصري · فتح طبيعي · اختبار ثبات ٢٠/٢٠ على 197.59.21.208 · مطاي/المنيا · EG · AS8452",
+      "evidence": "فحص main: مسجل في البروفايل المصري · فتح طبيعي · ثبات IP ٢٠/٢٠ على 197.59.21.208 · مطاي/المنيا · EG · AS8452",
       "notes": "ممنوع أي فيديو غير النهائي على القناة الحية (قرار ٢٩٥ ملحق أ) · الرفع يدوي من جهاز اسلام (قرار ٢٨٢)",
       "verified_by": "فحص main ١٩ ديسمبر ٢٠٢٦",
       "next_check": "2026-12-20"
@@ -48,7 +48,7 @@
       "status": "جاهز لباقة ٢٠ ديسمبر",
       "access": "متصفح — IP مصري + QR وكود SMS (قرار ١٣٨)",
       "last_checked": null,
-      "evidence": "فحص main: tiktokstudio/upload فتح بدون خطأ · @zad_fi_daqqa · الـIP مصري ومتطابق",
+      "evidence": "فحص main: tiktokstudio/upload فتح بدون خطأ شبكة · @zad_fi_daqqa · الـIP 197.46.20.144 · الجيزة · EG متطابق",
       "notes": "قياس الـIP من جوّه المتصفح قبل أي رفع (قرار ١٣٨) · QR + كود SMS",
       "verified_by": "فحص main ١٩ ديسمبر ٢٠٢٦",
       "next_check": "2026-12-20"
@@ -68,7 +68,7 @@
       "status": "جاهز لباقة ٢٠ ديسمبر",
       "access": "متصفح",
       "last_checked": null,
-      "evidence": "فحص main: zadfi_daqqa_old مسجل",
+      "evidence": "فحص main: zadfi_daqqa_old مسجل بدون checkpoint",
       "notes": "",
       "verified_by": "فحص main ١٩ ديسمبر ٢٠٢٦",
       "next_check": "2026-12-20"
@@ -99,7 +99,7 @@
       "access": "ملف على القرص: qa/python/gemini_cli.py",
       "last_checked": "2026-12-19T21:54+02:00",
       "evidence": "الملف موجود في الريبو (فحص قرص)",
-      "notes": "Free Tier (قرار ٢٩٢)",
+      "notes": "Free Tier (قرار ٢٩٢) · **حد Free Tier = ٢٠ طلب/يوم** (الريست ~١٠:٠٠ صباحًا)",
       "verified_by": "حافظ المكتبة — فحص قرص (qa/python/gemini_cli.py موجود)",
       "next_check": "2026-12-26"
     }
