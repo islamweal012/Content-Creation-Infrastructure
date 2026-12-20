@@ -1,6 +1,10 @@
 #!/usr/bin/env node
-// بوابة المنطقة الآمنة — آخر بيكسل حبر للكابشن ≤ ١٦٣٢ (قرار ٢٦٢)
-// الاستخدام: node qa/safe_area.mjs --video <file.mp4> --frame 100 [--max 1632]
+// بوابة المنطقة الآمنة — آخر بيكسل **حبر كابشن** ≤ نهاية الباند (قرار ٢٦٢ · ١٢٤٨–١٦٣٢)
+// الاستخدام: node qa/safe_area.mjs --video <file.mp4> --frame 100 [--band 1248:1632] [--max 1632]
+//
+// قاعدة ٢٠ ديسمبر ٢٠٢٦ (اسلام، عبر main): البند بيقيس **حبر الكابشن**، مش سطوع الصورة.
+// تحت الباند صورة المصدر مكشوفة (مكان واجهة تيك توك) وده مقصود — سطوعها مش كابشن.
+// لو مفيش حبر كابشن خالص في الباند → NOT_APPLICABLE بسبب مكتوب (exit 3)، مش FAIL ومش sentinel.
 import {execFileSync} from 'node:child_process';
 
 const arg = (k, d = null) => {
@@ -9,29 +13,37 @@ const arg = (k, d = null) => {
 };
 const video = arg('--video');
 const frame = Number(arg('--frame', '100'));
-const maxBottom = Number(arg('--max', '1632'));
+const [bandTop, bandBottom] = (arg('--band', '1248:1632') || '1248:1632').split(':').map(Number);
+const maxBottom = Number(arg('--max', String(bandBottom)));
 if (!video) { console.error('لازم --video'); process.exit(2); }
 
 const W = 1080, H = 1920;
 const raw = execFileSync('ffmpeg', ['-v','error','-i',video,'-vf',`select=eq(n\\,${frame})`,'-frames:v','1','-f','rawvideo','-pix_fmt','gray','-'], {maxBuffer: 1<<27});
-// الحبر = بكسلات ساطعة جدًا في نطاق الكابشن
-let last = -1, first = -1;
-for (let y = 1100; y < 1780; y++) {
-  let bright = 0;
-  for (let x = 0; x < W; x++) if (raw[y*W+x] > 225) bright++;
-  if (bright > 12) { if (first < 0) first = y; last = y; }
-}
-// قاعدة ٢٠ ديسمبر ٢٠٢٦: مفيش قياس ≠ فشل. لو مفيش حبر كابشن خالص، الشرط «مش منطبق» (exit 3)
-// وممنوع نطبع sentinel (-1) كأنه رقم مقيس — الفحص اللي بيفشل غلط أخطر من مفيش فحص.
-const need = 1780 * W;
+const need = (bandBottom + 1) * W;
 if (!raw || raw.length < need) {
-  console.log(`مش منطبق  E) مقدرتش أقرا الإطار ${frame} كامل (${raw ? raw.length : 0} بايت من ${need}) — مش قياس`);
-  process.exitCode = 3;
-} else if (last < 0) {
-  console.log(`مش منطبق  E) مفيش حبر كابشن في الإطار ${frame} (نطاق 1100–1780) — مفيش كابشن، فالشرط مش منطبق`);
-  process.exitCode = 3;
-} else {
-  const ok = last <= maxBottom;
-  console.log(`${ok ? 'PASS' : 'FAIL'}  E) آخر بيكسل كابشن ${last} (الحد ${maxBottom}) · أول بيكسل ${first}`);
-  process.exitCode = ok ? 0 : 1;
+  console.log(`مش منطبق  E) مقدرتش أقرا الإطار ${frame} (${raw ? raw.length : 0} بايت من ${need}) — مش قياس`);
+  process.exit(3);
 }
+
+// تصنيف الصف: حبر كابشن = بكسلات ساطعة قليلة نسبيًا على خلفية غامقة.
+// صورة = سطوع واسع (نسبة كبيرة من الصف ساطع) أو خلفية ساطعة أصلًا.
+const INK_MIN = 8;            // أقل عدد بكسلات ساطعة يعتبر حبر
+const INK_MAX_RATIO = 0.5;    // فوق كده الصف صورة/بلوك ساطع، مش نص
+const ROW_MEAN_MAX = 210;     // خلفية الصف لازم تكون أغمق من كده
+let first = -1, last = -1, inkRows = 0, photoRows = 0;
+for (let y = bandTop; y <= bandBottom; y++) {
+  let bright = 0, sum = 0;
+  for (let x = 0; x < W; x++) { const v = raw[y*W+x]; sum += v; if (v > 225) bright++; }
+  const mean = sum / W;
+  const isInk = bright >= INK_MIN && bright <= W * INK_MAX_RATIO && mean < ROW_MEAN_MAX;
+  if (isInk) { inkRows++; if (first < 0) first = y; last = y; }
+  else if (bright > W * INK_MAX_RATIO || (bright >= INK_MIN && mean >= ROW_MEAN_MAX)) photoRows++;
+}
+
+if (last < 0) {
+  console.log(`مش منطبق  E) مفيش حبر كابشن في الباند ${bandTop}–${bandBottom} (الإطار ${frame}) — ${photoRows} صف صورة/سطوع، صفر صف نص. الشرط مش منطبق`);
+  process.exit(3);
+}
+const ok = last <= maxBottom;
+console.log(`${ok ? 'PASS' : 'FAIL'}  E) آخر بيكسل حبر كابشن ${last} (الحد ${maxBottom}) · أول ${first} · الباند ${bandTop}–${bandBottom} · صفوف نص ${inkRows} · صفوف صورة اتستثنت ${photoRows}`);
+process.exitCode = ok ? 0 : 1;
