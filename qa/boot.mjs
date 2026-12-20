@@ -59,7 +59,7 @@ try {
   console.log(`voice: ${vp.voice.name} · ${vp.pacing.pace} · وقفة الحديث ${vp.pacing.hadith_rule.pause_seconds} ث`);
 } catch (e) { hardFail.push('tts/voice-profile.json ناقص أو مش JSON صالح: ' + e.message); }
 // الـblueprint — الأصل في zad، ونسخة CCI بتتولد منه. بصمة المزامنة لازم تطابق.
-// النهاردة: لو ناقص بيطبع missing من غير فشل. من بكرة: ناقص = exit 3.
+// قرار ٢٠ ديسمبر ٢٠٢٦: الـblueprint إلزامي في CCI — ناقص = hard fail (البوت بيقف). لو بصمة المزامنة ناقصة كمان = hard fail.
 try {
   const bpBuf = fs.readFileSync(path.join(ROOT, 'Library/production-master-blueprint.md'));
   const bpH = crypto.createHash('sha256').update(bpBuf).digest('hex');
@@ -67,8 +67,8 @@ try {
   try {
     const bPin = fs.readFileSync(path.join(ROOT, 'Library/blueprint-mirror.sha256'), 'utf8').trim();
     if (bPin !== bpH) hardFail.push(`بصمة الـblueprint (${bpH.slice(0, 8)}) مش مطابقة لبصمة المزامنة (${bPin.slice(0, 8)}) — الأصل في zad اتغيّر؟ زامن نسخة CCI`);
-  } catch { console.log('blueprint-mirror: مفيش بصمة مزامنة — مش قادر أتحقق من التطابق'); }
-} catch { console.log('blueprint: missing (مش إلزامي النهاردة — من بكرة exit 3)'); }
+  } catch { hardFail.push('Library/blueprint-mirror.sha256 ناقص — مفيش بصمة مزامنة، مش قادر أتحقق من التطابق'); }
+} catch { hardFail.push('Library/production-master-blueprint.md ناقص — النسخة المرجعية إلزامية في CCI'); }
 // الـlexicon — اختياري لحد ما يتولد ويرتفع
 try {
   const lx = JSON.parse(fs.readFileSync(path.join(ROOT, 'Library/egyptian-lexicon.json'), 'utf8'));
