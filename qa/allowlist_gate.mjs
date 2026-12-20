@@ -30,6 +30,28 @@ for (const r of parseCsv(allowPath)) {
   if (r.md5) allowedMd5.add(r.md5.toLowerCase());
   for (const n of [r.canonical, ...(r.aliases || '').split('|')].filter(Boolean)) allowedNames.add(norm(n));
 }
+// قاعدة اسلام ٢٠ ديسمبر ٢٠٢٦: أي كليب جديد — الاسم مش دليل على المحتوى.
+// لازم فريم واحد على الأقل اتشاف واتحكم عليه قبل التسجيل → عمود frame_judged.
+const BASE_PATH = 'qa/clips-baseline.json';
+let baseline = null;
+try { baseline = JSON.parse(fs.readFileSync(BASE_PATH, 'utf8')); } catch { /* مفيش لقطة */ }
+const baseSet = new Set((baseline && baseline.canonical) || []);
+if (baseline) {
+  const missing = parseCsv(allowPath).filter((r) => {
+    const name = norm(r.canonical || '');
+    if (!name) return false;
+    if (baseSet.has(r.canonical.trim())) return false; // موروث — مش مطالب
+    return !String(r.frame_judged || '').trim();
+  });
+  if (missing.length) {
+    for (const r of missing) {
+      console.error(`BLOCK صف جديد من غير frame_judged: ${r.canonical} — افتح فريم منه بالعين وسجّل الحكم قبل التسجيل (٤ من ٤ أسماء اتفحصت ٢٠ ديسمبر طلعت غلط)`);
+    }
+    console.error(`allowlist_gate: ${missing.length} صف جديد من غير فحص فريم — التسجيل مرفوض`);
+    process.exit(1);
+  }
+}
+
 const reg = parseCsv(regPath);
 const byMd5 = new Map(reg.map((r) => [r.md5.toLowerCase(), r]));
 const byName = new Map();
