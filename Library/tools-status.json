@@ -158,7 +158,7 @@
       "status": "شغال",
       "access": "ملف على القرص: tts/humanize-audio.mjs",
       "last_checked": "2026-12-20T20:59:54+02:00",
-      "evidence": "اتشغّل على عينة Edge: −١٤٫٠٧ LUFS · −١٫٥٢ dBTP · ١٦٫٠٦ث→١٤٫٩١ث بعد تقصير السكتات · room tone −٥٥dB · صفر موسيقى",
+      "evidence": "اتشغّل على عينة Edge: −١٤٫٠٧ LUFS · −١٫٥٢ dBTP · ١٦٫٠٦ث→١٤٫٩١ث بعد تقصير السكتات · صفر room tone · صفر موسيقى · TP −١٫٦ · −١٤٫٠ LUFS · ١٣٫٧٩٦ث",
       "notes": "سلسلة FFmpeg: high-pass ٨٠ · دفء ٢١٠ · حضور ٢٫٨ك · de-esser · كومبريشن soft-knee · ماستر −١٤/−١٫٥",
       "verified_by": "task agent — تشغيل فعلي وقياس",
       "next_check": "2026-12-27"

@@ -125,7 +125,7 @@
 2. **دفء مايك قريب** — تلوين خفيف يوصل إحساس المايك القريب.
 3. **De-esser ناعم** — تلطيف حروف السين والشين من غير لثغة.
 4. **Compression خفيف** — تثبيت المستوى بدون قتل الحيوية.
-5. **Room tone طبيعي** (<span dir="ltr" style="direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:DejaVu Sans Mono,monospace;font-size:9.2pt;background:#f0eee8;padding:0 1mm;border-radius:2px">-55 dB</span>) بدل الصمت الرقمي الميت.
+5. **صفر room tone** (<span dir="ltr" style="direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:DejaVu Sans Mono,monospace;font-size:9.2pt;background:#f0eee8;padding:0 1mm;border-radius:2px">-55 dB</span>) — الوقفات بتتقفل لصمت نضيف تحت −٥٥dB (gate).
 
 ### ب-٤ المزودين والاستنساخ
 
