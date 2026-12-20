@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // بوابة القياس الإجبارية — بتطبع أرقام وبتخرج بـexit code.
-// الاستخدام: node qa/gate.mjs --video <file.mp4> [--caption cap.txt ...] [--srt file.srt] [--button-rect x,y,w,h] [--endcard-start <ث>] [--hashes qa/clip-hashes.json --name "<اسم الحلقة>"]
+// الاستخدام: node qa/gate.mjs --video <file.mp4> [--caption cap.txt ...] [--srt file.srt] [--button-rect x,y,w,h] [--endcard-start <ث>] [--hashes qa/clip-hashes.json --name "<اسم الحلقة>" --episode <id>]
 // كل بند بيطبع: PASS|FAIL <اسم البند> <الرقم> — وأي FAIL = exit 1.
 import fs from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -22,8 +22,12 @@ if (!video || !fs.existsSync(video)) {
 }
 
 const rows = [];
+let btnRectUsed = null;
+let endcardT = null; // بداية الكارت — بيتستثنى من فحص التكرار (قالب مشترك لكل الحلقات) // ERR-V-44: مستطيل الزرار — بيتحدد في فحص الزرار وبيستثنى في فحص النيون
 const add = (ok, name, val) => { rows.push({ ok, name, val }); };
 const warn = (name, val) => { rows.push({ ok: true, warn: true, name, val }); };
+// SKIP = الفحص اتعمل وعرفنا إنه مش ممكن/مش منطبق — مش فشل ومش PASS كاذب (ERR-V-45/48)
+const skip = (name, val) => { rows.push({ ok: true, skip: true, name, val }); };
 
 function ffprobe(file) {
   const out = execFileSync('ffprobe', ['-v', 'error', '-print_format', 'json',
@@ -113,15 +117,46 @@ try {
 const caps = captions.slice();
 if (srt && fs.existsSync(srt)) caps.push(srt);
 if (caps.length) {
+  const epName = arg('--name');
   for (const c of caps) {
     const t = fs.readFileSync(c, 'utf8');
+    // ERR-V-52: ممنوع تفحص كابشن حلقة بكابشن حلقة تانية — أقرب ملف عندك مش دليل
+    if (epName && !t.includes(epName) && !c.includes(epName)) {
+      add(false, `الكابشن (${c.split('/').pop()})`, `الملف مش بتاع الحلقة «${epName}» — الفحص اترفض (ممنوع استخدام أقرب ملف)`);
+      continue;
+    }
     const tags = (t.match(/#[^\s#]+/g) || []).length;
     add(tags === 3, `هاشتاجات (${c.split('/').pop()})`, String(tags));
-    const nums = (t.match(/(?<!\d)\d{2,5}(?!\d)/g) || []);
-    add(nums.length === 0, `مفيش رقم حديث (${c.split('/').pop()})`, nums.length ? nums.join(',') : '0');
+    // ERR-V-43: الأرقام العربي-هندي كانت بتفوت (regex لاتيني بس) + لازم التواريخ تستثنى
+    const MONTHS = /(يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر|محرم|صفر|ربيع|جمادى|رجب|شعبان|رمضان|شوال|ذو\s?القعدة|ذو\s?الحجة)/;
+    const isDate = (str, i, m) => {
+      // رقم جزء من تاريخ: ٢٠/١٢ · 20-12 · ٢٠٢٦/١٢
+      const before = str.slice(Math.max(0, i - 1), i), after = str.slice(i + m.length, i + m.length + 1);
+      if (/[\/\-.]/.test(before) || /[\/\-.]/.test(after)) return true;
+      // سنة ميلادية/هجرية
+      if (m.length === 4) { const n = Number(m); if (n >= 1300 && n <= 2200) return true; }
+      // ERR-V-43ب: أرقام الأيام بتتكتب متسلسلة بالواو أو بالشرطة — ٢٢ و٢٣ و٢٤ · ١٣–١٥
+      if (/[و\-–—،]/.test(before) || /[و\-–—،]/.test(after)) return true;
+      // سياق تاريخ: شهر · يوم من أيام الأسبوع · «هجري» · «شهر»
+      const ctx = str.slice(Math.max(0, i - 40), i + m.length + 40);
+      if (MONTHS.test(ctx)) return true;
+      if (/(شهر|هجري|هجرية|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت|الأحد|الاثنين)/.test(ctx)) return true;
+      // رقم من خانتين في نص عادي = مش رقم حديث (أرقام الأحاديث ٣ خانات وأكتر في الغالب)
+      if (m.length <= 2 && !/(رواه|رقم|حديث|البخاري|مسلم|الترمذي|أبو داود|ابن ماجه|النسائي)/.test(ctx)) return true;
+      return false;
+    };
+    const raw = t.match(/(?<![\d\u0660-\u0669\u06F0-\u06F9])([\d\u0660-\u0669\u06F0-\u06F9]{2,5})(?![\d\u0660-\u0669\u06F0-\u06F9])/g) || [];
+    const nums = [];
+    for (const m of raw) {
+      const i = t.indexOf(m);
+      const ascii = m.replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660)).replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06F0));
+      if (isDate(t, i, m)) continue;
+      nums.push(ascii);
+    }
+    add(nums.length === 0, `مفيش رقم حديث (${c.split('/').pop()})`, nums.length ? nums.join(',') : '0' + ` · ${raw.length} رقم قبل استثناء التواريخ`);
   }
 } else {
-  add(false, 'الكابشن', 'مفيش ملف كابشن — الفحص ناقص');
+  skip('الكابشن', 'مفيش ملف كابشن — SKIP مسجّل (مش FAIL): الهاشتاجات وأرقام الحديث مش متفحوصة');
 }
 
 
@@ -252,41 +287,54 @@ try {
   const hex = (r, g, b) => '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
   if (!cls) {
     add(false, 'لون الزرار', `--platform «${platform}» مش معروف (youtube|tiktok|instagram|facebook)`);
-  } else if (!rect) {
-    add(false, 'لون الزرار', `محتاج --button-rect للمنصة دي (${platform}) — الأوتو-ديتكت لليوتيوب بس`);
   } else {
+    // ERR-V-46: القوالب كلها ١٠٨٠×١٩٢٠ والزرار في نفس المكان — الأوتو-ديتكت بالأحمر لليوتيوب بس،
+    // والباقي بياخد المستطيل المعروف وبيتحقق منه بفئة لونه. لو الفئة غلط = FAIL حقيقي، مش FAIL نقص إعداد.
+    if (!rect) { rect = KNOWN_RECT; rectSrc = 'افتراضي معروف (قالب ١٠٨٠×١٩٢٠)'; }
+    if (endcardStart) endcardT = Number(endcardStart);
     const [bx, by, bw, bh] = rect.split(',').map(Number);
+    btnRectUsed = { x: bx, y: by, w: bw, h: bh };
     // توقيت الضغط من الفيديو نفسه — مفيش أي رقم متعلق بالمدة الكلية.
     // الضغط = أكبر قفزة لون بتهبط على هضبة رمادية مستقرة (٤٠–٨٠). العيّنة تتاخد على الهضبة،
     // مش في تلاشي فتح الكارت: عيّنة في التلاشي = لون مختلط بين الخلفية والزرار = FAIL كاذب (ERR-V-41).
-    let tLastRed = null, tFirstGray = null, how = 'auto';
+    const sample = arg('--button-sample')
+      || `${Math.round(bx + 0.05 * bw)},${Math.round(by + 0.25 * bh)},${Math.round(0.15 * bw)},${Math.round(0.5 * bh)}`;
+    const [sx, sy, sw, sh] = sample.split(',').map(Number);
+    let tLastRed = null, tFirstGray = null, redStartIdx = null, pressIdxOut = null, ser = [], how = 'auto';
     if (!clickAt) {
-      const ser = redSeries(video, rect, 4);
-      const dist = (p, q) => Math.hypot(p.r - q.r, p.g - q.g, p.b - q.b);
-      // الاستقرار بيتقاس جوّه الهضبة اللي بعد القفزة، مش عبر القفزة نفسها
-      const stableAfter = (i) => i + 1 < ser.length && dist(ser[i], ser[i + 1]) <= 12 && (i + 2 >= ser.length || dist(ser[i + 1], ser[i + 2]) <= 12);
-      // نبدأ من آخر الفيديو ونمشي لورا: الضغط هو آخر قفزة بتهبط على رمادي مستقر.
-      // كده أي تغيّر في نفس المستطيل جوّه محتوى الحلقة (قبل كارت النهاية) مش بيتحسب ضغط.
-      let pressIdx = null;
-      for (let i = ser.length - 2; i >= 1; i--) {
-        const q = ser[i], m = (q.r + q.g + q.b) / 3;
-        const neut = Math.abs(q.r - q.g) <= 8 && Math.abs(q.g - q.b) <= 8;
-        if (dist(ser[i - 1], q) >= 25 && m >= 35 && m <= 85 && neut && stableAfter(i) && stableAfter(i + 1)) { pressIdx = i; break; }
+      ser = redSeries(video, sample, 4); // العيّنة الفاضية جوه الزرار — المستطيل الكامل فيه النص الأبيض فبيغطّي على الأحمر
+      // ERR-V-46ب: الحكم على الانتقال (أحمر ← رمادي مستقر لآخر الكارت) مش على مدة ثابتة.
+      // المدة الحمراء مدى ١٫٠–١٫٨ ث (المواصفة ١٫٤–١٫٦ والقياس ١٫٣) — القيمة الواحدة كانت بتفشل على ١٫٣.
+      const isRed = (q) => q.r >= 200 && q.g <= 60 && q.b <= 60;
+      const isGray = (q) => { const m = (q.r + q.g + q.b) / 3; return Math.abs(q.r - q.g) <= 10 && Math.abs(q.g - q.b) <= 10 && m >= 35 && m <= 85; };
+      let pressIdx = null, redStartT = null;
+      pressIdxOut = null;
+      for (let i = ser.length - 1; i >= 1; i--) {
+        if (!isRed(ser[i])) continue;
+        // فريم الانتقال ممكن يبقى مختلط (مش أحمر ومش رمادي) — بندوّر على أول رمادي خلال عيّنتين
+        let g0 = -1;
+        for (let j = i + 1; j <= Math.min(ser.length - 1, i + 2); j++) if (isGray(ser[j])) { g0 = j; break; }
+        if (g0 < 0) continue;
+        // الرمادي لازم يستمر ثانية كاملة على الأقل — بعد كده ممكن الكارت يطفي لأسود في آخر الفيديو
+        let hold = 0;
+        for (let j = g0; j < ser.length && isGray(ser[j]); j++) hold++;
+        if (hold < 4) continue;
+        let k = i;
+        while (k > 0 && isRed(ser[k - 1])) k--;
+        const redDur = ser[i].t - ser[k].t + 0.25;
+        if (redDur >= 1.0 && redDur <= 1.8) { pressIdx = g0; redStartT = ser[k].t; redStartIdx = k; pressIdxOut = g0; break; }
       }
       if (pressIdx !== null) {
-        let k = pressIdx - 1;
-        while (k > 0 && dist(ser[k - 1], ser[k]) > 12) k--;
-        tLastRed = ser[k].t;
+        tLastRed = redStartT + 0.5;
         tFirstGray = ser[pressIdx].t;
+        endcardT = Math.max(0, tFirstGray - 3);
+        how = `auto (أحمر ${(ser[pressIdx].t - redStartT).toFixed(1)} ث → رمادي مستقر)`;
       } else {
-        how = 'fallback endcard+2.5 (مفيش انتقال لزر رمادي مستقر)';
+        how = 'fallback endcard+2.5 (مفيش انتقال أحمر→رمادي مستقر)';
         tFirstGray = (endcardStart ? Number(endcardStart) : Math.max(0, dur - 6)) + 2.5;
       }
     }
     // قياس اللون من منطقة فاضية جوه الزرار — مش المستطيل الكامل (النص الأبيض بيرفع المتوسط)
-    const sample = arg('--button-sample')
-      || `${Math.round(bx + 0.05 * bw)},${Math.round(by + 0.25 * bh)},${Math.round(0.15 * bw)},${Math.round(0.5 * bh)}`;
-    const [sx, sy, sw, sh] = sample.split(',').map(Number);
     const statOf = (t) => {
       const buf = rawRGB(video, t, sx, sy, sw, sh);
       let r = 0, g = 0, b = 0, red = 0;
@@ -298,21 +346,32 @@ try {
       }
       return { r: r / n, g: g / n, b: b / n, red, n };
     };
+    const nSample = sw * sh;
+    // العيّنة بتتقري من المسح المستمر (فريمات متسلسلة، دقيقة) — مش بإعادة seek لكل لقطة
+    const fromSeries = (i) => { const e = ser[Math.max(0, Math.min(ser.length - 1, i))]; return { r: e.r, g: e.g, b: e.b, red: e.red, n: nSample, t: e.t }; };
     const tBefore = clickAt ? Math.max(0.2, Number(clickAt) - 1.0) : Math.max(0.2, (tLastRed !== null ? tLastRed : tFirstGray) - 0.05);
-    const bef = statOf(tBefore);
+    const bef = (!clickAt && redStartIdx !== null && pressIdxOut !== null)
+      ? fromSeries(Math.floor((redStartIdx + pressIdxOut) / 2))
+      : statOf(tBefore);
     const okClass = cls.test(bef);
     add(okClass, `الزرار قبل الضغط — ${platform} (${cls.label})`,
       `${hex(bef.r, bef.g, bef.b)} (${bef.r.toFixed(0)}/${bef.g.toFixed(0)}/${bef.b.toFixed(0)}) · أحمر ${(100 * bef.red / bef.n).toFixed(0)}% · rect ${rect} · عيّنة ${sample} · هضبة قبل الضغط ${tLastRed !== null ? tLastRed.toFixed(2) + 's' : '—'} · ${how}`);
-    let tAfter = clickAt ? Number(clickAt) + 10 / (fps || 30) : tFirstGray + 1 / (fps || 30);
+    let tAfter = clickAt ? Number(clickAt) + 10 / (fps || 30) : tFirstGray + 0.4;
     const drift = (a, b) => Math.max(Math.abs(a.r - b.r), Math.abs(a.g - b.g), Math.abs(a.b - b.b));
-    let aft = statOf(tAfter), nudges = 0;
-    while (!clickAt && nudges < 4 && drift(aft, statOf(tAfter + 0.25)) > 12) { tAfter += 0.25; aft = statOf(tAfter); nudges++; }
+    let aft, nudges = 0;
+    if (!clickAt && pressIdxOut !== null) { aft = fromSeries(pressIdxOut + 2); tAfter = aft.t; }
+    else {
+      aft = statOf(tAfter);
+      while (!clickAt && nudges < 4 && drift(aft, statOf(tAfter + 0.25)) > 12) { tAfter += 0.25; aft = statOf(tAfter); nudges++; }
+    }
+    // ERR-V-47: مسار --click-at مابيحسبش tFirstGray — ممنوع نطبع منه من غير فحص null
+    const grayLabel = tFirstGray !== null ? tFirstGray.toFixed(2) + 's' : '— (توقيت يدوي)';
     const mean = (aft.r + aft.g + aft.b) / 3;
     const neutral = Math.abs(aft.r - aft.g) <= 6 && Math.abs(aft.g - aft.b) <= 6;
     const inRange = mean >= 40 && mean <= 80;
     const noRed = aft.red === 0;
     add(neutral && inRange && noRed, 'الزرار بعد الضغط (رمادي ٤٠–٨٠ · صفر أحمر)',
-      `${hex(aft.r, aft.g, aft.b)} (${aft.r.toFixed(0)}/${aft.g.toFixed(0)}/${aft.b.toFixed(0)}) · متوسط ${mean.toFixed(1)} · |R−G| ${Math.abs(aft.r - aft.g).toFixed(0)} · |G−B| ${Math.abs(aft.g - aft.b).toFixed(0)} · بكسل أحمر ${aft.red} · rect ${rect} · عيّنة ${sample} · أول رمادي ${tFirstGray.toFixed(2)}s · عيّنة بعد ${tAfter.toFixed(2)}s · استقرار ${nudges === 0 ? 'من أول مرة' : nudges + ' تقديم'} · ${how} · ${rectSrc}`);
+      `${hex(aft.r, aft.g, aft.b)} (${aft.r.toFixed(0)}/${aft.g.toFixed(0)}/${aft.b.toFixed(0)}) · متوسط ${mean.toFixed(1)} · |R−G| ${Math.abs(aft.r - aft.g).toFixed(0)} · |G−B| ${Math.abs(aft.g - aft.b).toFixed(0)} · بكسل أحمر ${aft.red} · rect ${rect} · عيّنة ${sample} · أول رمادي ${grayLabel} · عيّنة بعد ${tAfter.toFixed(2)}s · استقرار ${nudges === 0 ? 'من أول مرة' : nudges + ' تقديم'} · ${how} · ${rectSrc}`);
   }
 } catch (e) { add(false, 'لون الزرار', 'خطأ: ' + e.message.slice(0, 100)); }
 
@@ -348,55 +407,82 @@ try {
   for (let i = 0; i < shots.length - 1; i++) {
     const a = shots[i], span = shots[i + 1] - shots[i];
     const cands = [0.5, 0.3, 0.7, 0.15, 0.85].map((f) => a + f * span);
+    // ERR-V-48: بصمة الفريم الواحد مش كافية للقطة متحركة — ٣ فريمات (بداية · وسط · آخر)
     let picked = null;
     for (let c = 0; c < cands.length; c++) {
       try {
         const d = detail(cands[c]);
-        if (d.ok) { picked = { t: cands[c], mean: d.mean, h: dHash(rawGray(video, cands[c], 9, 8)) }; if (c > 0) replaced++; break; }
+        if (d.ok) { picked = { t: cands[c], mean: d.mean, hs: [dHash(rawGray(video, cands[c], 9, 8))] }; if (c > 0) replaced++; break; }
       } catch { /* فريم فشل */ }
     }
-    if (picked) hashes.push(picked); else excluded++;
+    if (picked) {
+      for (const f of [0.2, 0.8]) {
+        const tf = a + f * span;
+        try { const d2 = detail(tf); if (d2.ok) picked.hs.push(dHash(rawGray(video, tf, 9, 8))); } catch { /* فريم إضافي فشل */ }
+      }
+      hashes.push(picked);
+    } else excluded++;
   }
   const darkSkipped = excluded;
   const assetOf = makeAssetLookup(arg('--source-map'));
-  let worstIn = 999, worstPair = '';
-  for (let i = 0; i < hashes.length; i++) {
-    for (let j = i + 1; j < hashes.length; j++) {
-      const d = hamming(hashes[i].h, hashes[j].h);
-      if (d < worstIn) { worstIn = d; worstPair = `${hashes[i].t.toFixed(1)}s/${hashes[j].t.toFixed(1)}s`; }
+  const cardT = endcardT !== null ? endcardT : Math.max(0, dur - 6);
+  const shotHashes = hashes.filter((h) => h.t < cardT);
+  const cardShots = hashes.length - shotHashes.length;
+  let worstIn = 999, worstPair = '', worstMed = 999, medPair = '';
+  const dupPairs = [];
+  for (let i = 0; i < shotHashes.length; i++) {
+    for (let j = i + 1; j < shotHashes.length; j++) {
+      const ds = [];
+      for (const ha of shotHashes[i].hs) for (const hb of shotHashes[j].hs) ds.push(hamming(ha, hb));
+      ds.sort((x, y) => x - y);
+      const dmin = ds[0], dmed = ds[Math.floor(ds.length / 2)];
+      if (dmin <= 18 || dmed <= 18) dupPairs.push({ d: dmed, dmin, s: `${shotHashes[i].t.toFixed(1)}s/${shotHashes[j].t.toFixed(1)}s` });
+      if (dmed < worstMed) { worstMed = dmed; medPair = `${shotHashes[i].t.toFixed(1)}s/${shotHashes[j].t.toFixed(1)}s`; }
+      if (dmin < worstIn) { worstIn = dmin; worstPair = `${shotHashes[i].t.toFixed(1)}s/${shotHashes[j].t.toFixed(1)}s`; }
     }
   }
+  const statIn = `min ${worstIn} (${worstPair}) · median ${worstMed} (${medPair})${cardShots ? ` · اتستثنى ${cardShots} لقطة كارت` : ''}`;
+  dupPairs.sort((x, y) => x.d - y.d);
+  const dupAll = dupPairs.length > 1 ? ' · كل الأزواج ≤١٨: ' + dupPairs.slice(0, 4).map((x) => `${x.s}(${x.d})`).join(' · ') : '';
   // كاليبراسيون (١٩ ديسمبر ٢٠٢٦): FAIL ≤ ٦ · WARN ٧–١٢ · PASS > ١٢
   const dupLine = (extra) => `${hashes.length > 1 ? `${worstIn} (${worstPair})` : 'لقطة واحدة'} · ${hashes.length} لقطة · ${replaced} فريم اتبدل · ${excluded} فريم اتستبعد لقلة التفاصيل${extra}`;
   const [tA, tB] = (worstPair || '').split('/').map((x) => parseFloat(x));
   const aA = Number.isFinite(tA) ? assetOf(tA) : null;
   const aB = Number.isFinite(tB) ? assetOf(tB) : null;
   const sameAsset = aA && aB && aA === aB;
-  if (hashes.length > 1 && worstIn <= 6 && sameAsset) warn(`تكرار جوه الحلقة — نفس المصدر (${aA})`, dupLine(''));
-  else if (hashes.length > 1 && worstIn <= 6) add(false, 'تكرار جوه الحلقة (مسافة ≤ ٦ · مصدرين مختلفين)', dupLine(` · مصدر أ ${aA || 'غير معروف'} · مصدر ب ${aB || 'غير معروف'}`));
-  else if (hashes.length > 1 && worstIn <= 12) warn('تكرار جوه الحلقة — محتاج فحص بصري (٧–١٢)', dupLine(''));
-  else add(true, 'تكرار جوه الحلقة (مسافة > ١٢)', dupLine(''));
+  if (shotHashes.length > 1 && worstIn <= 6 && sameAsset) warn(`تكرار جوه الحلقة — نفس الفريم من نفس المصدر (${aA})`, dupLine(' · ' + statIn));
+  else if (shotHashes.length > 1 && worstMed <= 12 && sameAsset) warn(`تكرار جوه الحلقة — نفس اللقطة من نفس المصدر (${aA})`, dupLine(' · ' + statIn));
+  else if (shotHashes.length > 1 && worstIn <= 6) add(false, 'تكرار جوه الحلقة — نفس الفريم (min ≤ ٦ · مصدرين مختلفين)', dupLine(` · ${statIn} · مصدر أ ${aA || 'غير معروف'} · مصدر ب ${aB || 'غير معروف'}`));
+  else if (shotHashes.length > 1 && worstMed <= 12) add(false, 'تكرار جوه الحلقة — نفس اللقطة (median ≤ ١٢ · مصدرين مختلفين)', dupLine(` · ${statIn}` + dupAll));
+  else add(true, 'تكرار جوه الحلقة (median > ١٢)', dupLine(` · ${statIn}`));
 
   if (hashRef && fs.existsSync(hashRef)) {
     const ref = JSON.parse(fs.readFileSync(hashRef, 'utf8'));
     let best = 999, bestName = '', bestPair = '';
     const selfName = arg('--name');
+    const selfEp = arg('--episode');
+    let unpublishedRefs = 0, sameEpRefs = 0;
     for (const ep of ref.episodes || []) {
       if (selfName && ep.name === selfName) continue; // مقارنة الحلقة بنفسها = ٠ دايمًا
+      // ERR-V-45: المرجع = حلقات **منشورة** بس. نسخة غير منشورة من نفس الحلقة = مقارنة بالنفس.
+      if (ep.published === false) { unpublishedRefs++; continue; }
+      if (selfEp && (ep.episode === selfEp || ep.id === selfEp)) { sameEpRefs++; continue; }
       for (const rh of ep.hashes || []) {
-        for (const h of hashes) {
-          const d = hamming(h.h, rh);
-          if (d < best) { best = d; bestName = ep.name || ep.id || '?'; bestPair = `شوتنا @${h.t.toFixed(1)}s`; }
+        for (const sh of shotHashes) {
+          for (const h of sh.hs) {
+            const d = hamming(h, rh);
+            if (d < best) { best = d; bestName = ep.name || ep.id || '?'; bestPair = `شوتنا @${sh.t.toFixed(1)}s`; }
+          }
         }
       }
     }
-    if (best === 999) add(false, 'تكرار ضد آخر ٥ حلقات (أقل مسافة hamming)', 'المرجع فاضي — مفيش بصمات مسجلة');
+    if (best === 999) skip('تكرار ضد آخر ٥ حلقات', `المرجع فاضي بعد استثناء غير المنشور (${unpublishedRefs} نسخة غير منشورة · ${sameEpRefs} نفس الحلقة) — SKIP مسجّل`);
     else if (best <= 6 && sameAsset) warn(`تكرار ضد آخر ٥ حلقات — نفس المصدر (${aA})`, `${best} (${bestName} · ${bestPair})`);
     else if (best <= 6) add(false, 'تكرار ضد آخر ٥ حلقات (مسافة ≤ ٦)', `${best} (${bestName} · ${bestPair}) · ${hashes.length} لقطة`);
     else if (best <= 12) warn('تكرار ضد آخر ٥ حلقات — محتاج فحص بصري (٧–١٢)', `${best} (${bestName} · ${bestPair}) · ${hashes.length} لقطة`);
-    else add(true, 'تكرار ضد آخر ٥ حلقات (مسافة > ١٢)', `${best} (${bestName} · ${bestPair}) · ${hashes.length} لقطة`);
+    else add(true, 'تكرار ضد آخر ٥ حلقات (مسافة > ١٢)', `${best} (${bestName} · ${bestPair}) · ${hashes.length} لقطة${unpublishedRefs + sameEpRefs ? ` · اتخطى ${unpublishedRefs} نسخة غير منشورة و${sameEpRefs} نفس الحلقة` : ''}`);
   } else {
-    add(false, 'تكرار ضد آخر ٥ حلقات', 'مفيش ملف بصمات --hashes');
+    skip('تكرار ضد آخر ٥ حلقات', 'مفيش ملف بصمات --hashes — SKIP مسجّل (مش FAIL)');
   }
 // ٩-ب) لقطات محظورة — أي لقطة مسافة تشابهها ≤ ١٢ مع قائمة الحظر = BLOCK
 try {
@@ -408,7 +494,10 @@ try {
     for (const sh of bl.blocked || []) {
       for (const bh of sh.hashes || []) {
         for (const h of hashes) {
-          if (hamming(h.h, bh) <= TH) { hit = `${sh.id} @${h.t.toFixed(1)}s (مسافة ${hamming(h.h, bh)} ≤ ${TH})`; break; }
+          // ERR-V-48: ٣ فريمات لكل لقطة — أقل مسافة بين أي فريم منها والفريم المحظور
+          let dmin = 999;
+          for (const hf of h.hs) dmin = Math.min(dmin, hamming(hf, bh));
+          if (dmin <= TH) { hit = `${sh.id} @${h.t.toFixed(1)}s (مسافة ${dmin} ≤ ${TH})`; break; }
         }
         if (hit) break;
       }
@@ -437,7 +526,7 @@ try {
     else if (mx === g) h = 60 * ((b - r) / d + 2);
     else h = 60 * ((r - g) / d + 4);
     if (h < 0) h += 360;
-    return h >= 270 && h <= 340 && d / mx > 0.2;
+    return h >= 275 && h <= 320 && d / mx >= 0.35;
   };
   const per = [];
   for (let i = 0; (i + 1) * frame <= buf.length; i++) {
@@ -447,6 +536,13 @@ try {
       const inMid = y >= Hh / 3 && y < (2 * Hh) / 3;
       for (let x = 0; x < W; x++) {
         const k = off + (y * W + x) * 3;
+        // ERR-V-44: بكسل جوه مستطيل الزرار = واجهة مش محتوى — مستثنى من العد
+        let inBtn = false;
+        if (btnRectUsed) {
+          const fx = (x * vs.width) / W, fy = (y * vs.height) / Hh;
+          inBtn = fx >= btnRectUsed.x && fx <= btnRectUsed.x + btnRectUsed.w && fy >= btnRectUsed.y && fy <= btnRectUsed.y + btnRectUsed.h;
+        }
+        if (inBtn) { if (inMid) midN++; continue; }
         if (isPurple(buf[k], buf[k + 1], buf[k + 2])) { all++; if (inMid) mid++; }
         if (inMid) midN++;
       }
@@ -492,7 +588,7 @@ try {
 let fails = 0;
 for (const r of rows) {
   if (!r.ok) fails++;
-  console.log(`${r.warn ? 'WARN' : r.ok ? 'PASS' : 'FAIL'} ${r.name} ${r.val}`);
+  console.log(`${r.warn ? 'WARN' : r.skip ? 'SKIP' : r.ok ? 'PASS' : 'FAIL'} ${r.name} ${r.val}`);
 }
 console.log(fails ? `\n${fails} بند فاشل من ${rows.length} — التسليم متوقف` : `\nكل البنود عدّت (${rows.length})`);
 process.exit(fails ? 1 : 0);

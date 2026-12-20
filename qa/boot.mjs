@@ -28,6 +28,58 @@ console.log('الفرع: ' + (git('rev-parse', '--abbrev-ref', 'HEAD') || '?'));
 console.log('\nآخر ٥ كوميتات:');
 for (const l of (git('log', '-5', '--pretty=%h · %ad · %s', '--date=short') || '').split('\n').filter(Boolean)) console.log('  ' + l);
 
+// (أ-٢) الملفات المرجعية الإلزامية — رادار المصادر + بروفايل الصوت + الـblueprint
+// قاعدة: مفيش ملف إلزامي غير لو اتولد واترفع فعلًا. الحاجة اللي لسه بتتولد تبقى اختياري.
+console.log('\n' + line());
+const sortDeep = (v) => Array.isArray(v) ? v.map(sortDeep)
+  : (v && typeof v === 'object') ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortDeep(v[k])])) : v;
+const canonHash = (o) => crypto.createHash('sha256').update(JSON.stringify(sortDeep(o))).digest('hex');
+let hardFail = [];
+// الرادار — إلزامي
+try {
+  const radarPath = path.join(ROOT, 'Library/sources-radar.json');
+  const rj = JSON.parse(fs.readFileSync(radarPath, 'utf8'));
+  const full = canonHash(rj);
+  console.log(`radar: ${full.slice(0, 8)} · ${rj.approved_to_clip.length} معتمد · ${rj.watch_only.length} مراقبة · ${rj.reference_only.length} مرجع · ${rj.blocked_content_id.length} محظور`);
+  const pinPath = path.join(ROOT, 'Library/radar-mirror.sha256');
+  const pin = fs.readFileSync(pinPath, 'utf8').trim();
+  if (pin !== full) hardFail.push(`بصمة الرادار (${full.slice(0, 8)}) مش مطابقة لبصمة المزامنة (${pin.slice(0, 8)}) — عدّل نسخة من النسختين؟ زامن قبل أي شغل`);
+  const mirror = process.env.RADAR_MIRROR || arg('--radar-mirror');
+  if (mirror && fs.existsSync(mirror)) {
+    const mh = canonHash(JSON.parse(fs.readFileSync(mirror, 'utf8')));
+    if (mh !== full) hardFail.push(`نسخة zad (${mh.slice(0, 8)}) والنسخة المحلية (${full.slice(0, 8)}) مختلفين — زامن قبل أي شغل`);
+    else console.log(`radar-mirror: ${mh.slice(0, 8)} مطابق`);
+  }
+} catch (e) {
+  hardFail.push('sources-radar.json ناقص أو مش JSON صالح: ' + e.message);
+}
+// بروفايل الصوت — إلزامي
+try {
+  const vp = JSON.parse(fs.readFileSync(path.join(ROOT, 'tts/voice-profile.json'), 'utf8'));
+  console.log(`voice: ${vp.voice.name} · ${vp.pacing.pace} · وقفة الحديث ${vp.pacing.hadith_rule.pause_seconds} ث`);
+} catch (e) { hardFail.push('tts/voice-profile.json ناقص أو مش JSON صالح: ' + e.message); }
+// الـblueprint — الأصل في zad، ونسخة CCI بتتولد منه. بصمة المزامنة لازم تطابق.
+// النهاردة: لو ناقص بيطبع missing من غير فشل. من بكرة: ناقص = exit 3.
+try {
+  const bpBuf = fs.readFileSync(path.join(ROOT, 'Library/production-master-blueprint.md'));
+  const bpH = crypto.createHash('sha256').update(bpBuf).digest('hex');
+  console.log(`blueprint: ${bpH.slice(0, 8)} · ${bpBuf.toString('utf8').split('\n').length} سطر`);
+  try {
+    const bPin = fs.readFileSync(path.join(ROOT, 'Library/blueprint-mirror.sha256'), 'utf8').trim();
+    if (bPin !== bpH) hardFail.push(`بصمة الـblueprint (${bpH.slice(0, 8)}) مش مطابقة لبصمة المزامنة (${bPin.slice(0, 8)}) — الأصل في zad اتغيّر؟ زامن نسخة CCI`);
+  } catch { console.log('blueprint-mirror: مفيش بصمة مزامنة — مش قادر أتحقق من التطابق'); }
+} catch { console.log('blueprint: missing (مش إلزامي النهاردة — من بكرة exit 3)'); }
+// الـlexicon — اختياري لحد ما يتولد ويرتفع
+try {
+  const lx = JSON.parse(fs.readFileSync(path.join(ROOT, 'Library/egyptian-lexicon.json'), 'utf8'));
+  console.log(`lexicon: ${Object.keys(lx).length} مفتاح`);
+} catch { console.log('lexicon: missing (اختياري — بيتولد في دفعة الليل)'); }
+if (hardFail.length) {
+  console.error('\n!! BOOT متوقف — ملفات مرجعية إلزامية فيها مشكلة:');
+  for (const f of hardFail) console.error('   - ' + f);
+  process.exit(3);
+}
+
 // (ب) حالة الأدوات
 console.log('\n' + line());
 console.log('حالة الأدوات (من Library/tools-status.json — الحالة من فحص فعلي)');
