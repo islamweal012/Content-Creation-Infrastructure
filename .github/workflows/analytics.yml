@@ -1,0 +1,122 @@
+name: أرقام يوتيوب — Analytics API (قراءة فقط)
+
+# السحب الآلي لأرقام القناة من YouTube Analytics API: مشاهدات · engaged views · وقت المشاهدة
+# · متوسط المشاهدة · نسبة المشاهدة · الاحتفاظ (منحنى ١٠٠ نقطة + أول ٣ ثواني)
+# · مصادر الزيارات · عبارات البحث الحقيقية.
+#
+# اللي مابيجيش من هنا (مقفول بقرار، مش تخمين): Viewed vs Swiped Away (مفيش API — استيراد يدوي من
+# Studio عبر analytics/import.mjs) والانطباعات/CTR (YouTube Reporting API).
+#
+# أمن (قرار ٢٠ ديسمبر ٢٠٢٦ — إلزامي):
+#   • الأسرار التلاتة بتوصل للـjob اللي بيسحب بس؛ الـjob اللي بيكتب في الريبو مش شايفها.
+#   • ممنوع أي trigger من نوع pull-request-target. الـworkflow بيشتغل بـschedule وworkflow_dispatch بس.
+#   • ممنوع طباعة أو حفظ أي توكن في اللوجز أو في أي ملف — السكربت بيمسح القيم السرية من أي رسالة.
+#   • صلاحية السحب: قراءة فقط (yt-analytics.readonly + youtube.readonly).
+#
+# المخرجات (قرار ٢١ ديسمبر — الريبو بابلك): مفيش أي حاجة بتتكتب في الريبو افتراضيًا.
+#   المتغير ANALYTICS_PUBLISH بيحدد الوجهة: none (افتراضي) · artifact · commit · drive.
+#   • none: السحب بيتشغّل والأرقام بتترمي — للتأكد إن الـAPI شغال بس.
+#   • artifact/commit: للريبو الخاص بس (الريبو العام = الأرقام تبقى علنية، واللوجز والأرتيفاكتس كمان).
+#   • drive: درايف auaweal2 الخاص — محتاج scope إضافي (drive.file) وسر رابع، ومتحاج موافقة اسلام.
+
+on:
+  schedule:
+    - cron: "0 10 * * 5"      # الجمعة ١٢:٠٠ القاهرة (١٠:٠٠ UTC)
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "عدد الأيام اللي تتسحب"
+        default: "28"
+      shorts_only:
+        description: "الشورتس بس (true/false)"
+        default: "true"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: analytics
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: التأكد من وجود الأسرار (أسماء بس — مفيش قيم)
+        run: |
+          set -e
+          for v in YT_CLIENT_ID YT_CLIENT_SECRET YT_REFRESH_TOKEN; do
+            if [ -z "${!v}" ]; then echo "ناقص السر: $v"; exit 1; fi
+          done
+          echo "التلاتة موجودين."
+
+      - name: سحب الأرقام (قراءة فقط)
+        run: |
+          set -e
+          DAYS="${{ github.event.inputs.days || '28' }}"
+          SHORTS="${{ github.event.inputs.shorts_only || 'true' }}"
+          EXTRA=""
+          if [ "$SHORTS" = "true" ]; then EXTRA="--shorts-only"; fi
+          node analytics/fetch-analytics.mjs --all --days "$DAYS" $EXTRA
+
+      # ── الخيار (أ): أرتيفاكت — للريبو الخاص بس ──
+      - name: رفع النتائج كأرتيفاكت
+        if: vars.ANALYTICS_PUBLISH == 'artifact'
+        uses: actions/upload-artifact@v4
+        with:
+          name: analytics-out
+          retention-days: 1
+          if-no-files-found: ignore
+          path: |
+            Library/analytics-log-*.json
+            Library/analytics-summary.json
+            Library/analytics-dashboard.csv
+            Library/retention/
+            Library/traffic/
+            Library/search-terms/
+
+  commit:
+    needs: fetch
+    if: vars.ANALYTICS_PUBLISH == 'commit'    # مقفول افتراضيًا — الريبو بابلك
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write      # الوحيد اللي بيكتب — ومش شايف أي سر من أسرار يوتيوب
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true      # لو السحب مطلعش ملفات جديدة مفيش حاجة تتكتب
+        with:
+          name: analytics-out
+          path: .
+
+      # ── الخيار (ب): درايف auaweal2 الخاص — سطرين وبس لما اسلام يقرر ──
+      # - name: رفع النتائج لدرايف
+      #   if: vars.ANALYTICS_PUBLISH == 'drive'
+      #   run: node analytics/upload-drive.mjs      # محتاج scope drive.file + سر رابع
+
+      - name: كوميت النتائج
+        run: |
+          set -e
+          git config user.name "zad-analytics"
+          git config user.email "analytics@users.noreply.github.com"
+          git add Library
+          if git diff --cached --quiet; then echo "مفيش تغيير في السجل"; exit 0; fi
+          git commit -m "أرقام يوتيوب: سحب $(TZ=Africa/Cairo date +%F)"
+          for i in 1 2 3; do
+            if git pull --rebase --autostash origin main && git push; then echo "اترفع"; exit 0; fi
+            echo "محاولة الرفع $i فشلت — إعادة بعد ٥ ثواني"; sleep 5
+          done
+          echo "فشل الرفع بعد ٣ محاولات"; exit 1
