@@ -604,23 +604,26 @@ const cardStart = endcardT !== null ? endcardT : Math.max(0, dur - 6);
   add(r.code === 0, 'أزرار المنصات: فئة اللون + مستطيل الزرار (ERR-V-41/44/46/47)', r.out.split('\n').slice(-2).join(' · ').slice(0, 300)); }
 // ERR-V-43 — الأرقام العربية-الهندية (لو فيه كابشن)
 { const capFiles = (arg('--caption') || '').split(',').filter(Boolean);
-  if (!capFiles.length) add(true, 'الأرقام العربية-الهندية (ERR-V-43)', 'SKIP — مفيش كابشن');
+  if (!capFiles.length) skip('الأرقام العربية-الهندية (ERR-V-43)', 'NOT_APPLICABLE — مفيش كابشن ملف مرفوع');
   else { const r = runScript('digits.mjs', ['--file', capFiles[0]]);
     add(r.code === 0, 'الأرقام العربية-الهندية مع استثناء التواريخ (ERR-V-43)', r.out.split('\n').slice(-1)[0].slice(0, 200)); } }
 // ERR-A-26 — التفريغ (إلزامي لو فيه سكريبت وتفريغ)
 { const sc = arg('--script'), tr = arg('--transcript');
-  if (!sc || !tr) add(true, 'تفريغ الصوت مقابل النص (ERR-A-26)', 'SKIP — مفيش --script/--transcript');
+  if (!sc || !tr) skip('تفريغ الصوت مقابل النص (ERR-A-26)', 'NOT_APPLICABLE — مفيش --script/--transcript');
   else { const r = runScript('transcript_check.mjs', ['--script', sc, '--transcript', tr]);
     add(r.code === 0, 'تفريغ الصوت مقابل النص (ERR-A-26)', r.out.split('\n').slice(-1)[0].slice(0, 200)); } }
 // قرار ٣١٤ — الهوك الخاطف
 { const hook = arg('--hook-text');
-  if (!hook) add(true, 'الهوك الخاطف في أول ثانيتين (قرار ٣١٤)', 'SKIP — مفيش --hook-text');
+  if (!hook) skip('الهوك الخاطف في أول ثانيتين (قرار ٣١٤)', 'NOT_APPLICABLE — مفيش --hook-text');
   else { const r = runScript('hook-gate.mjs', ['--video', video, '--hook-text', hook]);
     add(r.code === 0, 'الهوك الخاطف في أول ثانيتين (قرار ٣١٤)', r.out.split('\n').slice(-2).join(' · ').slice(0, 300)); } }
 // قرار ٢٦٢ — المنطقة الآمنة (آخر بيكسل كابشن ≤ ١٦٣٢)
 { const fr = arg('--safe-frame', '100');
   const r = runScript('safe_area.mjs', ['--video', video, '--frame', String(fr)]);
-  add(r.code === 0, 'المنطقة الآمنة: آخر بيكسل كابشن ≤ ١٦٣٢ (قرار ٢٦٢)', r.out.split('\n').slice(-1)[0].slice(0, 200)); }
+  const msg = r.out.split('\n').slice(-1)[0].slice(0, 200);
+  // exit 3 = «مش منطبق» (مفيش كابشن في الإطار) — مش فشل ومش PASS كاذب
+  if (r.code === 3) skip('المنطقة الآمنة: آخر بيكسل كابشن ≤ ١٦٣٢ (قرار ٢٦٢)', msg);
+  else add(r.code === 0, 'المنطقة الآمنة: آخر بيكسل كابشن ≤ ١٦٣٢ (قرار ٢٦٢)', msg); }
 
 let fails = 0;
 for (const r of rows) {

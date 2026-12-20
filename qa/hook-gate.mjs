@@ -54,7 +54,7 @@ const mean = band.reduce((a, b) => a + b, 0) / band.length;
 const stddev = Math.sqrt(band.reduce((a, b) => a + (b - mean) ** 2, 0) / band.length);
 
 const checks = [
-  ['A) صفر صمت عند 00:00', firstSoundAt !== null && firstSoundAt <= 0.02, `أول عينة >${SILENCE_DBFS}dBFS عند ${firstSoundAt?.toFixed(4)} ث · ذروة أول ٢٠ms ${peak20db.toFixed(1)} dBFS`],
+  ['A) صفر صمت عند 00:00', firstSoundAt !== null && firstSoundAt <= 0.02, (firstSoundAt === null ? `مفيش صوت خاطف خالص في أول ٠.٤ ث (ذروة أول ٢٠ms ${peak20db.toFixed(1)} dBFS) — فشل حقيقي: الفيديو بيبدأ بصمت` : `أول عينة >${SILENCE_DBFS}dBFS عند ${firstSoundAt.toFixed(4)} ث · ذروة أول ٢٠ms ${peak20db.toFixed(1)} dBFS`)],
   ['B) كارت هوك ٤–٦ كلمات', words >= WORDS_MIN && words <= WORDS_MAX, `${words} كلمة`],
   ['B2) الكارت موجود في الفريم ٠', stddev >= CARD_MIN_STDDEV, `stddev=${stddev.toFixed(1)} · mean=${mean.toFixed(1)}`],
   ['C) حركة في الفريم الأول', diff >= MOTION_MIN, `فرق ف٠→ف١ = ${diff.toFixed(2)} (الحد ${MOTION_MIN})`],
