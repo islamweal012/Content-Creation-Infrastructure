@@ -27,3 +27,5 @@ node analytics/import.mjs --file /path/export.csv --platform youtube --source yt
 - عمود مش معروف: يتضاف بـ`--map '{"اسم العمود":"views"}'` أو يتساب (بيتطبع في «أعمدة اتجاهلت»).
 - بيتكتب: `viewed_vs_swiped_pct` · `shown_in_feed` · `engaged_views` · `avg_view_pct` · `avg_watch_seconds` · `watch_time_seconds` · `views`
   في نفس ملفات السحب الآلي (`Library/analytics-log-YYYY-MM.json` · `analytics-summary.json` · `analytics-dashboard.csv`).
+
+- **قبل الدمج:** بوابة `qa/tests` في الريبو لازم تكون خضراء — أي فشل فيها مش من `analytics/`، وبيتصلح في مكانه.
