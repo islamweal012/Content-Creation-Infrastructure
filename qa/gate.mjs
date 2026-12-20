@@ -595,7 +595,15 @@ const runScript = (file, args) => {
     return { code: 0, out: out.trim() };
   } catch (e) { return { code: e.status === undefined ? 1 : e.status, out: ((e.stdout || '') + (e.stderr || '')).trim() }; }
 };
-const cardStart = endcardT !== null ? endcardT : Math.max(0, dur - 6);
+// بداية كارت النهاية — باج ٢٠ ديسمبر ٢٠٢٦: كان بيفترض dur-6 ثابت ومش بيقرا --endcard-start،
+// فكان بيعيّن جوّه الكليب لما الكارت ٤ ث. الترتيب: --endcard-start صريح ← --card-dur ← dur-6 مع تحذير.
+let cardStart, cardStartSrc;
+if (endcardT !== null) { cardStart = endcardT; cardStartSrc = 'صريح (--endcard-start)'; }
+else { const _cd = arg('--card-dur');
+  if (_cd !== null && Number.isFinite(Number(_cd))) { cardStart = Math.max(0, dur - Number(_cd)); cardStartSrc = `محسوب من --card-dur=${_cd}s`; }
+  else { cardStart = Math.max(0, dur - 6); cardStartSrc = 'مُقدّر (dur−6) — مش مقيس'; } }
+if (cardStartSrc.startsWith('مُقدّر')) console.log(`WARN  بداية كارت النهاية مُقدّرة عند ${cardStart.toFixed(3)}s (${cardStartSrc}) — مرّر --endcard-start أو --card-dur`);
+endcardT = cardStart;
 // ERR-I-15 — كارت النهاية (لوجو · خلفية · سطر الوعد)
 { const r = runScript('endcard_check.mjs', ['--video', video, '--start', String(cardStart)]);
   add(r.code === 0, 'كارت النهاية: خلفية/لوجو/سطر الوعد (ERR-I-15)', r.out.split('\n').slice(-2).join(' · ').slice(0, 300)); }
