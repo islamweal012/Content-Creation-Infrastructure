@@ -7,6 +7,18 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import path from 'node:path';
 
 const args = process.argv.slice(2);
+// فحص ثابت: arg() هنا مابياخدش default — أي arg('--x', ...) بيرجع null وبيوقع ffmpeg
+{
+  const lines = fs.readFileSync(new URL(import.meta.url).pathname, 'utf8').split('\n')
+    .filter((l) => !l.trim().startsWith('//'));
+  const offenders = [];
+  for (const l of lines) for (const m of l.matchAll(/\barg\('(--[a-z-]+)',\s*[^)\n]/g)) offenders.push(m[1]);
+  if (offenders.length) {
+    console.error(`gate: arg() مابياخدش default — استخدم (arg('--x') ?? 'default'). المواضع: ${[...new Set(offenders)].join(' · ')}`);
+    process.exit(1);
+  }
+}
+
 const arg = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
 const argAll = (k) => args.map((a, i) => (a === k ? args[i + 1] : null)).filter(Boolean);
 const video = arg('--video');
@@ -681,7 +693,7 @@ runItem('gold_sweep.mjs', ['--video', video, '--from', String((arg('--gold-from'
 runItem('defocus_stab.mjs', ['--video', video, '--window', String((arg('--window') ?? '20'))], 'Defocus Snap وثبات الكاميرا (قرار ٣٣٨)');
 { const qs = arg('--quote-start');
   if (!qs) skip('كارت الاقتباس: خلفية غير مصمتة وكابشن مخفي (قرار ٣٣٩)', 'NOT_APPLICABLE — مفيش --quote-start');
-  else runItem('quotecard.mjs', ['--video', video, '--start', String(qs), '--end', String(arg('--quote-end', String(Number(qs) + 5)))], 'كارت الاقتباس: خلفية غير مصمتة وكابشن مخفي (قرار ٣٣٩)'); }
+  else runItem('quotecard.mjs', ['--video', video, '--start', String(qs), '--end', String(arg('--quote-end') ?? String(Number(qs) + 5))], 'كارت الاقتباس: خلفية غير مصمتة وكابشن مخفي (قرار ٣٣٩)'); }
 
 let fails = 0;
 for (const r of rows) {

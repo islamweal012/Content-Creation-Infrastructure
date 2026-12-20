@@ -246,7 +246,7 @@ try {
   const m = chkRaw.match(/العدد الحالي: (\d+) بند/);
   const counts = ar2en(fs.readFileSync('Library/counts.md', 'utf8'));
   const c = counts.match(/بنود البوابة السارية\*\* \| \*\*(\d+)/);
-  if (m && c && Number(m[1]) !== Number(c[1])) errs.push(`checklist header says ${m[1]} items, counts.md says ${c[1]}`);
+  if (m && c && Number(m[1]) !== Number(c[1])) errs.push(`عدد البنود في checklist.md (${m[1]}) مش مطابق لـLibrary/counts.md (${c[1]}) — شغّل node qa/counts.mjs وارفع Library/counts.md في نفس الكوميت`);
   if (!m) errs.push('checklist: «العدد الحالي» line missing');
 } catch (e) { errs.push('checklist header check failed: ' + e.message); }
 
