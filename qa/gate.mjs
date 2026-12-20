@@ -625,6 +625,12 @@ const cardStart = endcardT !== null ? endcardT : Math.max(0, dur - 6);
   if (r.code === 3) skip('المنطقة الآمنة: آخر بيكسل كابشن ≤ ١٦٣٢ (قرار ٢٦٢)', msg);
   else add(r.code === 0, 'المنطقة الآمنة: آخر بيكسل كابشن ≤ ١٦٣٢ (قرار ٢٦٢)', msg); }
 
+// توضيح قرار ٣٢٢ — بداية الصوت بعد إزالة الصمت: مفيش فونيم يضيع
+{ const src = arg('--source'), cut = arg('--cut');
+  if (!src || cut === null) skip('بداية الصوت بعد إزالة الصمت — مفيش فونيم يضيع (توضيح ٣٢٢)', 'NOT_APPLICABLE — مفيش --source/--cut');
+  else { const r = runScript('onset_check.mjs', ['--video', video, '--source', src, '--cut', String(cut)]);
+    add(r.code === 0, 'بداية الصوت بعد إزالة الصمت — مفيش فونيم يضيع (توضيح ٣٢٢)', r.out.split('\n').slice(-2).join(' · ').slice(0, 300)); } }
+
 let fails = 0;
 for (const r of rows) {
   if (!r.ok) fails++;

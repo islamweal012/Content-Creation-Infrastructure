@@ -12,7 +12,8 @@ const arg = (k, d = null) => {
   return i > -1 ? process.argv[i + 1] : d;
 };
 const video = arg('--video');
-const frame = Number(arg('--frame', '100'));
+let frame = Number(arg('--frame', '100'));
+if (!Number.isFinite(frame)) frame = 100;   // مفيش NaN كإطار
 const [bandTop, bandBottom] = (arg('--band', '1248:1632') || '1248:1632').split(':').map(Number);
 const maxBottom = Number(arg('--max', String(bandBottom)));
 if (!video) { console.error('لازم --video'); process.exit(2); }
