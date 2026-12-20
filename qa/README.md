@@ -11,7 +11,7 @@ qa/
 ├── validate.mjs          التحقق (يفشل على أي تعارض أو باترن عام)
 ├── counts.mjs            مولّد أرقام counts.md
 ├── hadith_source.mjs     بوابة مصدر الحديث (القائمة من checklist.md)
-├── allowlist_gate.mjs    بوابة الكليبات (exit 1 لو كليب مش في allow-list)
+├── allowlist_gate.mjs    بوابة الكليبات (الحكم من registry.csv: ALLOW يعدّي · BLOCK/VOID/ARCHIVE مرفوض)
 ├── manual-review.md      جدول السطور اللي لسه manual
 ├── README.md             الملف ده
 └── python/               البوابة نفسها (Python)
@@ -87,3 +87,10 @@ node qa/validate.mjs
 
 **السبب المقاس (٢٠ ديسمبر ٢٠٢٦):** من ٤ رفعات لـ`qa/failure_ledger.json`، **اتنين سقطوا بصمت** — صفحة جيت‌هاب قالت «اتنقلت»، والكوميت مش موجود، والملف على الريبو فضل النسخة القديمة. اتكشف من `git clone` + `cmp` بس.
 **الطريقة:** ارفع ملف واحد في المرة · `git clone --depth 1` بعد كل رفع · `cmp` مع النسخة المحلية · ولو مختلف ارفع تاني. **`cmp` هو الحكم، مش الصفحة.**
+
+## الحظر نوعين — متخلطوش
+
+**حظر كليب مكتبة** = `Library/clips/registry.csv` (عمود `status`). بيقيسه `qa/allowlist_gate.mjs` قبل الرندر.
+**حظر لقطة جوه حلقة** = `qa/blocked-shots.json` ببصمة dHash. بيقيسه `qa/gate.mjs` وقت فحص الفيديو.
+
+**`allow-list.csv` مش حكم ومش input للبوابة خلاص** (كان بيغلب السجل: صف BLOCK لسه في قايمة السماح كان بيعدّي — ERR-P-23). لو اتحتاج كـcache، يتولّد من السجل — مش يتكتب بإيد.
