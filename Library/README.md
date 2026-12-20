@@ -1,43 +1,36 @@
-# tts/ — خط الصوت (نظام المسارين)
+# مكتبة القناة — النسخة الكاملة
 
-الصوت الرسمي: **Sadaltager** (عامية مصرية قاهرية). البروفايل والإعدادات في [`voice-profile.json`](voice-profile.json)، والقاموس في [`../Library/egyptian-lexicon.json`](../Library/egyptian-lexicon.json).
+المكتبة دي هي **القواعد اللي بنشتغل بيها فعلاً دلوقتي** في قناة «زاد في دقيقة»: قواعد الفيديو، الخطوط الحمراء، الشيك ليست الإلزامية، سجل الأخطاء، قوالب النصوص، وإعدادات المنصات.
 
-## المسار الكامل
+> **النسخة الأصلية الحيّة موجودة في مستودع الإنتاج** `islamweal012/zad-fi-daqqa` في مجلد `library/`، وصفحة المكتبة على `files.instinct.com`. الملفات اللي هنا **نسخة منقولة يوم ١٣ ديسمبر ٢٠٢٦**، ومكتوب فوق كل ملف تاريخ نقلته. لو الاتنين اختلفوا، الأصل هو `zad-fi-daqqa/library/`.
 
-```
-سكريبت (display_text)
-      │  node tts/prepare-egyptian.mjs
-      ▼
-prepared.json  ← فيه display_text زي ما هو + tts_text للمحرك + مقاطع نفَس
-      │  node tts/synthesize.mjs --provider <id>
-      ▼
-صوت خام (raw)
-      │  node tts/humanize-audio.mjs
-      ▼
-ماستر −14.0 LUFS / −1.5 dBTP  → بوابة النطق → المونتاج
-```
+## الفهرس
 
-1. **`prepare-egyptian.mjs`** — بيحفظ `display_text` زي ما هو (شاشة/كابشن/SRT) وبيولّد `tts_text` منفصل:
-   - بيحمي أي نص جوّه «...» أو ﴿...﴾ أو "..."، وأي كلمة في `religious_protected`.
-   - بيطبّق `phrase_map` الأول وبعده `colloquial_map`، بمطابقة الكلمة الكاملة بس، وبره التنصيص.
-   - بيقسّم لمقاطع نفَس: ١٥٠–٢٦٠ms بين الأفكار، و٣٠٠ms قبل الحديث أو الآية.
-   - بيطلّع كمان `tts_text_gemini` بنفس النص + وسوم `<short pause>` / `<long pause>`.
-2. **`synthesize.mjs`** — واجهة موحّدة: `--provider gemini|edge|elevenlabs|minimax|fishaudio`.
-3. **`humanize-audio.mjs`** — سلسلة FFmpeg: high-pass ٨٠Hz · دفء ٢١٠Hz · حضور ٢٫٨ك · de-esser · كومبريشن soft-knee · تقصير السكتات الميتة + صفر room tone + gate أرضية −٥٥dB · ماستر −١٤ LUFS/−١٫٥ dBTP. **صفر موسيقى وصفر آلات.**
+| الملف | بيعمل إيه |
+|---|---|
+| [`decisions-log.md`](decisions-log.md) | **سجل القرارات** — القرارات المسجلة (العدد الرسمي في `Library/counts.md`)، كل قرار بتاريخه، وآخر تحديث، والحاجات المفتوحة |
+| [`red-lines.md`](red-lines.md) | الخطوط الحمراء اللي لو اتخطت الفيديو مايطلعش + القواعد القديمة اللي اتلغت |
+| [`account-access.md`](account-access.md) | **دخول المنصات:** تيك توك · يوتيوب · إنستجرام · فيسبوك — الطريق، وحالة الجلسة، واللي محتاج اسلام (بدون أي باسورد) |
+| [`videos-index.md`](videos-index.md) | **فهرس الفيديوهات:** الاسم · اللينك · المدة · الحجم · الحالة · الخطة · الباني · آخر تعديل (٢٣ فيديو، ١٧ ديسمبر ٢٠٢٦) |
+| [`checklist.md`](checklist.md) | بوابة المكتبة: **بنود البوابة (العدد الرسمي في `Library/counts.md`) في ٩ مجموعات** + النسخة القصيرة (٢٥ بند) |
+| [`plan.md`](plan.md) | **خطة الانتشار الرسمية** — تحديث ٢١ (١٦ ديسمبر ٢٠٢٦): الأرقام والوتيرة وجدول النشر والمنصات، مطابقة لمكتبة v11 (١٥٣ بند) + البنود الجديدة في البوابة (١٨١ بند) |
+| [`errors.md`](errors.md) | سجل الأخطاء: العدد الرسمي في [`counts.md`](counts.md) — بكلام اسلام وتاريخ كل واحد |
+| [`rules/video-style.md`](rules/video-style.md) | الستايل: الهوية البصرية، الكادر، الكابشن، كارت النهاية، الصوت |
+| [`rules/platforms.md`](rules/platforms.md) | المنصات الأربعة: يوتيوب، تيك توك، إنستجرام، فيسبوك |
+| [`rules/publishing.md`](rules/publishing.md) | النشر والردود: مين ينشر امتى، وقواعد الرد على التعليقات |
+| [`rules/closed-loop.md`](rules/closed-loop.md) | النظام المغلق: الهوك أولاً، نسخ متعددة، متابعة الأرقام |
+| [`rules/content-sources.md`](rules/content-sources.md) | المصادر والحقوق: الكتب، الأناشيد، المقاطع، وإيه المسموح |
+| [`rules/working-style.md`](rules/working-style.md) | طريقة الشغل: المكتبة إلزامية، مفيش استعجال، تسليم بعد مراجعة |
+| [`templates/kazyon-offers.md`](templates/kazyon-offers.md) | قالب منشورات عروض كازيون |
+| [`decisions/`](decisions) | القرارات: المحتوى الإنجليزي، أدوات الفيديو، الأخدود، Content ID |
+| [`language.md`](language.md) | لغة الشغل والكتابة |
 
-## أوامر جاهزة
+## البوابة (القاعدة الأولى)
 
-```bash
-node tts/prepare-egyptian.mjs --in tts/test/paragraph-15s.json --out tts/test/prepared.json --text-out tts/test/tts_text.txt
-node tts/synthesize.mjs --provider edge --in tts/test/prepared.json --out tts/test/raw-salma.mp3 --voice ar-EG-SalmaNeural --humanize tts/test/humanized-salma.wav
-node tts/synthesize.mjs --provider gemini --in tts/test/prepared.json --out tts/test/raw-sadaltager.wav   # بيكتب ملف طلب لـmain
-node tts/providers/index.mjs                                                                              # جدول المزودين
-```
+**مفيش أي فيديو يتبعت أو يتنشر على أي منصة غير بعد ما يعدّي كل بند في `checklist.md`. بند واحد ماعدّاش = الفيديو ماطلعش.**
 
-## قواعد ثابتة
+## تصحيح ١٣ ديسمبر ٢٠٢٦
+قاعدة **أرقام الأحاديث اتلغت**: مفيش رقم حديث في أي مكان — «رواه البخاري.» / «رواه مسلم.» بس. القاعدة متطبقة في `checklist.md` (المحتوى والشرع ٣ + النص والكابشن ١٦) وفي [`red-lines.md`](red-lines.md).
 
-- **مفيش موسيقى ولا آلات** في أي مسار: مفيش أي مسار مضاف — صفر موسيقى وصفر room tone.
-- **`display_text` ما بيتلمسش أبدًا.** أي تعديل نطق بيحصل في `tts_text` بس.
-- **أي كلمة تطلع غلط** تتضاف فورًا في `Library/egyptian-lexicon.json` — القاموس بيتوسّع، ما بيتصلحش يدوي في السكريبت.
-- **مفيش تسجيل ولا دفع** من أي سكربت هنا. المفاتيح من الخزنة في البيئة، وأي اشتراك مدفوع محتاج موافقة اسلام الأول.
-- **Gemini TTS** بيتنفّذ من أداة المنصة `speak` (main بس)، ومزوّد `gemini` هنا بيكتب الطلب الكامل اللي main بينفّذه.
+## تنبيه على الأرقام
+عدد البنود المرجعي في `Library/counts.md` بس (وأول `checklist.md` بيحيل له). أي رقم تاني في رسالة قديمة أو صفحة قديمة يعتبر لاغي.
