@@ -23,7 +23,7 @@ prepared.json  ← فيه display_text زي ما هو + tts_text للمحرك + 
    - بيقسّم لمقاطع نفَس: ١٥٠–٢٦٠ms بين الأفكار، و٣٠٠ms قبل الحديث أو الآية.
    - بيطلّع كمان `tts_text_gemini` بنفس النص + وسوم `<short pause>` / `<long pause>`.
 2. **`synthesize.mjs`** — واجهة موحّدة: `--provider gemini|edge|elevenlabs|minimax|fishaudio`.
-3. **`humanize-audio.mjs`** — سلسلة FFmpeg: high-pass ٨٠Hz · دفء ٢١٠Hz · حضور ٢٫٨ك · de-esser · كومبريشن soft-knee · تقصير السكتات الميتة + room tone −٥٥dB · ماستر −١٤ LUFS/−١٫٥ dBTP. **صفر موسيقى وصفر آلات.**
+3. **`humanize-audio.mjs`** — سلسلة FFmpeg: high-pass ٨٠Hz · دفء ٢١٠Hz · حضور ٢٫٨ك · de-esser · كومبريشن soft-knee · تقصير السكتات الميتة + صفر room tone + gate أرضية −٥٥dB · ماستر −١٤ LUFS/−١٫٥ dBTP. **صفر موسيقى وصفر آلات.**
 
 ## أوامر جاهزة
 
@@ -36,7 +36,7 @@ node tts/providers/index.mjs                                                    
 
 ## قواعد ثابتة
 
-- **مفيش موسيقى ولا آلات** في أي مسار: المضاف الوحيد هو room tone.
+- **مفيش موسيقى ولا آلات** في أي مسار: مفيش أي مسار مضاف — صفر موسيقى وصفر room tone.
 - **`display_text` ما بيتلمسش أبدًا.** أي تعديل نطق بيحصل في `tts_text` بس.
 - **أي كلمة تطلع غلط** تتضاف فورًا في `Library/egyptian-lexicon.json` — القاموس بيتوسّع، ما بيتصلحش يدوي في السكريبت.
 - **مفيش تسجيل ولا دفع** من أي سكربت هنا. المفاتيح من الخزنة في البيئة، وأي اشتراك مدفوع محتاج موافقة اسلام الأول.

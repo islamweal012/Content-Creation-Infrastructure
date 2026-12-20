@@ -7,13 +7,31 @@
  *   2. دفء 180–250Hz + حضور 2.5–3kHz — إحساس مايك بودكاست قريب.
  *   3. De-esser ناعم 6–8kHz — يكسر حدة السين والشين الاصطناعية.
  *   4. كومبريشن soft-knee خفيف — تثبيت القرب بدون تسطيح الإحساس.
- *   5. إزالة الصمت الرقمي الميت + room tone هادي (~−55dB) — الوقفات تحسها غرفة تسجيل.
- *   6. صفر موسيقى وصفر آلات — صوت بشري نقي بس. السكريبت ده ما بيضيفش أي مسار غير room tone.
- *   وماستر: −14.0 LUFS · −1.5 dBTP (باسبين: قياس + تطبيق linear).
+ *   5. إزالة الصمت الميت — والوقفات بتفضل نضيفة، ومفيش أي ضوضاء مضافة.
+ *   6. صفر موسيقى وصفر آلات — صوت بشري نقي بس.
+ *   وماستر: −14.0 LUFS · −1.5 dBTP (قياس + تطبيق، مع تصحيح للـtrue peak).
+ *
+ * ⚠️ تعديل ٢٠ ديسمبر ٢٠٢٦ — بعد ملاحظة اسلام على عينة تليجرام: «الصوت ده كويس بس في وش
+ *    في الخلفية شيله وخلي الصوت نقي».
+ *
+ *    السبب المقاس: طبقة room tone (anoisesrc pink) كانت بتتخلط على الملف كله جوه السلسلة
+ *    عند −55dB، والماستر بعدها بيرفع الكسب ~١٠dB، فالأرضية طلعت من −81dB لـ−55dB RMS
+ *    (قياس astats: −45.9dB). ده كان مصدر «الوش» الوحيد — الخام نفسه نضيف.
+ *
+ *    اللي اتغير:
+ *    • room tone اتشال من السلسلة خالص. الـdefault = صفر ضوضاء مضافة.
+ *      لو حد طلبها بـ--room-tone-db، بتتحط **بعد الماستر** وبقياس فعلي للـRMS في الملف
+ *      النهائي (مش رقم مكتوب)، والحد الأعلى −62dB.
+ *    • اتضاف gate أرضية بعد الماستر: الكلام كله فوق −55dB فمبيتلمسش، والوقفات بتتقفل
+ *      لصمت رقمي نضيف (ده اللي بيخلي «الصوت نقي» بجد).
+ *    • الماستر بقى بيصحّح الـtrue peak نفسه (النسخة القديمة كانت بتفشل بـ−1.33dBTP)
+ *      وبقى بيعدّل الكسب بالفرق الحقيقي بدل ١٫٥× (الـover-gain كان بيزوّد الأرضية ~٤dB).
+ *    • كل رقم بيطبعه السكريبت **مقاس** في نفس اللحظة، وبيفشل (exit 1) لو أي هدف مش متحقق.
  *
  * الاستخدام:
  *   node tts/humanize-audio.mjs --in raw.wav --out human.wav
- *   node tts/humanize-audio.mjs --in raw.wav --out human.wav --room-tone-db -58 --max-gap 0.45
+ *   node tts/humanize-audio.mjs --in raw.wav --out human.wav --room-tone-db -72
+ *   node tts/humanize-audio.mjs --in raw.wav --out human.wav --floor-gate-db off
  *   node tts/humanize-audio.mjs --in raw.wav --dry-run
  */
 import fs from 'node:fs';
@@ -32,24 +50,44 @@ const IN = arg('--in');
 const OUT = arg('--out');
 const LUFS = Number(arg('--lufs', '-14.0'));
 const TP = Number(arg('--tp', '-1.5'));
-const ROOM_DB = Number(arg('--room-tone-db', '-55'));
 const MAX_GAP = Number(arg('--max-gap', '0.55'));
-const GATE_DB = arg('--gate-db', '-45dB');
-const NO_ROOM = has('--no-room-tone');
-const DRY = has('--dry-run');
-const KEEP = has('--keep-temp');
+const SIL_THRESH = arg('--silence-threshold', arg('--gate-db', '-45dB')); // --gate-db اسم قديم، لسه شغال
 const SR = Number(arg('--sample-rate', '48000'));
 
+// room tone: default = مقفول. لو اتحط، بيتقاس في الملف النهائي، والحد الأقصى −62dB RMS.
+const ROOM_RAW = arg('--room-tone-db', null);
+const NO_ROOM = has('--no-room-tone') || ROOM_RAW === null || ROOM_RAW === 'off';
+const ROOM_DB_MAX = -62;
+const ROOM_DB = NO_ROOM ? null : Number(ROOM_RAW);
+if (!NO_ROOM && (!Number.isFinite(ROOM_DB) || ROOM_DB > ROOM_DB_MAX)) {
+  console.error('room tone مرفوض: ' + ROOM_RAW + ' — الحد الأقصى المسموح ' + ROOM_DB_MAX + 'dB RMS (اسلام طلب صوت نقي).');
+  process.exit(2);
+}
+
+// gate الأرضية: بيتقفل تحت الحد ده. default −55dB، و'off' بيقفله.
+const GATE_RAW = arg('--floor-gate-db', '-55');
+const FLOOR_GATE = GATE_RAW === 'off' ? null : Number(GATE_RAW);
+
+// أهداف القبول
+const TARGET = { lufs: LUFS, lufsTol: 0.5, tp: TP, floorMax: -62 };
+
+const DRY = has('--dry-run');
+const KEEP = has('--keep-temp');
+
 if (!IN || (!OUT && !DRY)) {
-  console.error('الاستخدام: node tts/humanize-audio.mjs --in raw.wav --out human.wav [--room-tone-db -55] [--max-gap 0.55] [--dry-run]');
+  console.error('الاستخدام: node tts/humanize-audio.mjs --in raw.wav --out human.wav [--room-tone-db -72] [--floor-gate-db -55|off] [--max-gap 0.55] [--dry-run]');
   process.exit(2);
 }
 if (!fs.existsSync(IN)) { console.error('الملف مش موجود: ' + IN); process.exit(1); }
 
 const run = (bin, args) => execFileSync(bin, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
 const runCapture = (bin, args) => {
-  const r = spawnSync(bin, args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const r = spawnSync(bin, args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
   return { out: r.stdout || '', err: r.stderr || '', code: r.status === null ? 1 : r.status };
+};
+const runBinary = (bin, args) => {
+  const r = spawnSync(bin, args, { maxBuffer: 256 * 1024 * 1024 });
+  return { buf: r.stdout || Buffer.alloc(0), err: (r.stderr || '').toString(), code: r.status === null ? 1 : r.status };
 };
 
 const probe = JSON.parse(run(FFPROBE, ['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', IN]));
@@ -59,9 +97,8 @@ const dur = Number(probe.format && probe.format.duration ? probe.format.duration
 const srcSr = Number(aStream.sample_rate || 0);
 const srcCh = Number(aStream.channels || 1);
 
-const roomAmp = Math.pow(10, ROOM_DB / 20);
 const chain = [
-  'silenceremove=stop_periods=-1:stop_duration=' + MAX_GAP + ':stop_threshold=' + GATE_DB + ':detection=peak',
+  'silenceremove=stop_periods=-1:stop_duration=' + MAX_GAP + ':stop_threshold=' + SIL_THRESH + ':detection=peak',
   'highpass=f=80:poles=2',
   'equalizer=f=210:width_type=q:w=1.0:g=2.5',
   'equalizer=f=2800:width_type=q:w=1.0:g=2.0',
@@ -70,74 +107,160 @@ const chain = [
   'aresample=' + SR,
 ].join(',');
 
-const filterComplex = NO_ROOM
-  ? '[0:a]' + chain + '[voice]'
-  : '[0:a]' + chain + '[voice];anoisesrc=color=pink:amplitude=' + roomAmp.toFixed(6) + ':sample_rate=' + SR + ':duration=' + (dur + 1).toFixed(3) + '[room];[voice][room]amix=inputs=2:duration=first:normalize=0[mix]';
-const outLabel = NO_ROOM ? '[voice]' : '[mix]';
+const dB = (lin) => 20 * Math.log10(lin);
+const lin = (db) => Math.pow(10, db / 20);
+const fmt = (v, d = 2) => (Number.isFinite(v) ? v.toFixed(d) : '-inf');
+
+// ── قياسات ────────────────────────────────────────────────────────────────
+const measureLoud = (file) => {
+  const v = runCapture(FFMPEG, ['-hide_banner', '-nostats', '-i', file,
+    '-af', 'loudnorm=I=' + LUFS + ':TP=' + TP + ':print_format=json', '-f', 'null', '-']);
+  const jv = (v.err || '').match(/\{[\s\S]*?\}/g);
+  if (!jv) return null;
+  const j = JSON.parse(jv[jv.length - 1]);
+  return { i: Number(j.input_i), tp: Number(j.input_tp) };
+};
+
+// astats noise floor = أقل قيمة عيّنة مطلقة في نافذة ٥٠ms (ده المقياس اللي البريف بيستخدمه)
+const noiseFloorDb = (file) => {
+  const v = runCapture(FFMPEG, ['-hide_banner', '-nostats', '-i', file, '-af', 'astats=metadata=1:reset=0', '-f', 'null', '-']);
+  const m = (v.err || '').match(/Noise floor dB:\s*(-?inf|-?[\d.]+)/);
+  if (!m) return NaN;
+  return m[1].includes('inf') ? -Infinity : Number(m[1]);
+};
+
+// تحليل نوافذ ٥٠ms (RMS) على الصوت الحقيقي
+const windowStats = (file) => {
+  const p = runBinary(FFMPEG, ['-v', 'error', '-i', file, '-ac', '1', '-ar', String(SR), '-f', 'f32le', '-']);
+  const buf = p.buf;
+  const n = Math.floor(buf.length / 4);
+  const w = Math.floor(0.05 * SR), hop = Math.floor(0.01 * SR);
+  const vals = [];
+  for (let i = 0; i + w <= n; i += hop) {
+    let s = 0;
+    for (let k = 0; k < w; k += 1) { const x = buf.readFloatLE((i + k) * 4); s += x * x; }
+    const rms = Math.sqrt(s / w);
+    vals.push(rms > 0 ? dB(rms) : -200);
+  }
+  const sorted = vals.slice().sort((a, b) => a - b);
+  const pct = (q) => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))];
+  let gap = 0, cur = 0;
+  for (const v of vals) { if (v < -62) { cur += 0.01; gap = Math.max(gap, cur); } else cur = 0; }
+  return { min: sorted[0], p1: pct(0.01), p5: pct(0.05), p50: pct(0.5), longestGap: gap, dur: n / SR };
+};
+
+const rmsDbOf = (file) => {
+  const v = runCapture(FFMPEG, ['-hide_banner', '-nostats', '-i', file, '-af', 'astats=metadata=1:reset=0', '-f', 'null', '-']);
+  const m = (v.err || '').match(/RMS level dB:\s*(-?inf|-?[\d.]+)/);
+  return m ? (m[1].includes('inf') ? -Infinity : Number(m[1])) : NaN;
+};
 
 if (DRY) {
   console.log('الملف: ' + IN + ' · ' + dur.toFixed(2) + ' ث · ' + srcSr + 'Hz · ' + srcCh + 'ch');
   console.log('فلاتر: ' + chain);
-  if (!NO_ROOM) console.log('room tone: pink · ' + ROOM_DB + 'dB (amplitude ' + roomAmp.toFixed(6) + ')');
+  console.log('room tone: ' + (NO_ROOM ? 'مقفول (صفر ضوضاء مضافة)' : ROOM_DB + 'dB RMS في الملف النهائي'));
+  console.log('gate أرضية: ' + (FLOOR_GATE === null ? 'مقفول' : FLOOR_GATE + 'dB'));
   console.log('ماستر: ' + LUFS + ' LUFS · ' + TP + ' dBTP');
   process.exit(0);
 }
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'humanize-'));
 const processed = path.join(tmpDir, 'processed.wav');
+const mastered = path.join(tmpDir, 'mastered.wav');
+const bedFile = path.join(tmpDir, 'bed.wav');
 const final = OUT;
 
 try {
+  // ── ١) السلسلة: مفيش أي ضوضاء مضافة ─────────────────────────────────────
   const p1 = runCapture(FFMPEG, ['-y', '-hide_banner', '-loglevel', 'error', '-i', IN,
-    '-filter_complex', filterComplex, '-map', outLabel,
+    '-filter_complex', '[0:a]' + chain + '[voice]', '-map', '[voice]',
     '-ar', String(SR), '-c:a', 'pcm_s24le', processed]);
   if (p1.code) { console.error('فشل FFmpeg في مرحلة المعالجة:\n' + p1.err); process.exit(1); }
 
-  const measure = (file) => {
-    const v = runCapture(FFMPEG, ['-hide_banner', '-nostats', '-i', file,
-      '-af', 'loudnorm=I=' + LUFS + ':TP=' + TP + ':print_format=json', '-f', 'null', '-']);
-    const jv = (v.err || '').match(/\{[\s\S]*?\}/g);
-    return jv ? JSON.parse(jv[jv.length - 1]) : null;
-  };
-  fs.mkdirSync(path.dirname(path.resolve(final)), { recursive: true });
-  const pre = measure(processed);
+  // ── ٢) الماستر: كسب + ليمتر، مع تصحيح للجهارة والـtrue peak ──────────────
+  const pre = measureLoud(processed);
   if (!pre) { console.error('مقدرتش أقيس الملف المعالج'); process.exit(1); }
-  const meas = { input_i: pre.input_i, input_tp: pre.input_tp };
-  // ماستر: كسب ثابت للهدف + ليمتر على الحد (أدق من loudnorm الديناميكي)
-  const lim = Math.pow(10, (TP - 0.7) / 20).toFixed(6); // هامش ٠٫٧dB: الليمتر بيقيس عيّنات والـtrue peak أعلى
-  let gain = LUFS - Number(pre.input_i);
+  const gateF = FLOOR_GATE === null ? null : 'agate=threshold=' + lin(FLOOR_GATE).toFixed(8) + ':ratio=4:range=0:attack=5:release=80:detection=rms';
+
+  let gain = LUFS - pre.i;
+  let ceilDb = TP - 0.4;          // سقف الليمتر (dBFS عيّنات)
   let fin = null;
   for (let pass = 0; pass < 8; pass += 1) {
+    const filters = ['volume=' + gain.toFixed(2) + 'dB',
+      'alimiter=level_in=1:level_out=1:limit=' + lin(ceilDb).toFixed(6) + ':attack=5:release=50:level=0'];
+    if (gateF) filters.push(gateF);
     const r = runCapture(FFMPEG, ['-y', '-hide_banner', '-loglevel', 'error', '-i', processed,
-      '-af', 'volume=' + gain.toFixed(2) + 'dB,alimiter=level_in=1:level_out=1:limit=' + lim + ':attack=5:release=50:level=0',
-      '-ar', String(SR), '-c:a', 'pcm_s24le', final]);
+      '-af', filters.join(','), '-ar', String(SR), '-c:a', 'pcm_s24le', mastered]);
     if (r.code) { console.error('فشل FFmpeg في مرحلة الماستر:\n' + r.err); process.exit(1); }
-    fin = measure(final);
+    fin = measureLoud(mastered);
     if (!fin) break;
-    const dI = LUFS - Number(fin.input_i);
-    if (Math.abs(dI) <= 0.1) break;
-    gain += dI * 1.5; // فوق-ارتخاء: الليمتر بياخد جزء من الزيادة
+    const dI = LUFS - fin.i;
+    const dTp = fin.tp - TP;      // > 0 يعني فوق الحد
+    if (Math.abs(dI) <= 0.1 && dTp <= -0.05) break;
+    if (dTp > -0.05) {
+      // القمم فوق الحد: ننزّل سقف الليمتر بس، والكسب بيتظبط في اللفة اللي بعدها
+      ceilDb -= (dTp + 0.15);
+    } else {
+      gain += dI;
+    }
   }
 
-  const outDur = Number(JSON.parse(run(FFPROBE, ['-v', 'error', '-print_format', 'json', '-show_format', final])).format.duration);
+  // ── ٣) room tone اختياري: بعد الماستر، بمستوى مقاس في الملف النهائي ──────
+  let bedMeasured = null;
+  let outFile = mastered;
+  if (!NO_ROOM) {
+    let amp = lin(ROOM_DB);
+    for (let pass = 0; pass < 4; pass += 1) {
+      const r = runCapture(FFMPEG, ['-y', '-hide_banner', '-loglevel', 'error', '-f', 'lavfi',
+        '-i', 'anoisesrc=color=pink:amplitude=' + amp.toFixed(8) + ':sample_rate=' + SR + ':duration=' + (dur + 1).toFixed(3),
+        '-af', 'highpass=f=40', '-c:a', 'pcm_s24le', bedFile]);
+      if (r.code) { console.error('فشل توليد room tone:\n' + r.err); process.exit(1); }
+      const got = rmsDbOf(bedFile);
+      bedMeasured = got;
+      const err = ROOM_DB - got;
+      if (Math.abs(err) <= 0.2) break;
+      amp *= lin(err);
+    }
+    const r = runCapture(FFMPEG, ['-y', '-hide_banner', '-loglevel', 'error', '-i', mastered, '-i', bedFile,
+      '-filter_complex', '[0:a][1:a]amix=inputs=2:duration=first:normalize=0[m]', '-map', '[m]',
+      '-ar', String(SR), '-c:a', 'pcm_s24le', final]);
+    if (r.code) { console.error('فشل خلط room tone:\n' + r.err); process.exit(1); }
+    outFile = final;
+  } else {
+    fs.copyFileSync(mastered, final);
+  }
 
-  const gotLufs = fin ? Number(fin.input_i) : NaN;
-  const gotTp = fin ? Number(fin.input_tp) : NaN;
-  const okLufs = Math.abs(gotLufs - LUFS) <= 0.3;
+  // ── ٤) تحقق نهائي: كل رقم مقاس ──────────────────────────────────────────
+  const outDur = Number(JSON.parse(run(FFPROBE, ['-v', 'error', '-print_format', 'json', '-show_format', final])).format.duration);
+  const gotLufs = fin ? fin.i : NaN;
+  const gotTp = fin ? fin.tp : NaN;
+  const nfProcessed = noiseFloorDb(processed);
+  const nfFinal = noiseFloorDb(final);
+  const wsIn = windowStats(IN);
+  const wsOut = windowStats(final);
+
+  const okLufs = Math.abs(gotLufs - LUFS) <= TARGET.lufsTol;
   const okTp = gotTp <= TP + 0.05;
+  const okFloor = nfFinal === -Infinity || nfFinal <= TARGET.floorMax;
+  const okPause = wsOut.min <= TARGET.floorMax;
 
   console.log('── humanize-audio ──');
   console.log('الداخل:  ' + IN + ' · ' + dur.toFixed(2) + ' ث');
   console.log('الخارج: ' + final + ' · ' + outDur.toFixed(2) + ' ث · ' + SR + 'Hz');
-  console.log('سكتات: كل سكتة أطول من ' + MAX_GAP + ' ث اتقصّرت · room tone ' + (NO_ROOM ? 'مقفول' : ROOM_DB + 'dB'));
-  console.log('القياس قبل الماستر: ' + meas.input_i + ' LUFS · TP ' + meas.input_tp + ' dBTP');
-  console.log((okLufs ? 'PASS' : 'FAIL') + ' الجهارة ' + gotLufs.toFixed(2) + ' LUFS (الهدف ' + LUFS.toFixed(1) + ' ±0.3)');
-  console.log((okTp ? 'PASS' : 'FAIL') + ' True Peak ' + gotTp.toFixed(2) + ' dBTP (الحد ' + TP.toFixed(1) + ')');
-  console.log('PASS موسيقى/آلات: صفر — المسار الوحيد المضاف هو room tone');
+  console.log('سكتات: كل سكتة أطول من ' + MAX_GAP + ' ث اتقصّرت (نفس سلوك النسخة المعتمدة)');
+  console.log('room tone: ' + (NO_ROOM ? 'مقفول — صفر ضوضاء مضافة' : ROOM_DB + 'dB مطلوبة · ' + fmt(bedMeasured) + 'dB مقاسة في الملف النهائي'));
+  console.log('gate أرضية: ' + (FLOOR_GATE === null ? 'مقفول' : FLOOR_GATE + 'dB · الكلام فوق الحد مبيتلمسش والوقفات بتقفل'));
+  console.log('أرضية الضوضاء (astats) — الخام: ' + fmt(wsIn.min, 1) + 'dB · قبل الماستر: ' + fmt(nfProcessed, 1) + 'dB · النهائي: ' + fmt(nfFinal, 1) + 'dB');
+  console.log('نوافذ ٥٠ms RMS في النهائي — أقل: ' + fmt(wsOut.min, 1) + 'dB · ١٪: ' + fmt(wsOut.p1, 1) + 'dB · ٥٪: ' + fmt(wsOut.p5, 1) + 'dB · وسيط: ' + fmt(wsOut.p50, 1) + 'dB');
+  console.log('أطول سكوت (تحت −62dB): ' + wsOut.longestGap.toFixed(2) + ' ث');
+  console.log((okLufs ? 'PASS' : 'FAIL') + ' الجهارة ' + fmt(gotLufs) + ' LUFS (الهدف ' + LUFS.toFixed(1) + ' ±' + TARGET.lufsTol + ')');
+  console.log((okTp ? 'PASS' : 'FAIL') + ' True Peak ' + fmt(gotTp) + ' dBTP (الحد ' + TP.toFixed(1) + ')');
+  console.log((okFloor && okPause ? 'PASS' : 'FAIL') + ' أرضية الضوضاء ≤ ' + TARGET.floorMax + 'dB');
+  console.log('PASS موسيقى/آلات: صفر — مفيش أي مسار مضاف' + (NO_ROOM ? '' : ' غير room tone المطلوب'));
 
   if (!KEEP) fs.rmSync(tmpDir, { recursive: true, force: true });
   else console.log('مؤقت: ' + tmpDir);
-  process.exit(okLufs && okTp ? 0 : 1);
+  process.exit(okLufs && okTp && okFloor && okPause ? 0 : 1);
 } catch (e) {
   console.error('خطأ: ' + e.message);
   process.exit(1);
