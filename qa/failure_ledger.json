@@ -3127,7 +3127,8 @@
    "check": "سماع الماستر كلمة بكلمة قبل أي تسليم + أي كلمة ليها احتمالين تتكتب بتشكيل على الكلمة بس (مش السطر كله — التشكيل الكامل بيعمل الصوت متقطع) + الكلمة المشتبه فيها تتبعت لاسلام بالنص والتوقيت قبل التسليم",
    "family": "process",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-V-49",
@@ -3144,7 +3145,8 @@
    "check": "المانيفست يتكتب فيه: الصوت + إصداره + النص المستخدم + ملفات الصوت + مسار مجلد البناء، ويتحفظ جوه /downloads/ep_<الحلقة>/ مش في /tmp",
    "family": "manifest",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-A-25",
@@ -3161,7 +3163,8 @@
    "check": "قياس tilt على ٦ باندات قبل أي لحمة + تعويض EQ لحد ما كل باند يبقى جوّه ٢ dB من الماستر + فحص hiss في السكتات + فحص True Peak",
    "family": "process",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-A-26",
@@ -3178,7 +3181,8 @@
    "check": "تفريغ آلي (qa/python/transcribe.py) + مطابقة كلمة بكلمة بالنص المشكول + عدد الكلمات؛ أي اختلاف = FAIL",
    "family": "transcript_vs_script",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   },
   {
    "rule_id": "ERR-I-15",
@@ -3195,7 +3199,8 @@
    "check": "human review على فريم الكارت لحد ما البند الآلي يتفعّل بقرار من main",
    "family": "end_card_spec",
    "decision_ref": null,
-   "frames_checked": null
+   "frames_checked": null,
+   "status": "active"
   }
  ],
  "family_notes": {
