@@ -104,10 +104,10 @@ try {
   if (!pre) { console.error('مقدرتش أقيس الملف المعالج'); process.exit(1); }
   const meas = { input_i: pre.input_i, input_tp: pre.input_tp };
   // ماستر: كسب ثابت للهدف + ليمتر على الحد (أدق من loudnorm الديناميكي)
-  const lim = Math.pow(10, (TP - 0.4) / 20).toFixed(6);
+  const lim = Math.pow(10, (TP - 0.7) / 20).toFixed(6); // هامش ٠٫٧dB: الليمتر بيقيس عيّنات والـtrue peak أعلى
   let gain = LUFS - Number(pre.input_i);
   let fin = null;
-  for (let pass = 0; pass < 3; pass += 1) {
+  for (let pass = 0; pass < 8; pass += 1) {
     const r = runCapture(FFMPEG, ['-y', '-hide_banner', '-loglevel', 'error', '-i', processed,
       '-af', 'volume=' + gain.toFixed(2) + 'dB,alimiter=level_in=1:level_out=1:limit=' + lim + ':attack=5:release=50:level=0',
       '-ar', String(SR), '-c:a', 'pcm_s24le', final]);
@@ -116,7 +116,7 @@ try {
     if (!fin) break;
     const dI = LUFS - Number(fin.input_i);
     if (Math.abs(dI) <= 0.1) break;
-    gain += dI;
+    gain += dI * 1.5; // فوق-ارتخاء: الليمتر بياخد جزء من الزيادة
   }
 
   const outDur = Number(JSON.parse(run(FFPROBE, ['-v', 'error', '-print_format', 'json', '-show_format', final])).format.duration);
