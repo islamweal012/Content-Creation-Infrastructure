@@ -256,20 +256,30 @@ try {
     add(false, 'لون الزرار', `محتاج --button-rect للمنصة دي (${platform}) — الأوتو-ديتكت لليوتيوب بس`);
   } else {
     const [bx, by, bw, bh] = rect.split(',').map(Number);
-    // توقيت الضغط من الفيديو نفسه — مفيش أي رقم متعلق بالمدة الكلية
+    // توقيت الضغط من الفيديو نفسه — مفيش أي رقم متعلق بالمدة الكلية.
+    // الضغط = أكبر قفزة لون بتهبط على هضبة رمادية مستقرة (٤٠–٨٠). العيّنة تتاخد على الهضبة،
+    // مش في تلاشي فتح الكارت: عيّنة في التلاشي = لون مختلط بين الخلفية والزرار = FAIL كاذب (ERR-V-41).
     let tLastRed = null, tFirstGray = null, how = 'auto';
     if (!clickAt) {
       const ser = redSeries(video, rect, 4);
-      let lastRed = -1;
-      for (let i = 0; i < ser.length; i++) if (ser[i].red > 200) lastRed = i;
-      if (lastRed >= 0) {
-        for (let i = lastRed + 1; i < ser.length - 1; i++) {
-          if (ser[i].red === 0 && ser[i + 1].red === 0) { tFirstGray = ser[i].t; break; }
-        }
-        if (tFirstGray !== null) tLastRed = ser[lastRed].t;
+      const dist = (p, q) => Math.hypot(p.r - q.r, p.g - q.g, p.b - q.b);
+      // الاستقرار بيتقاس جوّه الهضبة اللي بعد القفزة، مش عبر القفزة نفسها
+      const stableAfter = (i) => i + 1 < ser.length && dist(ser[i], ser[i + 1]) <= 12 && (i + 2 >= ser.length || dist(ser[i + 1], ser[i + 2]) <= 12);
+      // نبدأ من آخر الفيديو ونمشي لورا: الضغط هو آخر قفزة بتهبط على رمادي مستقر.
+      // كده أي تغيّر في نفس المستطيل جوّه محتوى الحلقة (قبل كارت النهاية) مش بيتحسب ضغط.
+      let pressIdx = null;
+      for (let i = ser.length - 2; i >= 1; i--) {
+        const q = ser[i], m = (q.r + q.g + q.b) / 3;
+        const neut = Math.abs(q.r - q.g) <= 8 && Math.abs(q.g - q.b) <= 8;
+        if (dist(ser[i - 1], q) >= 25 && m >= 35 && m <= 85 && neut && stableAfter(i) && stableAfter(i + 1)) { pressIdx = i; break; }
       }
-      if (tFirstGray === null) {
-        how = 'fallback endcard+2.5';
+      if (pressIdx !== null) {
+        let k = pressIdx - 1;
+        while (k > 0 && dist(ser[k - 1], ser[k]) > 12) k--;
+        tLastRed = ser[k].t;
+        tFirstGray = ser[pressIdx].t;
+      } else {
+        how = 'fallback endcard+2.5 (مفيش انتقال لزر رمادي مستقر)';
         tFirstGray = (endcardStart ? Number(endcardStart) : Math.max(0, dur - 6)) + 2.5;
       }
     }
@@ -292,15 +302,17 @@ try {
     const bef = statOf(tBefore);
     const okClass = cls.test(bef);
     add(okClass, `الزرار قبل الضغط — ${platform} (${cls.label})`,
-      `${hex(bef.r, bef.g, bef.b)} (${bef.r.toFixed(0)}/${bef.g.toFixed(0)}/${bef.b.toFixed(0)}) · أحمر ${(100 * bef.red / bef.n).toFixed(0)}% · rect ${rect} · عيّنة ${sample} · آخر أحمر ${tLastRed !== null ? tLastRed.toFixed(2) + 's' : '—'} · ${how}`);
-    const tAfter = clickAt ? Number(clickAt) + 10 / (fps || 30) : tFirstGray + 1 / (fps || 30);
-    const aft = statOf(tAfter);
+      `${hex(bef.r, bef.g, bef.b)} (${bef.r.toFixed(0)}/${bef.g.toFixed(0)}/${bef.b.toFixed(0)}) · أحمر ${(100 * bef.red / bef.n).toFixed(0)}% · rect ${rect} · عيّنة ${sample} · هضبة قبل الضغط ${tLastRed !== null ? tLastRed.toFixed(2) + 's' : '—'} · ${how}`);
+    let tAfter = clickAt ? Number(clickAt) + 10 / (fps || 30) : tFirstGray + 1 / (fps || 30);
+    const drift = (a, b) => Math.max(Math.abs(a.r - b.r), Math.abs(a.g - b.g), Math.abs(a.b - b.b));
+    let aft = statOf(tAfter), nudges = 0;
+    while (!clickAt && nudges < 4 && drift(aft, statOf(tAfter + 0.25)) > 12) { tAfter += 0.25; aft = statOf(tAfter); nudges++; }
     const mean = (aft.r + aft.g + aft.b) / 3;
     const neutral = Math.abs(aft.r - aft.g) <= 6 && Math.abs(aft.g - aft.b) <= 6;
     const inRange = mean >= 40 && mean <= 80;
     const noRed = aft.red === 0;
     add(neutral && inRange && noRed, 'الزرار بعد الضغط (رمادي ٤٠–٨٠ · صفر أحمر)',
-      `${hex(aft.r, aft.g, aft.b)} (${aft.r.toFixed(0)}/${aft.g.toFixed(0)}/${aft.b.toFixed(0)}) · متوسط ${mean.toFixed(1)} · |R−G| ${Math.abs(aft.r - aft.g).toFixed(0)} · |G−B| ${Math.abs(aft.g - aft.b).toFixed(0)} · بكسل أحمر ${aft.red} · rect ${rect} · عيّنة ${sample} · أول رمادي ${tFirstGray.toFixed(2)}s · ${how} · ${rectSrc}`);
+      `${hex(aft.r, aft.g, aft.b)} (${aft.r.toFixed(0)}/${aft.g.toFixed(0)}/${aft.b.toFixed(0)}) · متوسط ${mean.toFixed(1)} · |R−G| ${Math.abs(aft.r - aft.g).toFixed(0)} · |G−B| ${Math.abs(aft.g - aft.b).toFixed(0)} · بكسل أحمر ${aft.red} · rect ${rect} · عيّنة ${sample} · أول رمادي ${tFirstGray.toFixed(2)}s · عيّنة بعد ${tAfter.toFixed(2)}s · استقرار ${nudges === 0 ? 'من أول مرة' : nudges + ' تقديم'} · ${how} · ${rectSrc}`);
   }
 } catch (e) { add(false, 'لون الزرار', 'خطأ: ' + e.message.slice(0, 100)); }
 
