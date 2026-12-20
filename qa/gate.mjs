@@ -666,7 +666,10 @@ endcardT = cardStart;
     add(r.code === 0, 'بداية الصوت بعد إزالة الصمت — مفيش فونيم يضيع (توضيح ٣٢٢)', r.out.split('\n').slice(-2).join(' · ').slice(0, 300)); } }
 
 // قرار ٣٢٩ — النقلات والشوت الثابت · ٣٣٢ — RTL والكلمة الذهبية · ٣٣٧/٣٥٠ — ﷺ · ٣٤٨ — التغطية · كولد أوبن
-runItem('cuts.mjs', ['--video', video, '--max-shot', String((arg('--max-shot') ?? '4'))], 'النقلات وأطول شوت ثابت (قرار ٣٢٩)');
+{ const _a = ['--video', video, '--max-shot', String((arg('--max-shot') ?? '7'))];
+  const sf = arg('--speaker-from'), st = arg('--speaker-to');
+  if (sf !== null && st !== null) _a.push('--speaker-from', String(sf), '--speaker-to', String(st));
+  runItem('cuts.mjs', _a, 'النقلات وأطول شوت ثابت — المتكلم معفى (قراري ٣٢٩ و٣٦٨)'); }
 runItem('coldopen.mjs', ['--video', video, '--silence', String((arg('--silence') ?? '-40'))], 'كولد أوبن: صفر صمت عند 0.000 (٣٢٥/٣٣١/٣٤٨)');
 { const cc = arg('--caption-config');
   if (!cc) skip('RTL + الكلمة الذهبية على كل سطر (قرار ٣٣٢)', 'NOT_APPLICABLE — مفيش --caption-config');
