@@ -2,13 +2,18 @@
 // بوابة الكليبات — مفيش رندر بكليب مش مسموح.
 //   node qa/allowlist_gate.mjs --clips <list.txt|manifest.json>
 // المدخل: مسار كليب أو md5 في كل سطر، أو مانيفست فيه shots[].file/image/md5.
+// **الحكم الوحيد: Library/clips/registry.csv.** ALLOW بيعدّي · BLOCK و VOID و ARCHIVE مرفوضين.
+// allow-list.csv مش input للبوابة خلاص (كان بيغلب السجل — ERR-P-23). لو اتحتاج كـcache، يتولّد من السجل.
 // المقارنة على md5 + المسار + الـaliases (الحالة الأسوأ بتحكم — ERR-P-20).
+//
+// نوعين حظر مختلفين، متخلطوش:
+//   (١) كليب مكتبة مرفوض  → هنا، من registry.csv (status).
+//   (٢) لقطة جوه حلقة مرفوضة → qa/blocked-shots.json ببصمة dHash، وبتقيسها qa/gate.mjs وقت الرندر.
 import fs from 'node:fs';
 
 const args = process.argv.slice(2);
 const arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const clipsArg = arg('--clips');
-const allowPath = arg('--allow', 'Library/clips/allow-list.csv');
 const regPath = arg('--registry', 'Library/clips/registry.csv');
 if (!clipsArg) { console.error('usage: node qa/allowlist_gate.mjs --clips <list.txt|manifest.json>'); process.exit(2); }
 
@@ -24,12 +29,15 @@ const parseCsv = (p) => {
 };
 const norm = (s) => s.replace(/\\/g, '/').replace(/^\.\//, '').trim();
 
-const allowedMd5 = new Set();
-const allowedNames = new Set();
-for (const r of parseCsv(allowPath)) {
-  if (r.md5) allowedMd5.add(r.md5.toLowerCase());
-  for (const n of [r.canonical, ...(r.aliases || '').split('|')].filter(Boolean)) allowedNames.add(norm(n));
+const reg = parseCsv(regPath);
+const REJECT = new Set(['BLOCK', 'VOID', 'ARCHIVE']);
+const byMd5 = new Map();
+const byName = new Map();
+for (const r of reg) {
+  if (r.md5) byMd5.set(r.md5.toLowerCase(), r);
+  for (const n of [r.canonical, ...(r.aliases || '').split('|')].filter(Boolean)) byName.set(norm(n), r);
 }
+
 // قاعدة اسلام ٢٠ ديسمبر ٢٠٢٦: أي كليب جديد — الاسم مش دليل على المحتوى.
 // لازم فريم واحد على الأقل اتشاف واتحكم عليه قبل التسجيل → عمود frame_judged.
 const BASE_PATH = 'qa/clips-baseline.json';
@@ -37,9 +45,11 @@ let baseline = null;
 try { baseline = JSON.parse(fs.readFileSync(BASE_PATH, 'utf8')); } catch { /* مفيش لقطة */ }
 const baseSet = new Set((baseline && baseline.canonical) || []);
 if (baseline) {
-  const missing = parseCsv(allowPath).filter((r) => {
+  const missing = reg.filter((r) => {
     const name = norm(r.canonical || '');
     if (!name) return false;
+    // الشرط على صفوف ALLOW بس: صف BLOCK/VOID/ARCHIVE محكوم عليه بالفعل وسببه في reason
+    if (String(r.status || '').toUpperCase() !== 'ALLOW') return false;
     if (baseSet.has(r.canonical.trim())) return false; // موروث — مش مطالب
     return !String(r.frame_judged || '').trim();
   });
@@ -51,11 +61,6 @@ if (baseline) {
     process.exit(1);
   }
 }
-
-const reg = parseCsv(regPath);
-const byMd5 = new Map(reg.map((r) => [r.md5.toLowerCase(), r]));
-const byName = new Map();
-for (const r of reg) for (const n of [r.canonical, ...(r.aliases || '').split('|')].filter(Boolean)) byName.set(norm(n), r);
 
 let clips = [];
 if (/\.json$/i.test(clipsArg)) {
@@ -70,14 +75,23 @@ if (!clips.length) { console.error('allowlist_gate: مفيش كليبات في �
 
 let blocked = 0;
 for (const c of clips) {
-  const ok = (c.md5 && allowedMd5.has(c.md5)) || (c.name && allowedNames.has(c.name));
-  if (ok) continue;
-  const r = (c.md5 && byMd5.get(c.md5)) || (c.name && byName.get(c.name));
   const label = c.name || c.md5;
-  const status = r ? r.status : 'غير مسجل';
-  const reason = r ? r.reason : 'الكليب مش في السجل — يتفحص ويتسجل الأول (ERR-P-20)';
-  blocked++;
-  console.error(`BLOCK ${label} — ${status}: ${reason}`);
+  const r = (c.md5 && byMd5.get(c.md5)) || (c.name && byName.get(c.name));
+  if (!r) {
+    blocked++;
+    console.error(`BLOCK ${label} — مش مسجل: الكليب مش في registry.csv — يتفحص ويتسجل الأول (ERR-P-20)`);
+    continue;
+  }
+  const status = String(r.status || '').toUpperCase();
+  if (REJECT.has(status)) {
+    blocked++;
+    console.error(`BLOCK ${label} — ${status} في السجل: ${r.reason || 'مرفوض'}`);
+    continue;
+  }
+  if (status !== 'ALLOW') {
+    blocked++;
+    console.error(`BLOCK ${label} — status غير معروف (${r.status || 'فاضي'}) في السجل: ${r.reason || ''}`);
+  }
 }
 if (blocked) { console.error(`allowlist_gate: ${blocked} من ${clips.length} كليب ممنوع — الرندر متوقف`); process.exit(1); }
-console.log(`allowlist_gate: ok — ${clips.length} كليب كلهم مسموحين`);
+console.log(`allowlist_gate: ok — ${clips.length} كليب كلهم ALLOW في السجل`);
