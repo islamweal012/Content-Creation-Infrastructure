@@ -1,10 +1,26 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "purpose": "بروفايل الصوت الرسمي لراوي «زاد في دقيقة» — أي نداء TTS يقرأ من الملف ده، ومفيش إيقاع مكتوب بالإيد في أي سكربت.",
   "voice": {
     "name": "Sadaltager",
     "language": "ar-EG",
-    "dialect": "عامية مصرية (القاهرة) للسرد، وفصحى مشكولة كاملة داخل «الحديث»"
+    "dialect": "عامية مصرية (القاهرة) للسرد، وفصحى مشكولة كاملة داخل «الحديث»",
+    "adopted_at": "2026-12-20",
+    "adopted_by": "اسلام",
+    "adoption_source": "رسالة التطبيق ٢٠ ديسمبر ٢٠٢٦ — «اعتماد صوت العامية المصرية (Sadaltager)»"
+  },
+  "provider": {
+    "id": "gemini",
+    "engine": "Gemini TTS (أداة المنصة speak)",
+    "access": "main-agent only — مش متاحة من سكربتات الريبو ولا من الـCI",
+    "how": "tts/providers/gemini.mjs بيكتب ملف الطلب (text + instructions + voice) وبعدها main بينفّذ tools speak بنفس المحتوى"
+  },
+  "instructions": {
+    "id": "zad-egyptian-sadaltager-v1",
+    "version": "1.0",
+    "mandatory": true,
+    "applies_to": "كل توليد صوت بالعامية المصرية",
+    "text": "Speak as a warm, calm, grounded Egyptian male storyteller from Cairo delivering a 1-minute spiritual reminder (\"زاد في دقيقة\").\n\nACCENT & PHONETICS (STRICT):\n- Use authentic, natural Egyptian Cairene Arabic (العامية المصرية القاهرية) for all narration outside quotation marks.\n- Always pronounce ج as a hard Egyptian /g/ (as in \"go\") in colloquial words (e.g. حاجة، جوا، راجل، جميل).\n- Pronounce ق as a natural soft Cairo glottal stop in everyday colloquial verbs and nouns (e.g. بيقول، قولت، بقى، وقت، قلبك), EXCEPT in classical religious terms (القرآن، قال النبي، القيامة، القدر، التقوى، الرزق، القبر، الصدقة، التوفيق) where ق MUST stay a clear classical /q/.\n- Keep word endings silent (تسكين الأواخر) on all colloquial Egyptian words; NEVER add Classical Arabic case endings (إعراب أو تنوين) to colloquial words.\n- Pronounce ث as /s/ or /t/ and ذ as /d/ or /z/ naturally in everyday Egyptian words (تلاتة، كتير، كده، ده، دي، زي).\n\nCODE-SWITCHING FOR QURAN & HADITH:\n- Whenever text appears inside «...» or ﴿...﴾, or after «قال النبي صلى الله عليه وسلم» or «قال الله تعالى», pause slightly (0.3s), shift smoothly into clear, reverent, fully-voweled Classical Arabic (فصحى سليمة بدون تكلف), and return smoothly to warm Egyptian Arabic right after the quote ends.\n\nHUMAN DELIVERY & PACING:\n- Sound like a real human speaking naturally into a close-up condenser microphone in a quiet room — sincere, intimate, warm, and unscripted.\n- Include natural micro-breaths between thoughts, subtle pitch variation on rhetorical questions, and gentle downward inflection at sentence endings.\n- Medium-calm conversational pace (not rushed, not robotic, no news-anchor or theatrical exaggeration)."
   },
   "pacing": {
     "pace": "medium-brisk",
@@ -19,20 +35,86 @@
       "note": "التلاوة موقوفة بقرار ١٢ ديسمبر ٢٠٢٦ — أي آية في أي حلقة نص مكتوب بس مش صوت، فالقاعدة عمليًا على الحديث."
     }
   },
+  "lexicon": {
+    "path": "Library/egyptian-lexicon.json",
+    "version": "1.0",
+    "applied_by": "tts/prepare-egyptian.mjs",
+    "rule": "أي كلمة تطلع غلط في أي حلقة تتضاف فورًا في القاموس"
+  },
   "text_rules": {
     "tashkeel": "التشكيل على الكلمة المشتبه فيها بس — مش على السطر كله (التشكيل الكامل بيعمل الصوت متقطع).",
     "hadith": "متن الحديث بالفصحى المشكولة كاملة، ومطابق لمصدر مطبوع (sunnah.com) قبل التوليد.",
-    "dictionary": {"بتمشي": "بِتِمْشِي"}
+    "dictionary": {
+      "بتمشي": "بِتِمْشِي"
+    }
+  },
+  "pipeline": {
+    "prepare": "tts/prepare-egyptian.mjs",
+    "synthesize": "tts/synthesize.mjs",
+    "humanize": "tts/humanize-audio.mjs",
+    "rule": "display_text ما بيتغيرش أبدًا · tts_text هو اللي بيروح للمحرك · humanize بعد التوليد وقبل الماستر"
   },
   "post_process": {
     "eq_compensation": {
       "why": "محرك الصوت اتغير بين ١٩ و٢٠ ديسمبر ٢٠٢٦ وكل التوليد الجديد أغمق ٧–٨ dB في ٦–١٠ كيلو (ERR-A-25).",
-      "curve_db": [[0,4.5],[200,4.5],[450,0],[2000,0],[4000,3.6],[7000,8.3],[11000,13.2],[20000,13.2]],
+      "curve_db": [
+        [
+          0,
+          4.5
+        ],
+        [
+          200,
+          4.5
+        ],
+        [
+          450,
+          0
+        ],
+        [
+          2000,
+          0
+        ],
+        [
+          4000,
+          3.6
+        ],
+        [
+          7000,
+          8.3
+        ],
+        [
+          11000,
+          13.2
+        ],
+        [
+          20000,
+          13.2
+        ]
+      ],
       "target": "كل باند جوّه ٢ dB من الماستر المرجعي (0-300 · 300-1k · 1-3k · 3-6k · 6-10k · 10-14k)",
       "verify": "فحص hiss في السكتات + True Peak بعد التعويض"
     },
-    "loudness": {"master_lufs": -14.0, "tolerance_lu": 0.3, "true_peak_max_dbtp": -1.5}
+    "loudness": {
+      "master_lufs": -14.0,
+      "tolerance_lu": 0.3,
+      "true_peak_max_dbtp": -1.5
+    }
   },
-  "manifest_required": ["voice.name","voice.version","pacing.pace","nasheed.name","nasheed.source"],
-  "manifest_note": "ERR-V-49: إعدادات البناء بتتمسح مع /tmp — أي حلقة لازم يتسجل معاها صوتها وإصداره وإيقاعها في المانيفست."
+  "manifest_required": [
+    "voice.name",
+    "voice.version",
+    "pacing.pace",
+    "nasheed.name",
+    "nasheed.source"
+  ],
+  "manifest_note": "ERR-V-49: إعدادات البناء بتتمسح مع /tmp — أي حلقة لازم يتسجل معاها صوتها وإصداره وإيقاعها في المانيفست.",
+  "open_conflicts": [
+    {
+      "id": "pace-conflict-2026-12-20",
+      "what": "نص الـinstructions الرسمي بيقول «Medium-calm conversational pace»، والبروفايل الحالي (من عينة «الصحبة» اللي اسلام سمعها ووافق عليها ٢٠ ديسمبر) بيقول medium-brisk اللي بيلغي medium-calm.",
+      "status": "مفتوح — محتاج كلمة اسلام",
+      "current_behavior": "الـinstructions مكتوبة بالحرف زي ما اسلام بعتها، وpacing.pace سايب medium-brisk. التنفيذ الفعلي بيقرأ pacing.pace، فالإيقاع النشِط هو اللي بيمشي حاليًا.",
+      "asked": "٢٠ ديسمبر ٢٠٢٦ — التقرير لـmain"
+    }
+  ]
 }
