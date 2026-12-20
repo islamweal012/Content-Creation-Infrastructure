@@ -2872,12 +2872,48 @@
    "decision_ref": null,
    "frames_checked": null,
    "status": "active"
+  },
+  {
+   "rule_id": "ERR-V-45",
+   "group": "الفيديو والرندرة",
+   "title": "فحص التكرار بيقارن ضد نسخ غير منشورة — WARN مسافة صفر على نفس الحلقة",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "فحص التكرار يقارن ضد آخر ٥ حلقات منشورة بس — أي نسخة غير منشورة تتنحّى من ملف المرجع"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/45",
+   "date": "٢٠ ديسمبر ٢٠٢٦",
+   "example": "v17g طلع WARN تكرار بمسافة ٠ مع v17e — وv17e هو نفس الحلقة قبل التعديل وعمره ما اتنشر. البند بيقارن ضد «آخر ٥ حلقات» من غير ما يسأل هي منشورة ولا لأ. الدرس المشترك: بند بيفترض شكل واحد وبيكسر على أي شكل تاني (ERR-V-41 · V-44 · V-45/46).",
+   "check": "qa/clip-hashes.json + qa/gate.mjs — ملف المرجع يستثني كل نسخة غير منشورة قبل المقارنة",
+   "family": "assumes_one_shape",
+   "decision_ref": null,
+   "frames_checked": null,
+   "status": "active"
+  },
+  {
+   "rule_id": "ERR-V-46",
+   "group": "الفيديو والرندرة",
+   "title": "أوتو-ديتكت الزرار بيفشل لو نافذة الأحمر قصيرة — FAIL كاذب",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "لو مفيش أحمر ملحوظ، متفترضش إن مفيش زرار — حدّد حالة الزرار من موقعه في الكارت مش من طول نافذة الأحمر"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/46",
+   "date": "٢٠ ديسمبر ٢٠٢٦",
+   "example": "كارت v17g الأحمر ٢١ فريم بس (٠٫٧ ث)؛ البوابة ما لقتش أحمر فراحت على الحالة الرمادية وطلعت FAIL كاذب. اشتغل بـ--click-at 52.0 وعدّى. الدرس المشترك: بند بيفترض شكل واحد وبيكسر على أي شكل تاني (ERR-V-41 · V-44 · V-45/46).",
+   "check": "qa/gate.mjs — كشف الزرار: نافذة أولى من الكارت + الحالة من الموقع، مش من طول الأحمر",
+   "family": "assumes_one_shape",
+   "decision_ref": null,
+   "frames_checked": null,
+   "status": "active"
   }
  ],
  "counts": {
-  "total": 169,
+  "total": 171,
   "by_severity": {
-   "BLOCK": 145,
+   "BLOCK": 147,
    "VOID": 12,
    "ARCHIVE": 12
   },
@@ -2892,6 +2928,7 @@
    "source_citation": 5,
    "gate_item": 23,
    "wrong_region": 2,
+   "assumes_one_shape": 2,
    "safe_area": 1,
    "duplicate_shot": 6,
    "black_frames": 1,
