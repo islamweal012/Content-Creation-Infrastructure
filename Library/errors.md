@@ -2782,12 +2782,30 @@
    "family": "process",
    "decision_ref": "قرار ١٣٨ (مسار الـIP المصري) · ٢٨٢",
    "frames_checked": null
+  },
+  {
+   "rule_id": "ERR-V-40",
+   "group": "الفيديو والرندرة",
+   "title": "بصمة الشكل عدّت شوت بنفسجي من زاوية تانية — البصمة لوحدها مش كفاية",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "فحص ألوان HSV مستقل في qa/gate.mjs: hue ٢٧٠–٣٤٠ · تشبّع > ٠٫٢ · سطوع > ٧٠ · وسط الفريم · FAIL > ٤٪ · WARN ١–٤٪"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/40",
+   "date": "٢٠ ديسمبر ٢٠٢٦",
+   "example": "ماستر «الأيام البيض»: مسجد سليمية بإضاءة بنفسجية عند ٦٫٧٣–٩٫٧٧ ث. قائمة الحظر ما مسكتوش لأن مسافة dHash = ١٩ أكبر من حد ١٢ (زاوية تانية لنفس المسجد). اتكشف ببند الألوان الجديد: FAIL ١٦٫٧٪ @٤٣ ث على v17e · FAIL ١٤٫٧٪ @٩ ث على ماستر الأيام البيض. الشوت اتبدّل بجامع عثماني دافئ، ٩١ فريم مطابقة.",
+   "check": "qa/gate.mjs — بند «إضاءة نيون/وردية مشبعة»: HSV hue ٢٧٠–٣٤٠ + تشبّع > ٠٫٢ + سطوع > ٧٠ على وسط الفريم؛ > ٤٪ FAIL · ١–٤٪ WARN (كوميت 2819f92)",
+   "family": "gate_item",
+   "decision_ref": null,
+   "frames_checked": null,
+   "status": "active"
   }
  ],
  "counts": {
-  "total": 164,
+  "total": 165,
   "by_severity": {
-   "BLOCK": 141,
+   "BLOCK": 142,
    "VOID": 12,
    "ARCHIVE": 11
   },
@@ -2800,7 +2818,7 @@
    "transcript_vs_script": 4,
    "spelling": 2,
    "source_citation": 5,
-   "gate_item": 22,
+   "gate_item": 23,
    "safe_area": 1,
    "duplicate_shot": 5,
    "black_frames": 1,
