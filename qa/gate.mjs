@@ -598,7 +598,9 @@ const runScript = (file, args) => {
 // بداية كارت النهاية — باج ٢٠ ديسمبر ٢٠٢٦: كان بيفترض dur-6 ثابت ومش بيقرا --endcard-start،
 // فكان بيعيّن جوّه الكليب لما الكارت ٤ ث. الترتيب: --endcard-start صريح ← --card-dur ← dur-6 مع تحذير.
 let cardStart, cardStartSrc;
-if (endcardT !== null) { cardStart = endcardT; cardStartSrc = 'صريح (--endcard-start)'; }
+const _es = arg('--endcard-start');
+if (_es !== null && Number.isFinite(Number(_es))) { cardStart = Number(_es); cardStartSrc = 'صريح (--endcard-start)'; }
+else if (endcardT !== null) { cardStart = endcardT; cardStartSrc = 'صريح (من تحليل الفيديو)'; }
 else { const _cd = arg('--card-dur');
   if (_cd !== null && Number.isFinite(Number(_cd))) { cardStart = Math.max(0, dur - Number(_cd)); cardStartSrc = `محسوب من --card-dur=${_cd}s`; }
   else { cardStart = Math.max(0, dur - 6); cardStartSrc = 'مُقدّر (dur−6) — مش مقيس'; } }
