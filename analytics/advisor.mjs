@@ -32,7 +32,10 @@ const RULES = {
   engagement_min_pct: 3,      // (إعجابات + تعليقات) ÷ مشاهدات
   growth_min_pct: 20,         // نمو المشاهدات من T24 لـT48 أقل من كده = الفيديو مش بيتدفع
   duration_max_sec: 60,       // حد المكتبة: ٣٠–٦٠ ثانية
-  min_views_for_judgement: 50 // أقل من كده الأرقام مش بتقول حاجة — مفيش حكم
+  min_views_for_judgement: 50, // أقل من كده الأرقام مش بتقول حاجة — مفيش حكم
+  // القواعد اللي اتفعّلت بعد ربط YouTube Analytics API (٢١ ديسمبر ٢٠٢٦)
+  vvs_min_pct: 65,            // Viewed vs Swiped Away أقل من كده = مشكلة في أول ٣ ثواني (قرار اسلام)
+  avg_view_pct_min: 75        // نسبة المشاهدة أقل من كده = الاحتفاظ بيقع
 };
 
 // ── قراءة السجل ─────────────────────────────────────────────────────────────
@@ -60,6 +63,16 @@ function latest(rows) {
 }
 
 const pct = (a, b) => (b > 0 ? (a / b) * 100 : null);
+
+// أحدث قيمة لمقياس مهما كانت نقطته (T24/T48/T7/weekly/manual) — الأحدث بـdata_through
+function anyPoint(L, ep, metric) {
+  let best = null;
+  for (const p of [...POINTS, 'weekly', 'manual', 'snapshot']) {
+    const r = L.get(`${ep}|youtube|${metric}|${p}`);
+    if (r && (!best || Date.parse(r.data_through) >= Date.parse(best.data_through))) best = r;
+  }
+  return best ? { value: best.value, point: best.point, data_through: best.data_through, source: best.source } : null;
+}
 const fmt = (n, d = 0) => (n === null || n === undefined ? '—' : Number(n).toLocaleString('en-US', { maximumFractionDigits: d }));
 
 // ── بناء التقرير ────────────────────────────────────────────────────────────
@@ -76,10 +89,11 @@ function build(rows, onlyEpisode) {
   out.push('');
 
   const blocked = [];
-  blocked.push('**قاعدة الهوك (Viewed vs Swiped Away < ٦٥٪)** — معطّلة: الرقم مش موجود في YouTube Data API.');
-  blocked.push('**قاعدة الإكمال (< ٧٥٪)** — معطّلة: نسبة الإكمال محتاجة YouTube Analytics API.');
-  blocked.push('**معدل الانتشار (Saves + Shares ÷ Views) على يوتيوب** — معطّل: الـData API مابيديش حفظ ولا مشاركة.');
-  blocked.push('**عبارات البحث اللي جابت مشاهدات** — معطّلة: محتاجة `insightTrafficSourceDetail` من Analytics API.');
+  blocked.push('**قاعدة الهوك (Viewed vs Swiped Away < ٦٥٪)** — بتشتغل لما رقم Studio الأسبوعي يدخل بـ`import.mjs`؛ من غيره بتستخدم احتفاظ أول ٣ ثواني من الـAPI كبديل، وبتقول إنه بديل.');
+  blocked.push('**قاعدة الاحتفاظ (< ٧٥٪)** — شغالة على `avg_view_pct` من Analytics API.');
+  blocked.push('**عبارات البحث اللي جابت مشاهدات** — شغالة: `Library/search-terms/<video>.json` من Analytics API.');
+  blocked.push('**الانطباعات و CTR** — معطّلة: مش في Analytics API؛ محتاجة YouTube Reporting API (ملف يومي، تأخير ~٤٨ ساعة).');
+  blocked.push('**معدل الانتشار (Saves + Shares ÷ Views)** — معطّل جزئيًا: يوتيوب بيدي `shares` بس، مفيش `saves`.');
 
   // لمحة القناة
   const chSubs = L.get('__channel__|youtube|subscribers_total|snapshot');
@@ -101,8 +115,8 @@ function build(rows, onlyEpisode) {
 
   // جدول المقارنة
   out.push('## مقارنة الحلقات (يوتيوب)');
-  out.push('| الحلقة | T24 مشاهدات | T48 | T7 | إعجابات | تعليقات | تفاعل٪ | مدة |');
-  out.push('|---|--:|--:|--:|--:|--:|--:|--:|');
+  out.push('| الحلقة | T24 مشاهدات | T48 | T7 | إعجابات | تعليقات | تفاعل٪ | مدة | مشاهدة٪ | Viewed vs Swiped٪ | احتفاظ ٣ث٪ |');
+  out.push('|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|');
   const perEp = [];
   for (const ep of list) {
     const v = (p) => L.get(`${ep}|youtube|views|${p}`)?.value ?? null;
@@ -111,8 +125,15 @@ function build(rows, onlyEpisode) {
     const dur = L.get(`${ep}|youtube|duration_seconds|T24`)?.value ?? L.get(`${ep}|youtube|duration_seconds|T48`)?.value ?? null;
     const baseViews = v('T48') ?? v('T24') ?? v('T7');
     const eng = (likes !== null || comments !== null) && baseViews ? pct((likes || 0) + (comments || 0), baseViews) : null;
-    perEp.push({ ep, t24: v('T24'), t48: v('T48'), t7: v('T7'), likes, comments, eng, dur, baseViews });
-    out.push(`| ${ep} | ${fmt(v('T24'))} | ${fmt(v('T48'))} | ${fmt(v('T7'))} | ${fmt(likes)} | ${fmt(comments)} | ${eng === null ? '—' : eng.toFixed(1)} | ${dur ? dur + 'ث' : '—'} |`);
+    const avp = anyPoint(L, ep, 'avg_view_pct');
+    const vvs = anyPoint(L, ep, 'viewed_vs_swiped_pct');
+    const r3 = anyPoint(L, ep, 'retention_first3s_pct');
+    const engRatio = anyPoint(L, ep, 'engaged_ratio_pct');
+    perEp.push({ ep, t24: v('T24'), t48: v('T48'), t7: v('T7'), likes, comments, eng, dur, baseViews,
+      avp: avp?.value ?? null, vvs: vvs?.value ?? null, r3: r3?.value ?? null, engRatio: engRatio?.value ?? null,
+      hookBasis: vvs ? 'studio' : (r3 ? 'api-first3s' : null),
+      hookPct: vvs ? vvs.value : (r3 ? r3.value : null) });
+    out.push(`| ${ep} | ${fmt(v('T24'))} | ${fmt(v('T48'))} | ${fmt(v('T7'))} | ${fmt(likes)} | ${fmt(comments)} | ${eng === null ? '—' : eng.toFixed(1)} | ${dur ? dur + 'ث' : '—'} | ${avp ? avp.value.toFixed(1) : '—'} | ${vvs ? vvs.value.toFixed(1) : '—'} | ${r3 ? r3.value.toFixed(1) : '—'} |`);
   }
   out.push('');
 
@@ -140,6 +161,11 @@ function build(rows, onlyEpisode) {
       if (g !== null && g < RULES.growth_min_pct) sug.push(`${e.ep}: النمو من T24 لـT48 = **${g.toFixed(0)}٪** (أقل من ${RULES.growth_min_pct}٪) — الفيديو مش بيتدفع بعد أول يوم. الشغل على العنوان والهوك، مش على الهاشتاج.`);
     }
     if (e.eng !== null && e.eng < RULES.engagement_min_pct) sug.push(`${e.ep}: التفاعل **${e.eng.toFixed(1)}٪** (أقل من ${RULES.engagement_min_pct}٪) — النداء للفعل ضعيف. جرّب سؤال مباشر في آخر ٣ ثواني.`);
+    if (e.hookPct !== null && e.hookPct !== undefined && e.hookPct < RULES.vvs_min_pct) {
+      const src = e.hookBasis === 'studio' ? 'Viewed vs Swiped من Studio' : 'احتفاظ أول ٣ ثواني من الـAPI (بديل — الرقم الرسمي محتاج تصدير Studio)';
+      sug.push(`${e.ep}: الهوك **${e.hookPct.toFixed(1)}٪** ${src} (أقل من ${RULES.vvs_min_pct}٪) — المشكلة في أول ٣ ثواني: اللقطة الأولى أو أول جملة أو أول نص على الشاشة. جرّب ٣ بدائل للهوك في الحلقة الجاية.`);
+    }
+    if (e.avp !== null && e.avp < RULES.avg_view_pct_min) sug.push(`${e.ep}: نسبة المشاهدة **${e.avp.toFixed(1)}٪** (أقل من ${RULES.avg_view_pct_min}٪) — الاحتفاظ بيقع. شوف منحنى الاحتفاظ في \`Library/retention/<videoId>.json\` وحدد الثانية اللي الوقع فيها واربطها بإيقاع المونتاج.`);
     if (e.dur !== null && e.dur > RULES.duration_max_sec) sug.push(`${e.ep}: المدة **${e.dur}ث** فوق حد المكتبة (${RULES.duration_max_sec}ث) — قرار ٦٨.`);
   }
 
@@ -148,7 +174,7 @@ function build(rows, onlyEpisode) {
   else out.push('- مفيش اقتراح بيتحقق شرطه من الأرقام الموجودة. **ده مش معناه إن الشغل تمام** — معناه إن الأرقام اللي عندنا مش كفاية للحكم.');
   out.push('');
 
-  out.push('## قواعد معطّلة لحد ما Analytics API يشتغل');
+  out.push('## حالة القواعد');
   for (const b of blocked) out.push(`- ${b}`);
   out.push('');
   out.push('> ملاحظة: الاقتراحات مبنية على قواعد رقمية صريحة في أول `analytics/advisor.mjs` — مش على موديل لغوي. تعديل أي حد = تعديل سطر واحد.');
