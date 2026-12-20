@@ -635,11 +635,37 @@ endcardT = cardStart;
   if (r.code === 3) skip('المنطقة الآمنة: آخر بيكسل كابشن ≤ ١٦٣٢ (قرار ٢٦٢)', msg);
   else add(r.code === 0, 'المنطقة الآمنة: آخر بيكسل كابشن ≤ ١٦٣٢ (قرار ٢٦٢)', msg); }
 
+// مشغّل بند موحّد: exit 3 = «مش منطبق» (NOT_APPLICABLE بسبب مكتوب) · 0 = PASS · غير كده FAIL
+const runItem = (file, args, name) => {
+  const r = runScript(file, args);
+  const last = (r.out || '').split('\n').filter(Boolean).slice(-1)[0] || '';
+  if (r.code === 3) skip(name, last.slice(0, 300) || 'NOT_APPLICABLE — المدخلات مش موجودة');
+  else add(r.code === 0, name, last.slice(0, 300));
+};
+
 // توضيح قرار ٣٢٢ — بداية الصوت بعد إزالة الصمت: مفيش فونيم يضيع
 { const src = arg('--source'), cut = arg('--cut');
   if (!src || cut === null) skip('بداية الصوت بعد إزالة الصمت — مفيش فونيم يضيع (توضيح ٣٢٢)', 'NOT_APPLICABLE — مفيش --source/--cut');
   else { const r = runScript('onset_check.mjs', ['--video', video, '--source', src, '--cut', String(cut)]);
     add(r.code === 0, 'بداية الصوت بعد إزالة الصمت — مفيش فونيم يضيع (توضيح ٣٢٢)', r.out.split('\n').slice(-2).join(' · ').slice(0, 300)); } }
+
+// قرار ٣٢٩ — النقلات والشوت الثابت · ٣٣٢ — RTL والكلمة الذهبية · ٣٣٧/٣٥٠ — ﷺ · ٣٤٨ — التغطية · كولد أوبن
+runItem('cuts.mjs', ['--video', video, '--max-shot', String(arg('--max-shot', '4'))], 'النقلات وأطول شوت ثابت (قرار ٣٢٩)');
+runItem('coldopen.mjs', ['--video', video, '--silence', String(arg('--silence', '-40'))], 'كولد أوبن: صفر صمت عند 0.000 (٣٢٥/٣٣١/٣٤٨)');
+{ const cc = arg('--caption-config');
+  if (!cc) skip('RTL + الكلمة الذهبية على كل سطر (قرار ٣٣٢)', 'NOT_APPLICABLE — مفيش --caption-config');
+  else runItem('rtl_gold.mjs', ['--config', cc], 'RTL + الكلمة الذهبية على كل سطر (قرار ٣٣٢)'); }
+{ const src = arg('--source');
+  if (!src) skip('تغطية الترجمة المحروقة والواترمارك ١٠٠٪ (قرار ٣٤٨)', 'NOT_APPLICABLE — مفيش --source');
+  else runItem('coverage.mjs', ['--video', video, '--source', src, '--frame', String(arg('--safe-frame', '100'))], 'تغطية الترجمة المحروقة والواترمارك ١٠٠٪ (قرار ٣٤٨)'); }
+{ const tf = arg('--tofu-font');
+  if (!tf) skip('رمز ﷺ مش tofu (٣٣٧/٣٥٠)', 'NOT_APPLICABLE — مفيش --tofu-font');
+  else { const r = spawnSync('python3', [path.join(path.dirname(new URL(import.meta.url).pathname), 'tofu.py'), '--font', tf], {encoding:'utf8'});
+    const last = `${r.stdout || ''}${r.stderr || ''}`.trim().split('\n').filter(Boolean).slice(-1)[0] || '';
+    if (r.status === 3) skip('رمز ﷺ مش tofu (٣٣٧/٣٥٠)', last.slice(0, 300));
+    else add(r.status === 0, 'رمز ﷺ مش tofu (٣٣٧/٣٥٠)', last.slice(0, 300)); } }
+
+runItem('workflow_check.mjs', [], 'شرط أمني على workflows فيها أسرار يوتيوب (قرار ٣٦٠)');
 
 let fails = 0;
 for (const r of rows) {
