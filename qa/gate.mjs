@@ -408,27 +408,46 @@ try {
 
 } catch (e) { add(false, 'بصمة اللقطات', 'خطأ: ' + e.message.slice(0, 100)); }
 
-// ٩-ج) إضاءة نيون/وردية مشبعة — WARN (بتمسك الزوايا التانية للقطة المحظورة)
+// ٩-ج) إضاءة نيون/بنفسجية صناعية — hue ٢٧٠–٣٤٠ بتشبّع معتبر، في وسط الفريم (مباني)
+// (الأيام البيض وv17e الاتنين فيهم نفس المسجد البنفسجي — والقاعدة دي بتمسك الاتنين)
 try {
-  const buf = execFileSync('ffmpeg', ['-v', 'error', '-i', video,
-    '-vf', 'fps=1,scale=64:64', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
-    { maxBuffer: 512 * 1024 * 1024 });
-  const frame = 64 * 64 * 3;
-  let worst = 0, worstT = 0;
-  const hits = [];
+  const W = 180, Hh = 320;
+  const buf = execFileSync('ffmpeg', ['-v', 'error', '-i', video, '-vf', `fps=1,scale=${W}:${Hh}`,
+    '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 512 * 1024 * 1024 });
+  const frame = W * Hh * 3;
+  const isPurple = (r, g, b) => {
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    if (mx < 70) return false;
+    const d = mx - mn;
+    if (d === 0) return false;
+    let h;
+    if (mx === r) h = 60 * (((g - b) / d) % 6);
+    else if (mx === g) h = 60 * ((b - r) / d + 2);
+    else h = 60 * ((r - g) / d + 4);
+    if (h < 0) h += 360;
+    return h >= 270 && h <= 340 && d / mx > 0.2;
+  };
+  const per = [];
   for (let i = 0; (i + 1) * frame <= buf.length; i++) {
-    let n = 0;
+    let mid = 0, midN = 0, all = 0;
     const off = i * frame;
-    for (let k = 0; k < frame; k += 3) {
-      const R = buf[off + k], G = buf[off + k + 1], B = buf[off + k + 2];
-      if (R > 120 && B > 140 && G < 90) n++;
+    for (let y = 0; y < Hh; y++) {
+      const inMid = y >= Hh / 3 && y < (2 * Hh) / 3;
+      for (let x = 0; x < W; x++) {
+        const k = off + (y * W + x) * 3;
+        if (isPurple(buf[k], buf[k + 1], buf[k + 2])) { all++; if (inMid) mid++; }
+        if (inMid) midN++;
+      }
     }
-    const ratio = n / (frame / 3);
-    if (ratio > worst) { worst = ratio; worstT = i; }
-    if (ratio > 0.03) hits.push(i);
+    per.push({ t: i, pct: (100 * mid) / midN, allPct: (100 * all) / (W * Hh) });
   }
-  if (hits.length) warn('إضاءة نيون محتملة — محتاج فحص بصري', `أعلى نسبة ${(100 * worst).toFixed(1)}% @${worstT}s · ${hits.length} ثانية فوق ٣٪`);
-  else add(true, 'إضاءة نيون/وردية مشبعة (> ٣٪ من الكادر)', `أعلى نسبة ${(100 * worst).toFixed(1)}% @${worstT}s`);
+  const worst = per.length ? per.reduce((a, b) => (b.pct > a.pct ? b : a)) : null;
+  const bad = per.filter((o) => o.pct > 4);
+  const soft = per.filter((o) => o.pct > 1 && o.pct <= 4);
+  const line = `أعلى ${worst ? worst.pct.toFixed(1) : 0}% (كل الفريم ${worst ? worst.allPct.toFixed(1) : 0}%) @${worst ? worst.t : 0}s · فوق ٤٪: ${bad.length}${bad.length ? ' عند ' + bad.slice(0, 4).map((o) => o.t + 's').join(',') : ''} · ١–٤٪: ${soft.length}`;
+  if (bad.length) add(false, 'إضاءة نيون/بنفسجية صناعية (وسط الفريم > ٤٪)', line);
+  else if (soft.length) warn('إضاءة بنفسجية محتملة — محتاج فحص بصري (١–٤٪)', line);
+  else add(true, 'إضاءة نيون/بنفسجية صناعية (وسط الفريم)', line);
 } catch (e) { add(false, 'إضاءة نيون', 'خطأ: ' + e.message.slice(0, 100)); }
 
 // ١٠) كشف الشاشة السودة — شرط مزدوج على منطقة الفيديو (قرار ٣٠٧ · ERR-V-04)
