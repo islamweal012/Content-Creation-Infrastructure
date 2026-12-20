@@ -667,6 +667,20 @@ runItem('coldopen.mjs', ['--video', video, '--silence', String(arg('--silence', 
 
 runItem('workflow_check.mjs', [], 'شرط أمني على workflows فيها أسرار يوتيوب (قرار ٣٦٠)');
 
+// دفعة ٢ — ٣٣٤ وضعين · ٣٣٥ كلمة-كلمة · ٣٣٦ Underline Sweep · ٣٣٨ Defocus + ثبات · ٣٣٩ كارت الاقتباس
+{ const mode = arg('--mode');
+  const okMode = mode === 'calm-luxury' || mode === 'sermon-cinema';
+  if (!mode) skip('وضع القالب (قرار ٣٣٤)', 'NOT_APPLICABLE — مفيش --mode (calm-luxury | sermon-cinema)');
+  else add(okMode, 'وضع القالب (قرار ٣٣٤)', okMode ? `الوضع ${mode}` : `«${mode}» مش وضع معتمد — المسموح: calm-luxury | sermon-cinema`); }
+{ const wd = arg('--caption-words');
+  if (!wd) skip('كلمة-كلمة Word-by-Word (قرار ٣٣٥)', 'NOT_APPLICABLE — مفيش --caption-words');
+  else runItem('wordfade.mjs', ['--video', video, '--words', String(wd), '--from', String(arg('--wordfade-from', '3')), '--to', String(arg('--wordfade-to', '8'))], 'كلمة-كلمة Word-by-Word (قرار ٣٣٥)'); }
+runItem('gold_sweep.mjs', ['--video', video, '--from', String(arg('--gold-from', '3')), '--to', String(arg('--gold-to', '8'))], 'Underline Sweep على الكلمة الذهبية (قرار ٣٣٦)');
+runItem('defocus_stab.mjs', ['--video', video, '--window', String(arg('--window', '20'))], 'Defocus Snap وثبات الكاميرا (قرار ٣٣٨)');
+{ const qs = arg('--quote-start');
+  if (!qs) skip('كارت الاقتباس: خلفية غير مصمتة وكابشن مخفي (قرار ٣٣٩)', 'NOT_APPLICABLE — مفيش --quote-start');
+  else runItem('quotecard.mjs', ['--video', video, '--start', String(qs), '--end', String(arg('--quote-end', String(Number(qs) + 5)))], 'كارت الاقتباس: خلفية غير مصمتة وكابشن مخفي (قرار ٣٣٩)'); }
+
 let fails = 0;
 for (const r of rows) {
   if (!r.ok) fails++;
