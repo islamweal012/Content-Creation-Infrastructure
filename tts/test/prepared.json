@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "generator": "tts/prepare-egyptian.mjs",
+  "lexicon": {
+    "path": "Library/egyptian-lexicon.json",
+    "version": "1.0",
+    "dialect": "ar-EG-Cairo"
+  },
+  "display_text": "إنت عارف لما تكون مضغوط من كل حاجة، ومش لاقي حد يسمعك؟ اسمع بقى: قال النبي ﷺ: «مَنْ لَا يَرْحَمُ لَا يُرْحَمُ». يعني اللي مش بيرحم الناس، محدش هيرحمه.",
+  "tts_text": "إِنْتَ عارف لما تكون مَضْغُوطْ من كل حَاجَة، ومش لاقي حد يسمعك؟ اسمع بقى: قال النبي ﷺ: «مَنْ لَا يَرْحَمُ لَا يُرْحَمُ». يَعْنِي اللي مِشْ بيرحم الناس، محدش هيرحمه.",
+  "tts_text_gemini": "إِنْتَ عارف لما تكون مَضْغُوطْ من كل حَاجَة، <short pause> ومش لاقي حد يسمعك؟ <short pause> اسمع بقى: <short pause> قال النبي ﷺ: <long pause> «مَنْ لَا يَرْحَمُ لَا يُرْحَمُ». <short pause> يَعْنِي اللي مِشْ بيرحم الناس، <short pause> محدش هيرحمه.",
+  "segments": [
+    {
+      "index": 0,
+      "kind": "colloquial",
+      "text": "إِنْتَ عارف لما تكون مَضْغُوطْ من كل حَاجَة،",
+      "pause_after_ms": 180
+    },
+    {
+      "index": 1,
+      "kind": "colloquial",
+      "text": "ومش لاقي حد يسمعك؟",
+      "pause_after_ms": 260
+    },
+    {
+      "index": 2,
+      "kind": "colloquial",
+      "text": "اسمع بقى:",
+      "pause_after_ms": 180
+    },
+    {
+      "index": 3,
+      "kind": "colloquial",
+      "text": "قال النبي ﷺ:",
+      "pause_after_ms": 300
+    },
+    {
+      "index": 4,
+      "kind": "quote",
+      "text": "«مَنْ لَا يَرْحَمُ لَا يُرْحَمُ».",
+      "pause_after_ms": 260
+    },
+    {
+      "index": 5,
+      "kind": "colloquial",
+      "text": "يَعْنِي اللي مِشْ بيرحم الناس،",
+      "pause_after_ms": 180
+    },
+    {
+      "index": 6,
+      "kind": "colloquial",
+      "text": "محدش هيرحمه.",
+      "pause_after_ms": 0
+    }
+  ],
+  "stats": {
+    "chars_display": 150,
+    "chars_tts": 164,
+    "segments": 7,
+    "quoted_spans": 1,
+    "protected_words": 1,
+    "phrase_replacements": 0,
+    "word_replacements": 5,
+    "pauses_ms": 1360
+  }
+}
