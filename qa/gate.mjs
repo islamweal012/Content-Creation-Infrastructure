@@ -463,11 +463,10 @@ try {
   const aA = Number.isFinite(tA) ? assetOf(tA) : null;
   const aB = Number.isFinite(tB) ? assetOf(tB) : null;
   const sameAsset = aA && aB && aA === aB;
-  if (shotHashes.length > 1 && worstIn <= 6 && sameAsset) warn(`تكرار جوه الحلقة — نفس الفريم من نفس المصدر (${aA})`, dupLine(' · ' + statIn));
-  else if (shotHashes.length > 1 && worstMed <= 12 && sameAsset) warn(`تكرار جوه الحلقة — نفس اللقطة من نفس المصدر (${aA})`, dupLine(' · ' + statIn));
-  else if (shotHashes.length > 1 && worstIn <= 6) add(false, 'تكرار جوه الحلقة — نفس الفريم (min ≤ ٦ · مصدرين مختلفين)', dupLine(` · ${statIn} · مصدر أ ${aA || 'غير معروف'} · مصدر ب ${aB || 'غير معروف'}`));
-  else if (shotHashes.length > 1 && worstMed <= 12) add(false, 'تكرار جوه الحلقة — نفس اللقطة (median ≤ ١٢ · مصدرين مختلفين)', dupLine(` · ${statIn}` + dupAll));
-  else add(true, 'تكرار جوه الحلقة (median > ١٢)', dupLine(` · ${statIn}`));
+  // قرار ٣٦٣/١٢: بند التكرار بقى على سكربت مستقل ببصمة ٢٥٦-بت (repeat_check.mjs)
+  // السبب: البصمة ٦٤-بت القديمة كانت بتطلّع مسافات قريبة من الحد (٧ مقابل ≤٦) = FAIL كاذب جاهز
+  runItem('repeat_check.mjs', ['--video', video, '--endcard-start', String(cardStart)], 'تكرار جوه الحلقة — بصمة ٢٥٦-بت (dmin/dmed)');
+  void statIn; void dupLine; void dupAll; void sameAsset; void aA; void aB;
 
   if (hashRef && fs.existsSync(hashRef)) {
     const ref = JSON.parse(fs.readFileSync(hashRef, 'utf8'));
@@ -714,6 +713,12 @@ runItem('band_edge.mjs', ['--video', video, '--frame', String((arg('--safe-frame
   if (!vr) add(false, 'مراجعة بصرية مسجّلة على كل ثانية (قرار ٣٦٣)', 'مفيش --visual-review — التسليم مرفوض حتى لو كل البنود خضرا');
   else if (missing.length) add(false, 'مراجعة بصرية مسجّلة على كل ثانية (قرار ٣٦٣)', `ناقص: ${missing.join(' · ')} — الصيغة: reviewer=<اسم>; at=<وقت>; sha=<بصمة>`);
   else add(true, 'مراجعة بصرية مسجّلة على كل ثانية (قرار ٣٦٣)', `${parts.reviewer} · ${parts.at} · sha ${String(parts.sha).slice(0, 12)}`); }
+
+// قرار ٣٦٥ — سلامة الـB-roll بشرية + كارت الشيخ
+{ const cl = arg('--clips');
+  if (!cl) skip('سلامة الـB-roll: كل لقطة ALLOW بمراجع (قرار ٣٦٥)', 'NOT_APPLICABLE — مفيش --clips');
+  else runItem('registry_gate.mjs', ['--clips', cl], 'سلامة الـB-roll: كل لقطة ALLOW بمراجع (قرار ٣٦٥)'); }
+runItem('card_check.mjs', ['--video', video, '--frame', '0'], 'كارت الشيخ من الفريم ٠ وصفر تداخل مع اللوجو (قرار ٣٦٥)');
 
 let fails = 0;
 for (const r of rows) {
