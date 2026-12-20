@@ -465,7 +465,9 @@ try {
   const sameAsset = aA && aB && aA === aB;
   // قرار ٣٦٣/١٢: بند التكرار بقى على سكربت مستقل ببصمة ٢٥٦-بت (repeat_check.mjs)
   // السبب: البصمة ٦٤-بت القديمة كانت بتطلّع مسافات قريبة من الحد (٧ مقابل ≤٦) = FAIL كاذب جاهز
-  runItem('repeat_check.mjs', ['--video', video, '--endcard-start', String(cardStart)], 'تكرار جوه الحلقة — بصمة ٢٥٦-بت (dmin/dmed)');
+  { const _cs = arg('--endcard-start');
+    const _a = ['--video', video]; if (_cs !== null) _a.push('--endcard-start', String(_cs));
+    runItem('repeat_check.mjs', _a, 'تكرار جوه الحلقة — بصمة ٢٥٦-بت (dmin/dmed)'); }
   void statIn; void dupLine; void dupAll; void sameAsset; void aA; void aB;
 
   if (hashRef && fs.existsSync(hashRef)) {
@@ -600,12 +602,22 @@ try {
 
 // ── ١٥) السكربتات الإلزامية الستة (قرار ٣٢١) ────────────────────────────
 // كل واحد بيتربط بالـERR بتاعه. البنود اللي محتاجة مدخلات نصية بتتخطى (SKIP) لو المدخل مش موجود.
-const runScript = (file, args) => {
+function runScript(file, args) {
   try {
     const out = execFileSync('node', [path.join(path.dirname(new URL(import.meta.url).pathname), file), ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
     return { code: 0, out: out.trim() };
   } catch (e) { return { code: e.status === undefined ? 1 : e.status, out: ((e.stdout || '') + (e.stderr || '')).trim() }; }
-};
+}
+
+// مشغّل بند موحّد: exit 3 = «مش منطبق» (NOT_APPLICABLE بسبب مكتوب) · 0 = PASS · غير كده FAIL
+function runItem(file, args, name) {
+  const r = runScript(file, args);
+  const lines = (r.out || '').split('\n').filter(Boolean);
+  // لو فيه سطر FAIL اطبعه (مش آخر سطر PASS في سكربت بيرجع أكتر من شرط)
+  const last = lines.find((l) => l.startsWith('FAIL')) || lines.slice(-1)[0] || '';
+  if (r.code === 3) skip(name, last.slice(0, 300) || 'NOT_APPLICABLE — المدخلات مش موجودة');
+  else add(r.code === 0, name, last.slice(0, 300));
+}
 // بداية كارت النهاية — باج ٢٠ ديسمبر ٢٠٢٦: كان بيفترض dur-6 ثابت ومش بيقرا --endcard-start،
 // فكان بيعيّن جوّه الكليب لما الكارت ٤ ث. الترتيب: --endcard-start صريح ← --card-dur ← dur-6 مع تحذير.
 let cardStart, cardStartSrc;
@@ -646,15 +658,6 @@ endcardT = cardStart;
   if (r.code === 3) skip('المنطقة الآمنة: آخر بيكسل كابشن ≤ ١٦٣٢ (قرار ٢٦٢)', msg);
   else add(r.code === 0, 'المنطقة الآمنة: آخر بيكسل كابشن ≤ ١٦٣٢ (قرار ٢٦٢)', msg); }
 
-// مشغّل بند موحّد: exit 3 = «مش منطبق» (NOT_APPLICABLE بسبب مكتوب) · 0 = PASS · غير كده FAIL
-const runItem = (file, args, name) => {
-  const r = runScript(file, args);
-  const lines = (r.out || '').split('\n').filter(Boolean);
-  // لو فيه سطر FAIL اطبعه (مش آخر سطر PASS في سكربت بيرجع أكتر من شرط)
-  const last = lines.find((l) => l.startsWith('FAIL')) || lines.slice(-1)[0] || '';
-  if (r.code === 3) skip(name, last.slice(0, 300) || 'NOT_APPLICABLE — المدخلات مش موجودة');
-  else add(r.code === 0, name, last.slice(0, 300));
-};
 
 // توضيح قرار ٣٢٢ — بداية الصوت بعد إزالة الصمت: مفيش فونيم يضيع
 { const src = arg('--source'), cut = arg('--cut');
