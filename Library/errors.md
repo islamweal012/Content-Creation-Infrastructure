@@ -2836,12 +2836,30 @@
    "decision_ref": null,
    "frames_checked": null,
    "status": "accepted"
+  },
+  {
+   "rule_id": "ERR-V-43",
+   "group": "الفيديو والرندرة",
+   "title": "بند كشف الأرقام بيفحص الأرقام الإنجليزية بس — العربية-الهندية بتعدّي",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "كشف الأرقام لازم يغطي [0-9٠-٩۰-۹] مع استثناء التواريخ الهجرية والميلادية — رقم عربي-هندي في الكابشن مش معناه إن الفحص عدّى"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/43",
+   "date": "٢٠ ديسمبر ٢٠٢٦",
+   "example": "كابشن «الأيام البيض» فيه «٢٢ و٢٣ و٢٤ ديسمبر ٢٠٢٦» و«١٣–١٥ رجب» بأرقام عربي-هندي، وبند «مفيش رقم حديث» طلع PASS وهو بيدوّر على \\d الإنجليزي بس. النتيجة سليمة بالحظ مش بالفحص — البند بيقول PASS وهو مش قادر يشوف.",
+   "check": "qa/gate.mjs — بند «مفيش رقم حديث»: يستخدم [0-9٠-٩۰-۹] بدل \\d، ويستثني صيغ التاريخ (هجري/ميلادي) قبل الحكم",
+   "family": "gate_item",
+   "decision_ref": null,
+   "frames_checked": null,
+   "status": "active"
   }
  ],
  "counts": {
-  "total": 167,
+  "total": 168,
   "by_severity": {
-   "BLOCK": 143,
+   "BLOCK": 144,
    "VOID": 12,
    "ARCHIVE": 12
   },
@@ -2854,7 +2872,7 @@
    "transcript_vs_script": 4,
    "spelling": 2,
    "source_citation": 5,
-   "gate_item": 24,
+   "gate_item": 25,
    "safe_area": 1,
    "duplicate_shot": 6,
    "black_frames": 1,
