@@ -2908,15 +2908,33 @@
    "decision_ref": null,
    "frames_checked": null,
    "status": "active"
+  },
+  {
+   "rule_id": "ERR-V-47",
+   "group": "الفيديو والرندرة",
+   "title": "المسار اليدوي --click-at بيرمي استثناء بدل ما يقيس — tFirstGray فاضي",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "أي مسار بياخد توقيت يدوي (--click-at) لازم يشتق حالة الزرار من اللون نفسه مش من وقت التحول — غياب tFirstGray مش سبب لاستثناء"
+   },
+   "severity": "BLOCK",
+   "source": "Library/errors.md#V/47",
+   "date": "٢٠ ديسمبر ٢٠٢٦",
+   "example": "تشغيل البوابة بـ--click-at: بند الزرار بعد الضغط بيرمي «Cannot read properties of null (reading 'toFixed')» لأن tFirstGray بيفضل null لما التوقيت يدوي. البند مش بيرجّع FAIL — بيرمي error، وأي سكربت بيشغّل البوابة ممكن ياخد الاستثناء كـ«مفيش نتيجة» ويحط حكم تاني مكانه. المسار اليدوي هو المستخدم لكل منصة غير يوتيوب.",
+   "check": "qa/gate.mjs — فرع الزرار: لو clickAt موجود، اشتق الحالة واللون من العيّنة نفسها، ومتطبعش أي حقل من tFirstGray من غير فحص null",
+   "family": "assumes_one_shape",
+   "decision_ref": null,
+   "frames_checked": null,
+   "status": "active"
   }
  ],
  "family_notes": {
   "assumes_one_shape": "البوابة بتفشل لما الفيديو يخرج عن الشكل اللي البند اتبنى عليه: منطقة عيّنة ثابتة (V-41 · V-44)، نافذة لون ثابتة (V-46)، مجموعة مرجع فيها نسخ غير منشورة (V-45)، أرقام بنطاق واحد (V-43). القاعدة: كل بند يقول هو بيفترض إيه، ويفشل بوضوح لما الافتراض ما ينطبقش — مش يطلّع FAIL كاذب ولا PASS كاذب."
  },
  "counts": {
-  "total": 171,
+  "total": 172,
   "by_severity": {
-   "BLOCK": 147,
+   "BLOCK": 148,
    "VOID": 12,
    "ARCHIVE": 12
   },
@@ -2930,7 +2948,7 @@
    "spelling": 2,
    "source_citation": 5,
    "gate_item": 23,
-   "assumes_one_shape": 4,
+   "assumes_one_shape": 5,
    "safe_area": 1,
    "duplicate_shot": 6,
    "black_frames": 1,
