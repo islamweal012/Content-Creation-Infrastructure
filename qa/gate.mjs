@@ -695,6 +695,22 @@ runItem('defocus_stab.mjs', ['--video', video, '--window', String((arg('--window
   if (!qs) skip('كارت الاقتباس: خلفية غير مصمتة وكابشن مخفي (قرار ٣٣٩)', 'NOT_APPLICABLE — مفيش --quote-start');
   else runItem('quotecard.mjs', ['--video', video, '--start', String(qs), '--end', String(arg('--quote-end') ?? String(Number(qs) + 5))], 'كارت الاقتباس: خلفية غير مصمتة وكابشن مخفي (قرار ٣٣٩)'); }
 
+// قرار ٣٦٣ — المحتوى اللي البوابة مكانتش بتشوفه
+{ const bf = arg('--burned-from'), bt = arg('--burned-to');
+  if (bf === null) skip('نص محروق مكشوف من المصدر (قرار ٣٦٣)', 'NOT_APPLICABLE — مفيش --burned-from/--burned-to');
+  else runItem('burned_text.mjs', ['--video', video, '--from', String(bf), '--to', String(bt ?? bf)], 'نص محروق مكشوف من المصدر (قرار ٣٦٣)'); }
+{ const cf = arg('--caption-from'), ct = arg('--caption-to');
+  if (cf === null || ct === null) skip('الباند فاضي وقت كلام منطوق (قرار ٣٦٣)', 'NOT_APPLICABLE — مفيش --caption-from/--caption-to');
+  else runItem('band_empty.mjs', ['--video', video, '--from', String(cf), '--to', String(ct)], 'الباند فاضي وقت كلام منطوق (قرار ٣٦٣)'); }
+{ const bt = Number(arg('--band-top') ?? 1248);
+  const cardY = Number(arg('--card-y') ?? 229), logoBottom = Number(arg('--logo-bottom') ?? 209);
+  const overlap = cardY < logoBottom;
+  add(!overlap, 'صفر تداخل بين كارت الشيخ واللوجو (قرار ٣٦٣)', `كارت y=${cardY} · حافة اللوجو ${logoBottom} · الفاصل ${cardY - logoBottom}px`); }
+runItem('band_edge.mjs', ['--video', video, '--frame', String((arg('--safe-frame') ?? '100'))], 'نوع الباند: تدرّج مش بلوك مصمت (قرار ٣٦٣)');
+{ const vr = arg('--visual-review');
+  if (!vr) add(false, 'مراجعة بصرية مسجّلة على كل ثانية (قرار ٣٦٣)', 'مفيش --visual-review — التسليم مرفوض حتى لو كل البنود خضرا');
+  else add(true, 'مراجعة بصرية مسجّلة على كل ثانية (قرار ٣٦٣)', String(vr).slice(0, 120)); }
+
 let fails = 0;
 for (const r of rows) {
   if (!r.ok) fails++;
