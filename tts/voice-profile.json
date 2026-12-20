@@ -111,10 +111,11 @@
   "open_conflicts": [
     {
       "id": "pace-conflict-2026-12-20",
-      "what": "نص الـinstructions الرسمي بيقول «Medium-calm conversational pace»، والبروفايل الحالي (من عينة «الصحبة» اللي اسلام سمعها ووافق عليها ٢٠ ديسمبر) بيقول medium-brisk اللي بيلغي medium-calm.",
-      "status": "مفتوح — محتاج كلمة اسلام",
-      "current_behavior": "الـinstructions مكتوبة بالحرف زي ما اسلام بعتها، وpacing.pace سايب medium-brisk. التنفيذ الفعلي بيقرأ pacing.pace، فالإيقاع النشِط هو اللي بيمشي حاليًا.",
-      "asked": "٢٠ ديسمبر ٢٠٢٦ — التقرير لـmain"
+      "what": "نص الـinstructions الرسمي بيقول «Medium-calm conversational pace»، والبروفايل بيقول medium-brisk (اللي بيلغي medium-calm).",
+      "status": "محسوم مؤقتًا — medium-brisk اختيار واعٍ (main، ٢٠ ديسمبر ٢٠٢٦ ٩:٠٠م) لأن اسلام اعتمد عينة «الصحبة» بصوتها. بانتظار تأكيد اسلام.",
+      "decided_by": "main — قرار مؤقت، مش قرار رقم في السجل",
+      "current_behavior": "الـinstructions مكتوبة بالحرف زي ما اسلام بعتها، والتنفيذ بيقرأ pacing.pace = medium-brisk.",
+      "note": "لو اسلام أكّد الـmedium-calm، التغيير سطر واحد في pacing.pace + نص الـinstructions."
     }
   ]
 }

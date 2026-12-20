@@ -93,43 +93,32 @@ try {
     '-ar', String(SR), '-c:a', 'pcm_s24le', processed]);
   if (p1.code) { console.error('فشل FFmpeg في مرحلة المعالجة:\n' + p1.err); process.exit(1); }
 
-  const m = runCapture(FFMPEG, ['-hide_banner', '-nostats', '-i', processed,
-    '-af', 'loudnorm=I=' + LUFS + ':TP=' + TP + ':LRA=11:print_format=json', '-f', 'null', '-']);
-  const jm = (m.err || '').match(/\{[\s\S]*?\}/g);
-  if (!jm) { console.error('مقدرتش أقرا قياس loudnorm:\n' + (m.err || '').slice(-800)); process.exit(1); }
-  const meas = JSON.parse(jm[jm.length - 1]);
-
-  const apply = 'loudnorm=I=' + LUFS + ':TP=' + TP + ':LRA=11:measured_I=' + meas.input_i +
-    ':measured_TP=' + meas.input_tp + ':measured_LRA=' + meas.input_lra +
-    ':measured_thresh=' + meas.input_thresh + ':offset=' + meas.target_offset + ':linear=true:print_format=summary';
-  fs.mkdirSync(path.dirname(path.resolve(final)), { recursive: true });
-  const p3 = runCapture(FFMPEG, ['-y', '-hide_banner', '-loglevel', 'error', '-i', processed,
-    '-af', apply, '-ar', String(SR), '-c:a', 'pcm_s24le', final]);
-  if (p3.code) { console.error('فشل FFmpeg في مرحلة الماستر:\n' + p3.err); process.exit(1); }
-
   const measure = (file) => {
     const v = runCapture(FFMPEG, ['-hide_banner', '-nostats', '-i', file,
       '-af', 'loudnorm=I=' + LUFS + ':TP=' + TP + ':print_format=json', '-f', 'null', '-']);
     const jv = (v.err || '').match(/\{[\s\S]*?\}/g);
     return jv ? JSON.parse(jv[jv.length - 1]) : null;
   };
-  let fin = measure(final);
-  // تصحيح أخير: loudnorm الـlinear بيسيب فرق صغير؛ بنعدّله بكسب ثابت + ليمتر على الحد
-  if (fin && Math.abs(Number(fin.input_i) - LUFS) > 0.1) {
-    const delta = LUFS - Number(fin.input_i);
-    const refined = path.join(tmpDir, 'refined.wav');
-    const lim = Math.pow(10, (TP - 0.1) / 20).toFixed(6); // هامش ٠٫١dB تحت الحد
-    const pr = runCapture(FFMPEG, ['-y', '-hide_banner', '-loglevel', 'error', '-i', final,
-      '-af', 'volume=' + delta.toFixed(2) + 'dB,alimiter=level_in=1:level_out=1:limit=' + lim + ':attack=5:release=50:level=0',
-      '-ar', String(SR), '-c:a', 'pcm_s24le', refined]);
-    if (!pr.code) {
-      const m2 = measure(refined);
-      if (m2 && Math.abs(Number(m2.input_i) - LUFS) < Math.abs(Number(fin.input_i) - LUFS) && Number(m2.input_tp) <= TP + 0.05) {
-        fs.copyFileSync(refined, final);
-        fin = m2;
-      }
-    }
+  fs.mkdirSync(path.dirname(path.resolve(final)), { recursive: true });
+  const pre = measure(processed);
+  if (!pre) { console.error('مقدرتش أقيس الملف المعالج'); process.exit(1); }
+  const meas = { input_i: pre.input_i, input_tp: pre.input_tp };
+  // ماستر: كسب ثابت للهدف + ليمتر على الحد (أدق من loudnorm الديناميكي)
+  const lim = Math.pow(10, (TP - 0.4) / 20).toFixed(6);
+  let gain = LUFS - Number(pre.input_i);
+  let fin = null;
+  for (let pass = 0; pass < 3; pass += 1) {
+    const r = runCapture(FFMPEG, ['-y', '-hide_banner', '-loglevel', 'error', '-i', processed,
+      '-af', 'volume=' + gain.toFixed(2) + 'dB,alimiter=level_in=1:level_out=1:limit=' + lim + ':attack=5:release=50:level=0',
+      '-ar', String(SR), '-c:a', 'pcm_s24le', final]);
+    if (r.code) { console.error('فشل FFmpeg في مرحلة الماستر:\n' + r.err); process.exit(1); }
+    fin = measure(final);
+    if (!fin) break;
+    const dI = LUFS - Number(fin.input_i);
+    if (Math.abs(dI) <= 0.1) break;
+    gain += dI;
   }
+
   const outDur = Number(JSON.parse(run(FFPROBE, ['-v', 'error', '-print_format', 'json', '-show_format', final])).format.duration);
 
   const gotLufs = fin ? Number(fin.input_i) : NaN;
