@@ -628,7 +628,7 @@ endcardT = cardStart;
   else { const r = runScript('hook-gate.mjs', ['--video', video, '--hook-text', hook]);
     add(r.code === 0, 'الهوك الخاطف في أول ثانيتين (قرار ٣١٤)', r.out.split('\n').slice(-2).join(' · ').slice(0, 300)); } }
 // قرار ٢٦٢ — المنطقة الآمنة (آخر بيكسل كابشن ≤ ١٦٣٢)
-{ const fr = arg('--safe-frame', '100');
+{ const fr = (arg('--safe-frame') ?? '100');
   const r = runScript('safe_area.mjs', ['--video', video, '--frame', String(fr)]);
   const msg = r.out.split('\n').slice(-1)[0].slice(0, 200);
   // exit 3 = «مش منطبق» (مفيش كابشن في الإطار) — مش فشل ومش PASS كاذب
@@ -638,7 +638,9 @@ endcardT = cardStart;
 // مشغّل بند موحّد: exit 3 = «مش منطبق» (NOT_APPLICABLE بسبب مكتوب) · 0 = PASS · غير كده FAIL
 const runItem = (file, args, name) => {
   const r = runScript(file, args);
-  const last = (r.out || '').split('\n').filter(Boolean).slice(-1)[0] || '';
+  const lines = (r.out || '').split('\n').filter(Boolean);
+  // لو فيه سطر FAIL اطبعه (مش آخر سطر PASS في سكربت بيرجع أكتر من شرط)
+  const last = lines.find((l) => l.startsWith('FAIL')) || lines.slice(-1)[0] || '';
   if (r.code === 3) skip(name, last.slice(0, 300) || 'NOT_APPLICABLE — المدخلات مش موجودة');
   else add(r.code === 0, name, last.slice(0, 300));
 };
@@ -650,14 +652,14 @@ const runItem = (file, args, name) => {
     add(r.code === 0, 'بداية الصوت بعد إزالة الصمت — مفيش فونيم يضيع (توضيح ٣٢٢)', r.out.split('\n').slice(-2).join(' · ').slice(0, 300)); } }
 
 // قرار ٣٢٩ — النقلات والشوت الثابت · ٣٣٢ — RTL والكلمة الذهبية · ٣٣٧/٣٥٠ — ﷺ · ٣٤٨ — التغطية · كولد أوبن
-runItem('cuts.mjs', ['--video', video, '--max-shot', String(arg('--max-shot', '4'))], 'النقلات وأطول شوت ثابت (قرار ٣٢٩)');
-runItem('coldopen.mjs', ['--video', video, '--silence', String(arg('--silence', '-40'))], 'كولد أوبن: صفر صمت عند 0.000 (٣٢٥/٣٣١/٣٤٨)');
+runItem('cuts.mjs', ['--video', video, '--max-shot', String((arg('--max-shot') ?? '4'))], 'النقلات وأطول شوت ثابت (قرار ٣٢٩)');
+runItem('coldopen.mjs', ['--video', video, '--silence', String((arg('--silence') ?? '-40'))], 'كولد أوبن: صفر صمت عند 0.000 (٣٢٥/٣٣١/٣٤٨)');
 { const cc = arg('--caption-config');
   if (!cc) skip('RTL + الكلمة الذهبية على كل سطر (قرار ٣٣٢)', 'NOT_APPLICABLE — مفيش --caption-config');
   else runItem('rtl_gold.mjs', ['--config', cc], 'RTL + الكلمة الذهبية على كل سطر (قرار ٣٣٢)'); }
 { const src = arg('--source');
   if (!src) skip('تغطية الترجمة المحروقة والواترمارك ١٠٠٪ (قرار ٣٤٨)', 'NOT_APPLICABLE — مفيش --source');
-  else runItem('coverage.mjs', ['--video', video, '--source', src, '--frame', String(arg('--safe-frame', '100'))], 'تغطية الترجمة المحروقة والواترمارك ١٠٠٪ (قرار ٣٤٨)'); }
+  else runItem('coverage.mjs', ['--video', video, '--source', src, '--frame', String((arg('--safe-frame') ?? '100'))], 'تغطية الترجمة المحروقة والواترمارك ١٠٠٪ (قرار ٣٤٨)'); }
 { const tf = arg('--tofu-font');
   if (!tf) skip('رمز ﷺ مش tofu (٣٣٧/٣٥٠)', 'NOT_APPLICABLE — مفيش --tofu-font');
   else { const r = spawnSync('python3', [path.join(path.dirname(new URL(import.meta.url).pathname), 'tofu.py'), '--font', tf], {encoding:'utf8'});
@@ -674,9 +676,9 @@ runItem('workflow_check.mjs', [], 'شرط أمني على workflows فيها أ�
   else add(okMode, 'وضع القالب (قرار ٣٣٤)', okMode ? `الوضع ${mode}` : `«${mode}» مش وضع معتمد — المسموح: calm-luxury | sermon-cinema`); }
 { const wd = arg('--caption-words');
   if (!wd) skip('كلمة-كلمة Word-by-Word (قرار ٣٣٥)', 'NOT_APPLICABLE — مفيش --caption-words');
-  else runItem('wordfade.mjs', ['--video', video, '--words', String(wd), '--from', String(arg('--wordfade-from', '3')), '--to', String(arg('--wordfade-to', '8'))], 'كلمة-كلمة Word-by-Word (قرار ٣٣٥)'); }
-runItem('gold_sweep.mjs', ['--video', video, '--from', String(arg('--gold-from', '3')), '--to', String(arg('--gold-to', '8'))], 'Underline Sweep على الكلمة الذهبية (قرار ٣٣٦)');
-runItem('defocus_stab.mjs', ['--video', video, '--window', String(arg('--window', '20'))], 'Defocus Snap وثبات الكاميرا (قرار ٣٣٨)');
+  else runItem('wordfade.mjs', ['--video', video, '--words', String(wd), '--from', String((arg('--wordfade-from') ?? '3')), '--to', String((arg('--wordfade-to') ?? '8'))], 'كلمة-كلمة Word-by-Word (قرار ٣٣٥)'); }
+runItem('gold_sweep.mjs', ['--video', video, '--from', String((arg('--gold-from') ?? '3')), '--to', String((arg('--gold-to') ?? '8'))], 'Underline Sweep على الكلمة الذهبية (قرار ٣٣٦)');
+runItem('defocus_stab.mjs', ['--video', video, '--window', String((arg('--window') ?? '20'))], 'Defocus Snap وثبات الكاميرا (قرار ٣٣٨)');
 { const qs = arg('--quote-start');
   if (!qs) skip('كارت الاقتباس: خلفية غير مصمتة وكابشن مخفي (قرار ٣٣٩)', 'NOT_APPLICABLE — مفيش --quote-start');
   else runItem('quotecard.mjs', ['--video', video, '--start', String(qs), '--end', String(arg('--quote-end', String(Number(qs) + 5)))], 'كارت الاقتباس: خلفية غير مصمتة وكابشن مخفي (قرار ٣٣٩)'); }
