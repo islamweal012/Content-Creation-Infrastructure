@@ -2818,14 +2818,32 @@
    "decision_ref": null,
    "frames_checked": null,
    "status": "active"
+  },
+  {
+   "rule_id": "ERR-V-42",
+   "group": "الفيديو والرندرة",
+   "title": "WARN تكرار مقبول — البصمة بتقيس ضد حلقة غير منشورة",
+   "pattern": {
+    "kind": "gate_item",
+    "gate": "WARN التكرار (٧–١٢) مقبول لو الحلقة المرجعية مش منشورة — يتكتب السبب في التقرير ومش يتغير الشوت"
+   },
+   "severity": "ARCHIVE",
+   "source": "Library/errors.md#V/42",
+   "date": "٢٠ ديسمبر ٢٠٢٦",
+   "example": "نسختا تيك توك وفيسبوك لماستر «الأيام البيض»: WARN تكرار بمسافة ١٠ ضد شوت في v17e عند ٨٫٣ ث. v17e عمره ما اتنشر، فالجمهور مش شايفه — مفيش تكرار في نظر حد. استثناء قبله main ٢٠ ديسمبر ٢٠٢٦، ٩:٥١ ص.",
+   "check": "qa/gate.mjs — WARN ٧–١٢ محتاج فحص بصري؛ الاستثناء: المرجع غير منشور = يتسجل في التقرير ومش يتغير الشوت",
+   "family": "duplicate_shot",
+   "decision_ref": null,
+   "frames_checked": null,
+   "status": "accepted"
   }
  ],
  "counts": {
-  "total": 166,
+  "total": 167,
   "by_severity": {
    "BLOCK": 143,
    "VOID": 12,
-   "ARCHIVE": 11
+   "ARCHIVE": 12
   },
   "by_family": {
    "manual": 67,
@@ -2838,7 +2856,7 @@
    "source_citation": 5,
    "gate_item": 24,
    "safe_area": 1,
-   "duplicate_shot": 5,
+   "duplicate_shot": 6,
    "black_frames": 1,
    "end_card_len": 4,
    "publish_ops": 4,
