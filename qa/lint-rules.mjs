@@ -9,6 +9,7 @@ import { readChecklist, groupSegment } from './lib/checklist.mjs';
 const ROOT = process.cwd();
 const CENTRAL = 'Library/superseded-decisions.json';
 const LEDGER = 'qa/failure_ledger.json';
+const pathDebt = [];
 const CHECKLIST = 'Library/checklist.md';
 const RULES = 'RULES/production-rules.md';
 const GROUPS = ['المحتوى والشرع', 'النص والكابشن', 'الفيديو والرندرة', 'الصوت',
@@ -218,6 +219,33 @@ for (const f of mdFiles(path.join(ROOT, 'Library'))) {
 }
 
 warn.forEach((w) => console.warn('  ! ' + w));
+// حارس المسارات (قرار ٣٦١ — اتكررت ٤ مرات): ملف معروف في مكان غلط
+const KNOWN_DEBT = new Set(['Library/log-181-240.md', 'qa/decisions-log.md', 'library/production-master-blueprint.md']);
+const WRONG_PATH = [
+  [/^Library\/production-rules\.md$/, 'RULES/production-rules.md'],
+  [/^qa\/decisions-log\.md$/, 'Library/decisions-log.md'],
+  [/^Library\/log-181-240\.md$/, 'Library/decisions/ (مش هنا)'],
+  [/^Library\/templates\/.*\.mjs$/, 'qa/'],
+];
+{
+  const walk = (dir, out = []) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (e.name === '.git' || e.name === 'node_modules') continue;
+      const q = path.join(dir, e.name);
+      if (e.isDirectory()) walk(q, out); else out.push(q.replace(/^\.\//, ''));
+    }
+    return out;
+  };
+  for (const f of walk('.')) {
+    for (const [re, right] of WRONG_PATH) {
+      if (!re.test(f)) continue;
+      if (KNOWN_DEBT.has(f)) { pathDebt.push(f); continue; }
+      errs.push(`ملف في مسار مش متوقع: ${f} — مكانه الصح ${right}`);
+    }
+  }
+}
+if (pathDebt.length) console.log(`  ⚠ دين تنظيف (stubs معروفة، مش خطأ): ${pathDebt.join(' · ')}`);
+
 if (errs.length) {
   console.error(`✗ lint-rules: ${errs.length} مشكلة`);
   errs.forEach((e) => console.error('  - ' + e));

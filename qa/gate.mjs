@@ -701,15 +701,19 @@ runItem('defocus_stab.mjs', ['--video', video, '--window', String((arg('--window
   else runItem('burned_text.mjs', ['--video', video, '--from', String(bf), '--to', String(bt ?? bf)], 'نص محروق مكشوف من المصدر (قرار ٣٦٣)'); }
 { const cf = arg('--caption-from'), ct = arg('--caption-to');
   if (cf === null || ct === null) skip('الباند فاضي وقت كلام منطوق (قرار ٣٦٣)', 'NOT_APPLICABLE — مفيش --caption-from/--caption-to');
-  else runItem('band_empty.mjs', ['--video', video, '--from', String(cf), '--to', String(ct)], 'الباند فاضي وقت كلام منطوق (قرار ٣٦٣)'); }
+  else runItem('band_empty_full.mjs', ['--video', video, '--from', String(cf), '--to', String(ct)], 'الباند فاضي وقت كلام منطوق — كل فريم (قرار ٣٦٣)'); }
 { const bt = Number(arg('--band-top') ?? 1248);
   const cardY = Number(arg('--card-y') ?? 229), logoBottom = Number(arg('--logo-bottom') ?? 209);
   const overlap = cardY < logoBottom;
   add(!overlap, 'صفر تداخل بين كارت الشيخ واللوجو (قرار ٣٦٣)', `كارت y=${cardY} · حافة اللوجو ${logoBottom} · الفاصل ${cardY - logoBottom}px`); }
 runItem('band_edge.mjs', ['--video', video, '--frame', String((arg('--safe-frame') ?? '100'))], 'نوع الباند: تدرّج مش بلوك مصمت (قرار ٣٦٣)');
 { const vr = arg('--visual-review');
+  // الصيغة: reviewer=<اسم>; at=<تاريخ/وقت>; sha=<بصمة الفيديو المراجع> — مين راجع وامتى وعلى أي نسخة
+  const parts = Object.fromEntries(String(vr ?? '').split(';').map((x) => x.split('=').map((t) => t.trim())).filter((kv) => kv.length === 2));
+  const missing = ['reviewer', 'at', 'sha'].filter((k) => !parts[k]);
   if (!vr) add(false, 'مراجعة بصرية مسجّلة على كل ثانية (قرار ٣٦٣)', 'مفيش --visual-review — التسليم مرفوض حتى لو كل البنود خضرا');
-  else add(true, 'مراجعة بصرية مسجّلة على كل ثانية (قرار ٣٦٣)', String(vr).slice(0, 120)); }
+  else if (missing.length) add(false, 'مراجعة بصرية مسجّلة على كل ثانية (قرار ٣٦٣)', `ناقص: ${missing.join(' · ')} — الصيغة: reviewer=<اسم>; at=<وقت>; sha=<بصمة>`);
+  else add(true, 'مراجعة بصرية مسجّلة على كل ثانية (قرار ٣٦٣)', `${parts.reviewer} · ${parts.at} · sha ${String(parts.sha).slice(0, 12)}`); }
 
 let fails = 0;
 for (const r of rows) {
