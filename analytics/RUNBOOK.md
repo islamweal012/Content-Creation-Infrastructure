@@ -62,3 +62,15 @@ node analytics/fetch.mjs --key-file <المسار> --dry-run   # يشوف من �
 - `fetch.mjs` (YouTube Data API بالمفتاح من الخزنة) **لسه محلي** زي ما هو — المفتاح مايتخزنش على القرص.
 
 **اللي لسه يدوي:** تصدير «Viewed vs Swiped Away» من Studio كل أسبوع → `analytics/import.mjs` (شوف `README-studio-export.md`).
+
+---
+
+## جدول تصدير Studio اليدوي — «Viewed vs Swiped Away»
+
+| البند | التفصيل |
+| --- | --- |
+| **الدورية** | تصدير واحد **كل أسبوع، يوم الجمعة قبل التشغيل التلقائي** (الـworkflow بيشتغل ١٢:٠٠ القاهرة) — عشان رقم Studio يدخل السجل قبل ما المستشار يطلع تقريره الأسبوعي. |
+| **الأعمدة اللي `import.mjs` بيقراها** | `Video` (بتربط الحلقة أوتوماتيك من `analytics/episodes.json`) · `Views` · `Engaged views` · `Shown in feed` · `Viewed (vs. swiped away)` · `Average percentage viewed` · `Average view duration` · `Watch time (hours)`. |
+| **الأعمدة اللي بيرفضها أو بيتخطاها** | `Video title` · `Video publish time` · `Duration` (مدة الفيديو مش وقت مشاهدة) — وبيطبعها في «أعمدة اتجاهلت». أي عمود مش في القاموس بيتخطى **ومش بيتخمن**؛ لو محتاجه: `--map '{"اسم العمود":"views"}'`. فيديو مش مربوط بحلقة = **رفض صريح**. |
+| **الوجهة** | `ANALYTICS_PUBLISH` افتراضيًا **`none`** (مفيش كتابة في الريبو). `commit` و`artifact` **للريبو الخاص بس** — الريبو العام بيخلي الأرقام واللوجز علنية. |
+| **قاعدة ثابتة** | **`Viewed vs Swiped Away` مش موجود في أي API من يوتيوب — Studio فقط.** الـAPI بيدي `engagedViews ÷ views` كبديل معلن، والاحتفاظ الكامل من منحنى الـ١٠٠ نقطة. |
