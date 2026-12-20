@@ -60,7 +60,7 @@ class FacesRule(unittest.TestCase):
     def test_err_c_10_allows_faces(self):
         row = ledger_row('ERR-C-10')
         self.assertIsNotNone(row, 'ERR-C-10 مش موجود في الليدجر')
-        self.assertEqual(row['status'], 'active')
+        self.assertEqual(row.get('status', 'active'), 'active')
         text = ' '.join(str(row.get(k, '')) for k in ('rule', 'example', 'title'))
         self.assertIn('مسموح', text)
         self.assertTrue('وش ست' in text or 'الملامح' in text)
@@ -73,7 +73,7 @@ class FacesRule(unittest.TestCase):
     def test_no_active_face_ban(self):
         led = json.loads(read('qa/failure_ledger.json'))
         for row in led['rows']:
-            if row['status'] != 'active':
+            if row.get('status', 'active') != 'active':
                 continue
             text = ' '.join(str(row.get(k, '')) for k in ('rule', 'example', 'title'))
             if re.search(r'ممنوع[^.]{0,20}(الوشوش|الوجوه|وش ست)', text):
@@ -100,7 +100,7 @@ class NarratorHookRule(unittest.TestCase):
         """ERR-A-20 اتحسم ١٩ ديسمبر على صيغة ٢٨٨: المنع على > ٧ ثواني بس."""
         row = ledger_row('ERR-A-20')
         self.assertIsNotNone(row)
-        self.assertEqual(row['status'], 'active')
+        self.assertEqual(row.get('status', 'active'), 'active')
         ref = en(str(row.get('decision_ref', '')))
         self.assertIn('288', ref)
         self.assertTrue(ref.startswith('قرار 288'), ref)
@@ -156,7 +156,7 @@ class HadithSourcesRule(unittest.TestCase):
     def test_no_active_bukhari_muslim_only(self):
         led = json.loads(read('qa/failure_ledger.json'))
         for row in led['rows']:
-            if row['status'] != 'active':
+            if row.get('status', 'active') != 'active':
                 continue
             text = ' '.join(str(row.get(k, '')) for k in ('rule', 'example', 'title'))
             if re.search(r'(البخاري ومسلم فقط|الصحيحين فقط)', text):
