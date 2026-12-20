@@ -4,6 +4,7 @@
 // كل بند بيطبع: PASS|FAIL <اسم البند> <الرقم> — وأي FAIL = exit 1.
 import fs from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
+import path from 'node:path';
 
 const args = process.argv.slice(2);
 const arg = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
@@ -584,6 +585,42 @@ try {
       ? `أقل mean ${low.mean.toFixed(1)} (p99 ${low.p99}) @${low.i}s · فجوات ${gaps.length}${gaps.length ? ' عند ' + gaps.slice(0, 4).map((o) => o.i + 's').join(',') : ''} · كادر غامق بمحتوى ${dark.length} · المنطقة: وسط ٦٠٪ بدون لوجو/كابشن`
       : 'مفيش قياس');
 } catch (e) { add(false, 'شاشة سودة', 'خطأ: ' + e.message.slice(0, 100)); }
+
+
+// ── ١٥) السكربتات الإلزامية الستة (قرار ٣٢١) ────────────────────────────
+// كل واحد بيتربط بالـERR بتاعه. البنود اللي محتاجة مدخلات نصية بتتخطى (SKIP) لو المدخل مش موجود.
+const runScript = (file, args) => {
+  try {
+    const out = execFileSync('node', [path.join(path.dirname(new URL(import.meta.url).pathname), file), ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    return { code: 0, out: out.trim() };
+  } catch (e) { return { code: e.status === undefined ? 1 : e.status, out: ((e.stdout || '') + (e.stderr || '')).trim() }; }
+};
+const cardStart = endcardT !== null ? endcardT : Math.max(0, dur - 6);
+// ERR-I-15 — كارت النهاية (لوجو · خلفية · سطر الوعد)
+{ const r = runScript('endcard_check.mjs', ['--video', video, '--start', String(cardStart)]);
+  add(r.code === 0, 'كارت النهاية: خلفية/لوجو/سطر الوعد (ERR-I-15)', r.out.split('\n').slice(-2).join(' · ').slice(0, 300)); }
+// ERR-V-41/44/46/47 — أزرار المنصات
+{ const r = runScript('buttons.mjs', ['--video', video, '--endcard-start', String(cardStart)]);
+  add(r.code === 0, 'أزرار المنصات: فئة اللون + مستطيل الزرار (ERR-V-41/44/46/47)', r.out.split('\n').slice(-2).join(' · ').slice(0, 300)); }
+// ERR-V-43 — الأرقام العربية-الهندية (لو فيه كابشن)
+{ const capFiles = (arg('--caption') || '').split(',').filter(Boolean);
+  if (!capFiles.length) add(true, 'الأرقام العربية-الهندية (ERR-V-43)', 'SKIP — مفيش كابشن');
+  else { const r = runScript('digits.mjs', ['--file', capFiles[0]]);
+    add(r.code === 0, 'الأرقام العربية-الهندية مع استثناء التواريخ (ERR-V-43)', r.out.split('\n').slice(-1)[0].slice(0, 200)); } }
+// ERR-A-26 — التفريغ (إلزامي لو فيه سكريبت وتفريغ)
+{ const sc = arg('--script'), tr = arg('--transcript');
+  if (!sc || !tr) add(true, 'تفريغ الصوت مقابل النص (ERR-A-26)', 'SKIP — مفيش --script/--transcript');
+  else { const r = runScript('transcript_check.mjs', ['--script', sc, '--transcript', tr]);
+    add(r.code === 0, 'تفريغ الصوت مقابل النص (ERR-A-26)', r.out.split('\n').slice(-1)[0].slice(0, 200)); } }
+// قرار ٣١٤ — الهوك الخاطف
+{ const hook = arg('--hook-text');
+  if (!hook) add(true, 'الهوك الخاطف في أول ثانيتين (قرار ٣١٤)', 'SKIP — مفيش --hook-text');
+  else { const r = runScript('hook-gate.mjs', ['--video', video, '--hook-text', hook]);
+    add(r.code === 0, 'الهوك الخاطف في أول ثانيتين (قرار ٣١٤)', r.out.split('\n').slice(-2).join(' · ').slice(0, 300)); } }
+// قرار ٢٦٢ — المنطقة الآمنة (آخر بيكسل كابشن ≤ ١٦٣٢)
+{ const fr = arg('--safe-frame', '100');
+  const r = runScript('safe_area.mjs', ['--video', video, '--frame', String(fr)]);
+  add(r.code === 0, 'المنطقة الآمنة: آخر بيكسل كابشن ≤ ١٦٣٢ (قرار ٢٦٢)', r.out.split('\n').slice(-1)[0].slice(0, 200)); }
 
 let fails = 0;
 for (const r of rows) {
