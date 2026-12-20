@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "generator": "tts/prepare-egyptian.mjs",
+  "lexicon": {
+    "path": "Library/egyptian-lexicon.json",
+    "version": "1.0",
+    "dialect": "ar-EG-Cairo"
+  },
+  "display_text": "إنت عارف لما تكون مضغوط من كل حاجة، ومش لاقي حد يسمعك؟ متقلقش، ده مش آخر الطريق. اللي في إيدك إنك تسيبها لربنا سبحانه وتعالى، وتبدأ من جديد.",
+  "tts_text": "إِنْتَ عارف لما تكون مَضْغُوطْ من كل حَاجَة، ومش لاقي حد يسمعك؟ مَتِقْلَقْشْ، دَه مِشْ آخر الطريق. اللي فِي إِيدَكْ إنك تسيبها لربنا سبحانه وتعالى، وتبدأ من جديد.",
+  "tts_text_gemini": "إِنْتَ عارف لما تكون مَضْغُوطْ من كل حَاجَة، <short pause> ومش لاقي حد يسمعك؟ <short pause> مَتِقْلَقْشْ، <short pause> دَه مِشْ آخر الطريق. <short pause> اللي فِي إِيدَكْ إنك تسيبها لربنا سبحانه وتعالى، <short pause> وتبدأ من جديد.",
+  "segments": [
+    {
+      "index": 0,
+      "kind": "colloquial",
+      "text": "إِنْتَ عارف لما تكون مَضْغُوطْ من كل حَاجَة،",
+      "pause_after_ms": 180
+    },
+    {
+      "index": 1,
+      "kind": "colloquial",
+      "text": "ومش لاقي حد يسمعك؟",
+      "pause_after_ms": 260
+    },
+    {
+      "index": 2,
+      "kind": "colloquial",
+      "text": "مَتِقْلَقْشْ،",
+      "pause_after_ms": 180
+    },
+    {
+      "index": 3,
+      "kind": "colloquial",
+      "text": "دَه مِشْ آخر الطريق.",
+      "pause_after_ms": 260
+    },
+    {
+      "index": 4,
+      "kind": "colloquial",
+      "text": "اللي فِي إِيدَكْ إنك تسيبها لربنا سبحانه وتعالى،",
+      "pause_after_ms": 180
+    },
+    {
+      "index": 5,
+      "kind": "colloquial",
+      "text": "وتبدأ من جديد.",
+      "pause_after_ms": 0
+    }
+  ],
+  "stats": {
+    "chars_display": 140,
+    "chars_tts": 162,
+    "segments": 6,
+    "quoted_spans": 0,
+    "protected_words": 0,
+    "phrase_replacements": 1,
+    "word_replacements": 6,
+    "pauses_ms": 1060
+  }
+}
