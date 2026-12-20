@@ -1,7 +1,7 @@
 {
   "purpose": "جدول حالة الأدوات الحيّ — boot.mjs بيقراه ويطبعه. الحالة تتكتب من فحص فعلي مش من ذاكرة، وأي أداة ما اتفحصتش في الجلسة تتكتب «غير متحقق».",
-  "checked_at": "2026-12-20T20:56+02:00",
-  "checked_by": "وكيل الوحدة ١ (SEO) — فحص شبكة فعلي، من غير متصفح",
+  "checked_at": "2026-12-20T20:59:54+02:00",
+  "checked_by": "task agent — صوت العامية (بريف ٢٠ ديسمبر ١٢:٤٥)",
   "tools": [
     {
       "name": "vidIQ",
@@ -132,6 +132,96 @@
       "notes": "الكود بيفصل Trends لوحده وبيكمّل بالـautocomplete · أي رقم ناقص مسجل في failures مش متجمّل · تشغيل Trends مرة في اليوم كفاية",
       "verified_by": "تشغيل حقيقي ٢٠ ديسمبر ٢٠٢٦، ٨:٥٠–٨:٥٦ م",
       "next_check": "2026-12-21"
+    },
+    {
+      "name": "tts-voice-profile",
+      "status": "شغال",
+      "access": "ملف على القرص: tts/voice-profile.json",
+      "last_checked": "2026-12-20T20:59:54+02:00",
+      "evidence": "الصوت المعتمد Sadaltager + نص الـinstructions الرسمي ١٦٨٥ حرف (مطابق حرفيًا لبريف اسلام) + القاموس Library/egyptian-lexicon.json v1.0 (٨٨ كلمة + ١٦ عبارة + ٣٠ كلمة محمية)",
+      "notes": "التنفيذ عبر أداة المنصة speak (main فقط). أمر tts في gemini-api-cli ممنوع (قرار ٢٩٢).",
+      "verified_by": "task agent — فحص قرص + قراءة الملفات",
+      "next_check": "2026-12-27"
+    },
+    {
+      "name": "tts-prepare-egyptian",
+      "status": "شغال",
+      "access": "ملف على القرص: tts/prepare-egyptian.mjs",
+      "last_checked": "2026-12-20T20:59:54+02:00",
+      "evidence": "اتشغّل على فقرة الاختبار ١٥ ث: ٧ مقاطع · ١٣٦٠ms وقفات · ٥ استبدالات · display_text ما اتلمسش",
+      "notes": "نظام المسارين: display_text للسكرين وtts_text للمحرك. أي كلمة غلط تتضاف في القاموس.",
+      "verified_by": "task agent — تشغيل فعلي",
+      "next_check": "2026-12-27"
+    },
+    {
+      "name": "tts-humanize-audio",
+      "status": "شغال",
+      "access": "ملف على القرص: tts/humanize-audio.mjs",
+      "last_checked": "2026-12-20T20:59:54+02:00",
+      "evidence": "اتشغّل على عينة Edge: −١٤٫٠٧ LUFS · −١٫٥٢ dBTP · ١٦٫٠٦ث→١٤٫٩١ث بعد تقصير السكتات · room tone −٥٥dB · صفر موسيقى",
+      "notes": "سلسلة FFmpeg: high-pass ٨٠ · دفء ٢١٠ · حضور ٢٫٨ك · de-esser · كومبريشن soft-knee · ماستر −١٤/−١٫٥",
+      "verified_by": "task agent — تشغيل فعلي وقياس",
+      "next_check": "2026-12-27"
+    },
+    {
+      "name": "edge-tts",
+      "status": "شغال (جزئي)",
+      "access": "مكتبة بايثون محلية — بدون مفتاح",
+      "last_checked": "2026-12-20T20:59:54+02:00",
+      "evidence": "ar-EG-SalmaNeural اشتغل وطلع ١٦٫٠٦ ث. ar-EG-ShakirNeural: ConnectionClosedBeforeAudio من الشبكة دي.",
+      "notes": "مجاني بدون مفتاح · مفيش استنساخ · للإشارة والمقارنة مش للماستر الرسمي",
+      "verified_by": "task agent — تشغيل فعلي",
+      "next_check": "2026-12-27"
+    },
+    {
+      "name": "elevenlabs",
+      "status": "غير متحقق",
+      "access": "API — محتاج ELEVENLABS_API_KEY",
+      "last_checked": null,
+      "evidence": "مفيش مفتاح في البيئة، ومفيش عينة مصرية اتسمعت",
+      "notes": "IVC من ١٠ ثواني · Free ١٠ آلاف حرف/شهر (بدون IVC) · Starter ٦$/شهر · Creator ٢٢$/شهر",
+      "verified_by": "لسه ما اتفحصتش — محتاج مفتاح من اسلام",
+      "next_check": "2026-12-27"
+    },
+    {
+      "name": "minimax-speech",
+      "status": "غير متحقق",
+      "access": "API — محتاج MINIMAX_API_KEY + MINIMAX_GROUP_ID",
+      "last_checked": null,
+      "evidence": "مفيش مفتاح · العربية المصرية مش مؤكدة في قائمة اللغات المنشورة",
+      "notes": "٠٫٠٦$/١٠٠٠ حرف Turbo · ٠٫١٠ HD · استنساخ ١٫٥٠$",
+      "verified_by": "لسه ما اتفحصتش",
+      "next_check": "2026-12-27"
+    },
+    {
+      "name": "fish-audio",
+      "status": "غير متحقق",
+      "access": "API — محتاج FISH_AUDIO_API_KEY",
+      "last_checked": null,
+      "evidence": "مفيش مفتاح · جودة العامية المصرية مش متأكد منها",
+      "notes": "Free ٨٠٠٠ كردت/شهر (~٧ دقايق) · Plus ١٥$/شهر",
+      "verified_by": "لسه ما اتفحصتش",
+      "next_check": "2026-12-27"
+    },
+    {
+      "name": "azure-speech",
+      "status": "غير متحقق",
+      "access": "API — محتاج مفتاح Azure",
+      "last_checked": null,
+      "evidence": "مفيش مفتاح",
+      "notes": "F0: ٥٠٠ ألف حرف Neural/شهر · ١٥$/مليون حرف · أصوات ar-EG موجودة · مفيش استنساخ ذاتي",
+      "verified_by": "لسه ما اتفحصتش",
+      "next_check": "2026-12-27"
+    },
+    {
+      "name": "habibi-tts",
+      "status": "غير متحقق",
+      "access": "مفتوح المصدر MIT — محتاج تثبيت وGPU",
+      "last_checked": null,
+      "evidence": "مفيش تثبيت محلي",
+      "notes": "نموذج عربي موحّد فيه لهجة EGY · استنساخ zero-shot من عينة",
+      "verified_by": "لسه ما اتفحصتش",
+      "next_check": "2026-12-27"
     }
   ],
   "verified_by": "حافظ المكتبة",
