@@ -1,0 +1,232 @@
+{
+ "_purpose": "مسودة ربط فيديو يوتيوب → كود الحلقة. الفاضي هو المطلوب تأكيده. مفيش تخمين: أي فيديو مش هنا بيتخطى في السحب.",
+ "_schema": {
+  "videoId": "كود الحلقة (مثال v17f)"
+ },
+ "videos": {
+  "5kdPvo7pNkA": {
+   "episode": "",
+   "title": "صيام رجب: الأيام البيض ٢٢ و٢٣ و٢٤ ديسمبر (١٣–١٥ رجب) | أجر صيام الدهر",
+   "published_at": "2026-12-20T17:18:45Z",
+   "views": 0,
+   "duration_sec": null
+  },
+  "AuI7fs73AWw": {
+   "episode": "",
+   "title": "الصدقة مش بتنقص المال… بتزود بركة.",
+   "published_at": "2026-12-19T05:00:11Z",
+   "views": 5,
+   "duration_sec": null
+  },
+  "c7V0H7y9kN4": {
+   "episode": "",
+   "title": "أذكار الجمعة | خير يوم طلعت عليه الشمس — وساعة الدعاء فيه",
+   "published_at": "2026-12-18T05:00:30Z",
+   "views": 12,
+   "duration_sec": null
+  },
+  "kPmdQdCzKK4": {
+   "episode": "",
+   "title": "خبّأ خمسًا في خمس | أحمد العربي: ٥ حاجات خبّأها الله في ٥… وكلها حواليك",
+   "published_at": "2026-12-17T04:59:07Z",
+   "views": 29,
+   "duration_sec": null
+  },
+  "ACENmvFZcOM": {
+   "episode": "",
+   "title": "غض البصر — النظرة الأولى مش عليك، والتانية عليك | زاد في دقيقة",
+   "published_at": "2026-12-16T18:30:38Z",
+   "views": 8,
+   "duration_sec": null
+  },
+  "I5C4GOEOHL4": {
+   "episode": "",
+   "title": "ممكن تصوم يوم كامل وميبقاش ليك منه حاجة",
+   "published_at": "2026-12-15T17:00:35Z",
+   "views": 9,
+   "duration_sec": null
+  },
+  "f5ioDeRmdJU": {
+   "episode": "",
+   "title": "الكلمة بتوجع أكتر من الذنب نفسه | التعيير",
+   "published_at": "2026-12-15T05:00:21Z",
+   "views": 3,
+   "duration_sec": null
+  },
+  "_jgttCs4_h0": {
+   "episode": "",
+   "title": "تسبيح فاطمة قبل النوم | سُبْحَانَ اللَّهِ ٣٣ وَالْحَمْدُ لِلَّهِ ٣٣ وَاللَّهُ أَكْبَرُ ٣٤",
+   "published_at": "2026-12-14T17:30:09Z",
+   "views": 16,
+   "duration_sec": null
+  },
+  "9yfpI9CYOrU": {
+   "episode": "",
+   "title": "سيد الاستغفار | أقوى صيغة استغفار علّمها النبي ﷺ",
+   "published_at": "2026-12-14T04:00:18Z",
+   "views": 6,
+   "duration_sec": null
+  },
+  "2wzvQ4kt4mQ": {
+   "episode": "",
+   "title": "ذكر دخول البيت | كلمتين تقولهم أول ما تفتح بابك",
+   "published_at": "2026-12-13T17:30:33Z",
+   "views": 2,
+   "duration_sec": null
+  },
+  "h-8_1ltc1eE": {
+   "episode": "",
+   "title": "أذكار الصباح | كلمتين لو قلتهما ٣ مرات، مفيش حاجة تقدر تضرك",
+   "published_at": "2026-12-13T04:00:11Z",
+   "views": 10,
+   "duration_sec": null
+  },
+  "uIUwuK11b_c": {
+   "episode": "",
+   "title": "حقيقتك بتبان لما تقفل باب أوضتك وتفضل لوحدك، ساعتها بس تعرف مين انت.",
+   "published_at": "2026-12-12T17:30:26Z",
+   "views": 4,
+   "duration_sec": null
+  },
+  "qi0ll5PNKXM": {
+   "episode": "",
+   "title": "الصحبة اللي بتقعد معاها بتسيب فيك أثر من غير ما تحس",
+   "published_at": "2026-12-11T17:41:49Z",
+   "views": 25,
+   "duration_sec": null
+  },
+  "U8IQ94-p3yo": {
+   "episode": "",
+   "title": "الثقة في البيت بتتكسر في لحظة.. وبترجع بأفعال مش بكلام",
+   "published_at": "2026-12-10T12:05:46Z",
+   "views": 14,
+   "duration_sec": null
+  },
+  "GUK4x_hA6Fk": {
+   "episode": "",
+   "title": "ليه الذنب في رجب أعظم؟",
+   "published_at": "2026-12-10T11:28:48Z",
+   "views": 26,
+   "duration_sec": null
+  },
+  "XKlB2EtUVr0": {
+   "episode": "",
+   "title": "مين بيشرب من قلبك؟",
+   "published_at": "2026-12-09T17:57:47Z",
+   "views": 8,
+   "duration_sec": null
+  },
+  "IMHyynBc7V4": {
+   "episode": "",
+   "title": "٣ أذكار تحفظك قبل الفجر",
+   "published_at": "2026-12-07T04:30:29Z",
+   "views": 1095,
+   "duration_sec": null
+  },
+  "9j2SjNq-ntU": {
+   "episode": "",
+   "title": "الصلاة على النبي ﷺ | صلاة واحدة منك، وعشر من ربنا عليك",
+   "published_at": "2026-12-06T17:00:30Z",
+   "views": 24,
+   "duration_sec": null
+  },
+  "0BzMmHWiUWg": {
+   "episode": "",
+   "title": "أذكار المساء | اللهم بك أمسينا وبك أصبحنا وبك نحيا وبك نموت وإليك المصير",
+   "published_at": "2026-12-05T17:30:36Z",
+   "views": 16,
+   "duration_sec": null
+  },
+  "59mkfFW3rl0": {
+   "episode": "",
+   "title": "أذكار الصباح | اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور",
+   "published_at": "2026-12-05T05:00:16Z",
+   "views": 140,
+   "duration_sec": null
+  },
+  "iys8ptVad4c": {
+   "episode": "",
+   "title": "«قد يكونُ التأخيرُ مصلحةً، والاستعجالُ مضرّة.»",
+   "published_at": "2026-12-04T08:41:26Z",
+   "views": 32,
+   "duration_sec": null
+  },
+  "p0B41sgW1iI": {
+   "episode": "",
+   "title": "إبليس دارسك من زمان… دارس عيوبك وانت ماتعرفش عنه حاجة.",
+   "published_at": "2026-12-03T21:00:39Z",
+   "views": 14,
+   "duration_sec": null
+  },
+  "5TDLJiYs_Bw": {
+   "episode": "",
+   "title": "الذِّكْرُ يُقَوِّي بَدَنَكَ وَيُزِيلُ عَنْكَ التَّعَبَ وَالْعَنَاءَ.",
+   "published_at": "2026-12-03T19:26:05Z",
+   "views": 24,
+   "duration_sec": null
+  },
+  "AnoDJo_cGmY": {
+   "episode": "",
+   "title": "غلام صغير هزم ملكًا جبارًا بكلمة واحدة... إزاي ده كله حصل؟ 🔥",
+   "published_at": "2026-12-03T18:00:25Z",
+   "views": 35,
+   "duration_sec": null
+  },
+  "KbsQhYY8kO8": {
+   "episode": "",
+   "title": "تسبيح فاطمة | إيه الذكر اللي خير من خادم؟",
+   "published_at": "2026-12-03T13:00:22Z",
+   "views": 12,
+   "duration_sec": null
+  },
+  "UnTMSOM7_Zc": {
+   "episode": "",
+   "title": "يَا ابْنَ آدَمَ، إِنَّكَ مَا دَعَوْتَنِي وَرَجَوْتَنِي غَفَرْتُ لَكَ عَلَى مَا كَانَ مِنْك",
+   "published_at": "2026-12-03T07:15:20Z",
+   "views": 113,
+   "duration_sec": null
+  },
+  "n-y9q3spzIM": {
+   "episode": "",
+   "title": "مِنْ أَحْوَالِ السَّلَفِ مَعَ اللَّيْلِ. #زاد_في_دقيقة",
+   "published_at": "2026-12-02T21:51:29Z",
+   "views": 13,
+   "duration_sec": null
+  },
+  "tIUKjip95mQ": {
+   "episode": "",
+   "title": "صَلَاةٌ وَاحِدَةٌ بِخُشُوعٍ تَقْلِبُ لَكَ الْمَوَازِينَ. #زاد_في_دقيقة",
+   "published_at": "2026-12-02T19:58:30Z",
+   "views": 326,
+   "duration_sec": null
+  },
+  "hQ2wLq_5oeg": {
+   "episode": "",
+   "title": "صيام الخميس | الصيام والقرآن يشفعان للعبد يوم القيامة #زاد_في_دقيقة",
+   "published_at": "2026-12-02T17:57:27Z",
+   "views": 745,
+   "duration_sec": null
+  },
+  "to9bks9uVAg": {
+   "episode": "",
+   "title": "حُسْنُ الظَّنِّ بِاللَّه... تتوقع ربنا يعاملك إزاي؟ الشيخ أحمد العربي يحكي حديث الغلام الل",
+   "published_at": "2026-12-02T05:00:24Z",
+   "views": 1516,
+   "duration_sec": null
+  },
+  "FDrT6bGGLg4": {
+   "episode": "",
+   "title": "تسبيح علّمه النبي ﷺ لفاطمة، وقال إنه خير لها من خادم: سبحان الله ٣٣، والحمد لله ٣٣، والله ",
+   "published_at": "2026-12-01T18:00:13Z",
+   "views": 1256,
+   "duration_sec": null
+  },
+  "SeCe2KvO_qM": {
+   "episode": "",
+   "title": "التَّوْبَة مِنَ الذُّنُوب تبدأ من هنا 🤍 لذة الذنب بتخلص... والندم بيفضل؟ كلام الشيخ أحمد ",
+   "published_at": "2026-12-01T05:00:02Z",
+   "views": 1342,
+   "duration_sec": null
+  }
+ }
+}
