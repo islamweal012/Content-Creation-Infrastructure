@@ -118,14 +118,52 @@ try {
 // ٥) ارتفاع حبر الكابشن على عيّنة فريمات
 try {
   const w = vs.width || 1080, h = vs.height || 1920;
-  const bandTop = Math.round(h * (1400 / 1920));
-  const bandH = Math.round(h * (300 / 1920));
+  let bandTop, bandH, bandSrc;
+  {
+    const cbArg = arg('--caption-band'), asArg = arg('--ass');
+    if (asArg && fs.existsSync(asArg)) {
+      const at = fs.readFileSync(asArg, 'utf8');
+      const mRes = at.match(/PlayResY:\s*(\d+)/i);
+      const playY = mRes ? Number(mRes[1]) : h;
+      const sc2 = h / (playY || h);
+      const styleBlock = at.split(/^\[/m).find((b) => /^V4\+?\s*Styles\]/i.test(b)) || '';
+      const fmtLine = (styleBlock.match(/^Format:\s*(.+)$/im) || [])[1] || '';
+      const cols = fmtLine.split(',').map((s) => s.trim().toLowerCase());
+      let align = 2, marginV = 0, fsize = 60;
+      for (const line of styleBlock.split('\n')) {
+        if (!line.startsWith('Style:')) continue;
+        const f = line.slice(6).split(',');
+        const gv = (k) => (cols.indexOf(k) >= 0 ? Number(f[cols.indexOf(k)]) : NaN);
+        if (!isNaN(gv('alignment'))) align = gv('alignment');
+        if (!isNaN(gv('marginv'))) marginV = gv('marginv');
+        if (!isNaN(gv('fontsize'))) fsize = gv('fontsize');
+        break;
+      }
+      const inkH = Math.max(20, Math.round(fsize * 1.6 * sc2));
+      if (align >= 7) bandTop = Math.round(marginV * sc2);
+      else if (align >= 4) bandTop = Math.round(h / 2 - inkH / 2);
+      else bandTop = Math.round(h - marginV * sc2 - inkH);
+      bandTop = Math.max(0, Math.min(h - 40, bandTop));
+      bandH = Math.min(inkH, h - bandTop);
+      bandSrc = 'من ASS (Alignment ' + align + ' · MarginV ' + marginV + ' · Fontsize ' + fsize + ' · PlayResY ' + playY + ')';
+    } else if (cbArg) {
+      const p2 = String(cbArg).split(',').map(Number);
+      bandTop = Math.max(0, Math.min(h - 40, p2[0] || 0));
+      bandH = Math.max(20, Math.min(h - bandTop, (p2[1] || (bandTop + 100)) - bandTop));
+      bandSrc = 'من --caption-band (باند خارجي)';
+    } else {
+      bandTop = Math.round(h * (1400 / 1920));
+      bandH = Math.round(h * (300 / 1920));
+      bandSrc = 'افتراضي في الكود 1400–1700 (مش من ASS)';
+    }
+    if (bandSrc.indexOf('من ASS') !== 0) warn('باند حبر الكابشن', bandSrc + ' — الباند مش مشتق من ملف الـASS');
+  }
   const samples = [0.2, 0.35, 0.5, 0.65, 0.8].map((p) => p * dur);
   const heights = samples.map((t) => {
     try { return inkHeight(grayFrame(video, t, w, bandH, bandTop, bandH), w, bandH); } catch { return 0; }
   });
   const mx = Math.max(...heights);
-  add(mx >= 55, 'ارتفاع حبر الكابشن (px)', heights.join(' / ') + ` · أقصى ${mx}`);
+  add(mx >= 55, 'ارتفاع حبر الكابشن (px)', heights.join(' / ') + ` · أقصى ${mx}` + ' · باند ' + bandTop + '–' + (bandTop + bandH) + ' · ' + bandSrc);
 } catch (e) { add(false, 'حبر الكابشن', 'خطأ: ' + e.message); }
 
 // ٦) الهاشتاجات + ٧) أرقام الحديث
@@ -589,17 +627,7 @@ endcardT = cardStart;
 
 // قرار ٣٢٩ — النقلات والشوت الثابت · ٣٣٢ — RTL والكلمة الذهبية · ٣٣٧/٣٥٠ — ﷺ · ٣٤٨ — التغطية · كولد أوبن
 { const _a = ['--video', video, '--max-shot', String((arg('--max-shot') ?? '7'))];
-  let sf = arg('--speaker-from'), st = arg('--speaker-to');
-  if (sf === null || st === null) {
-    try {
-      const lp2 = arg('--layers');
-      if (lp2 && fs.existsSync(lp2)) {
-        const L2 = JSON.parse(fs.readFileSync(lp2, 'utf8'));
-        const sp2 = Array.isArray(L2.sheikh_spans) ? L2.sheikh_spans : [];
-        if (sp2.length) { sf = Number(sp2[0][0]); st = Number(sp2[0][1]); if (sp2.length > 1) warn('إعفاء المتكلم (قرار ٣٦٨)', sp2.length + ' فترات شيخ — cuts.mjs بياخد فترة واحدة، اتعملت الأولى (' + sp2[0][0] + '→' + sp2[0][1] + ')'); }
-      }
-    } catch {}
-  }
+  const sf = arg('--speaker-from'), st = arg('--speaker-to');
   if (sf !== null && st !== null) _a.push('--speaker-from', String(sf), '--speaker-to', String(st));
   runItem('cuts.mjs', _a, 'النقلات وأطول شوت ثابت — المتكلم معفى (قراري ٣٢٩ و٣٦٨)'); }
 runItem('coldopen.mjs', ['--video', video, '--silence', String((arg('--silence') ?? '-40'))], 'كولد أوبن: صفر صمت عند 0.000 (٣٢٥/٣٣١/٣٤٨)');
