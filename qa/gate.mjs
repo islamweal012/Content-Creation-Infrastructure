@@ -589,7 +589,17 @@ endcardT = cardStart;
 
 // قرار ٣٢٩ — النقلات والشوت الثابت · ٣٣٢ — RTL والكلمة الذهبية · ٣٣٧/٣٥٠ — ﷺ · ٣٤٨ — التغطية · كولد أوبن
 { const _a = ['--video', video, '--max-shot', String((arg('--max-shot') ?? '7'))];
-  const sf = arg('--speaker-from'), st = arg('--speaker-to');
+  let sf = arg('--speaker-from'), st = arg('--speaker-to');
+  if (sf === null || st === null) {
+    try {
+      const lp2 = arg('--layers');
+      if (lp2 && fs.existsSync(lp2)) {
+        const L2 = JSON.parse(fs.readFileSync(lp2, 'utf8'));
+        const sp2 = Array.isArray(L2.sheikh_spans) ? L2.sheikh_spans : [];
+        if (sp2.length) { sf = Number(sp2[0][0]); st = Number(sp2[0][1]); if (sp2.length > 1) warn('إعفاء المتكلم (قرار ٣٦٨)', sp2.length + ' فترات شيخ — cuts.mjs بياخد فترة واحدة، اتعملت الأولى (' + sp2[0][0] + '→' + sp2[0][1] + ')'); }
+      }
+    } catch {}
+  }
   if (sf !== null && st !== null) _a.push('--speaker-from', String(sf), '--speaker-to', String(st));
   runItem('cuts.mjs', _a, 'النقلات وأطول شوت ثابت — المتكلم معفى (قراري ٣٢٩ و٣٦٨)'); }
 runItem('coldopen.mjs', ['--video', video, '--silence', String((arg('--silence') ?? '-40'))], 'كولد أوبن: صفر صمت عند 0.000 (٣٢٥/٣٣١/٣٤٨)');
