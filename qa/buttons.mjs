@@ -72,6 +72,8 @@ const cls = CLASSES[platform] || CLASSES.youtube;
 if (!spec) { console.error(`--platform «${platform}» مش معروف (${Object.keys(PLATFORM_SPEC).join('|')})`); process.exit(2); }
 const hex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
 
+// نفس سطر القالب اللي endcard_check بيطبعه — عشان لو اختلفوا يبان فورًا
+console.log(`config: ${cfgSrc || 'مفيش'}${config._template ? ` · قالب: ${config._template} (${config._template_src})` : ''}`);
 const cs = cardStart(video, arg('--auto') !== null ? null : arg('--endcard-start'), config, cls);
 const start = cs.t;
 const dur = duration(video);
