@@ -210,3 +210,66 @@
 | **التنفيذ** | (١) عمود `speaker` في جدول الـ٨ كليبات، والقيمة الافتراضية «غير موثق». (٢) بند `ERR-T-28` في `qa/failure_ledger.json` (BLOCK): كل كارت أو كابشن فيه اسم شيخ لازم صف موثق في الفهرس، وإلا FAIL. |
 | **الحد** | الفحص الآلي الحالي بيغطي **السجل** (اسم من غير صف موثق = FAIL). الشاشة نفسها (الكارت/الكابشن) لسه مراجعة بشرية لحد ما يبقى فيه فاحص بيقرا الاسم من السكربت — وأي سكريبت جديد زي ده محتاج موافقة اسلام (قرار ٣٨٣). |
 | **الدرس** | اسم في سياق حلقة تانية **مش** دليل على اسم في الحلقة دي. الاسم يتأكد من كلام اسلام **في سياق الفيديو نفسه**، وإلا الكارت «الشيخ» بس. |
+
+## الصوت — التسوية بالقياس مش بالسمع (٢١ ديسمبر ٢٠٢٦ · قرار ٣٠٥)
+
+`Video_Automation/audio_master.py` هو المسار الوحيد لتسوية الصوت. ميكس بالسمع ممنوع.
+
+```bash
+python3 Video_Automation/audio_master.py --in mix.m4a --out master.m4a      # مرور قياس + مرور تعديل + تحقق
+python3 Video_Automation/audio_master.py --verify master.m4a                # قياس ملف بس
+```
+
+- الهدف: **−١٤٫٠ LUFS ±٠٫٣** · **TP ≤ −١٫٥ dBTP** · LRA ١١ · 48kHz.
+- المرور التاني بـ`linear=true` (تعديل خطي، مش ضغط ديناميكي) بالقيم المقاسة في المرور الأول.
+- أي مخرج بره الهدف → **exit 1** والرسالة «ممنوع التسليم».
+- الباني `build_final.py` بينادي السكربت ده بعد الميكس (دالة `master_audio`)، ولو السكربت مش موجود بيرفض الرندر بدل ما يطلّع صوت غير مقيس.
+- قياس حقيقي ٢١ ديسمبر: ميكس −٢٢٫٠ LUFS → −١٤٫٠ · ميكس −٨٫٥ LUFS وTP +٤٫٥ → −١٤٫٠ وTP −١٫٥.
+
+## توقيت الكلمات — Groq هو المصدر (قرارات ٢٣١ · ٣٥٢ · ٣٨٧)
+
+`qa/transcribe_groq.mjs` بيطلّع التفريغ + SRT + ASS من صوت الحلقة، والكابشن ميتكتبش بتوقيت بالإيد.
+
+```bash
+node qa/transcribe_groq.mjs --audio ep.wav --out ep.transcript.json --srt ep.srt --ass ep.ass
+node qa/caption_match.mjs --transcript ep.transcript.json --captions ep.srt      # بند ٥٦
+node qa/caption_order.mjs --video final.mp4 --ass ep.ass --band 1248:1632         # بند ٥٥
+```
+
+- **قبل أي رندر**: البندين لازم يعدّوا.
+- احتياطي `faster-whisper` المحلي بس لو Groq عطل (شبكة/سيرفر) — مش اختيار.
+- التفريغ بيسجّل SHA-256 للصوت اللي اتحوّل، فأي تفريغ قديم يبقى لاغي لما الصوت يتغير.
+- Groq بيرجّع كلمات متداخلة (٢٧ من ١٢٥ في حلقة حقيقية) — السكربت بيقصّر النهايات على بداية اللي بعدها ويسيب البدايات زي ما هي (قرار ٣٨٧).
+- كل كلمة في ASS لازم عليها تاج لون صريح، وإلا `caption_order` بيحسب موضع الكلمة الذهبية غلط.
+- **ممنوع حرق كابشن Cairo Black بـlibass/drawtext** (قرار ٣٨٦) — المربعات الفاضية مش خطأ عرض.
+
+## السجل الموحّد — Hash Invalidation (HARNESS أولوية ١ · قرار ٣٨١)
+
+`qa/harness.mjs` + `Library/episodes-registry.json`: الحلقة = ملف نهائي + SHA-256 + بصمات المدخلات المستهلكة.
+
+```bash
+node qa/harness.mjs --register --episode "اسم الحلقة" --final master.mp4 \
+  --input audio=voice.wav --input captions=caps.ass --input settings=ep.json
+node qa/harness.mjs --report --episode "اسم الحلقة" --kind gate --file gate-report.json
+node qa/harness.mjs --check --episode "اسم الحلقة" --input audio=voice.wav --input captions=caps.ass
+node qa/harness.mjs --list
+
+# بوابة ما قبل الرندر: بند ٥٦ + بند ٥٥ + الجهارة في أمر واحد — أي FAIL = الرندر متوقف
+node qa/harness.mjs --pre-render --video final.mp4 --ass caps.ass \
+  --transcript ep.transcript.json --captions ep.srt --band 1248:1632
+```
+
+- التقرير مربوط ببصمة **الملفات المستهلكة بس** — مش بالمكتبة كلها.
+- أي مدخل يتغير → كل تقارير الحلقة تبقى **لاغية تلقائيًا** و`--check` بيرجع exit 1.
+- تغيير ملف في المكتبة مش من مدخلات الحلقة **مش بيلغي** التقرير (اتقاس الاتنين).
+
+## الخطوط — تهيئة إلزامية قبل أي رندر (٢١ ديسمبر ٢٠٢٦ · قرار ٣٨٦)
+
+```bash
+bash /workspace/setup_env.sh        # بيتحقق من SHA الخطوط، يثبتها، ويعمل fc-cache + تحقق حي بالاسم
+fc-match "Cairo:weight=210"         # لازم يرجع Cairo-Black.ttf — لو رجع DejaVu، البيئة مش جاهزة
+```
+
+- الخطوط الأصلية في `Library/fonts/` بالـSHA (ممنوع أي نسخة مشتقة)، ونسخة دائمة في `/workspace/fonts/` عشان تفضل بعد إعادة بناء البيئة.
+- السكربت بيرجع **exit 1** لو خط ناقص أو SHA مختلف أو الخط مش متسجل في fontconfig.
+- `Cairo Black` بيتحمّل بـ**مسار الملف** في PIL (مش بالاسم)، وبـNoto Kufi في أي مسار libass.
