@@ -835,6 +835,50 @@ function assTime(s) {
   }
 }
 
+// ── قرار ٤١٥: ختم الحلقة — أي فيديو من غير ختم مرفوض آليًا
+{
+  const BAND = 'ختم الحلقة (قرار ٤١٥)';
+  const sp = arg('--stamp') ?? video.replace(/\.[^./]+$/, '') + '.stamp.json';
+  const ar2en = (s) => String(s).replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  if (!fs.existsSync(sp)) add(false, BAND, 'مفيش ختم: ' + sp + ' — التسليم مرفوض آليًا');
+  else {
+    try {
+      const S = JSON.parse(fs.readFileSync(sp, 'utf8'));
+      const miss = ['episode', 'head', 'items', 'decisions', 'errors', 'tools_status_sha256'].filter((k) => S[k] === undefined || S[k] === null || S[k] === '');
+      if (miss.length) add(false, BAND, 'الختم ناقص: ' + miss.join(' · '));
+      else {
+        const hr = spawnSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' });
+        const head = (hr.stdout || '').trim();
+        add(String(S.head).trim() === head, BAND + ': HEAD', String(S.head).slice(0, 8) + ' مقابل ' + (head || 'غير متاح').slice(0, 8));
+        let cnt = null;
+        try {
+          const md = fs.readFileSync('Library/counts.md', 'utf8');
+          const grab = (label) => {
+            const line = md.split('\n').find((l) => l.indexOf(label) >= 0);
+            if (!line) return null;
+            const nums = line.match(/[٠-٩]+/g);
+            return nums ? Number(ar2en(nums[nums.length - 1])) : null;
+          };
+          cnt = { items: grab('بنود البوابة السارية'), decisions: grab('القرارات المسجلة'), errors: grab('الأخطاء المسجلة') };
+        } catch { cnt = null; }
+        if (!cnt || cnt.items === null) skip(BAND + ': أرقام counts', 'NOT_APPLICABLE — counts.md مش مقروء من مكان التشغيل');
+        else {
+          const bad = [];
+          if (Number(S.items) !== cnt.items) bad.push('items ' + S.items + '≠' + cnt.items);
+          if (Number(S.decisions) !== cnt.decisions) bad.push('decisions ' + S.decisions + '≠' + cnt.decisions);
+          if (Number(S.errors) !== cnt.errors) bad.push('errors ' + S.errors + '≠' + cnt.errors);
+          add(!bad.length, BAND + ': أرقام counts', bad.length ? bad.join(' · ') : cnt.items + ' · ' + cnt.decisions + ' · ' + cnt.errors);
+        }
+        let ts = '';
+        try { ts = createHash('sha256').update(fs.readFileSync('Library/tools-status.json')).digest('hex'); } catch { ts = ''; }
+        if (!ts) skip(BAND + ': بصمة tools-status', 'NOT_APPLICABLE — Library/tools-status.json مش موجود');
+        else add(ts === String(S.tools_status_sha256), BAND + ': بصمة tools-status', String(S.tools_status_sha256).slice(0, 12) + ' مقابل ' + ts.slice(0, 12));
+        add(String(S.episode).trim().length > 0, BAND + ': رقم الحلقة', String(S.episode));
+      }
+    } catch (e) { add(false, BAND, 'ختم غير صالح: ' + e.message.slice(0, 80)); }
+  }
+}
+
 let fails = 0;
 for (const r of rows) {
   if (!r.ok) fails++;
