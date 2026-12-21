@@ -6,15 +6,15 @@
   "drive": "Library/assets/drive-listing.json"
  },
  "counts": {
-  "assets": 397,
-  "registry_rows": 319,
+  "assets": 441,
+  "registry_rows": 363,
   "drive_files": 169,
   "matched_to_drive": 91,
   "allow": 272,
   "allow_permission": 21,
-  "blocked": 11,
+  "blocked": 55,
   "unindexed": 78,
-  "registry_without_drive": 226
+  "registry_without_drive": 270
  },
  "assets": [
   {
@@ -4200,6 +4200,578 @@
    "resolution": null,
    "basis": "license_read",
    "status": "ALLOW"
+  },
+  {
+   "key": "9db4e6d938fb20741c0a2880936324f2",
+   "md5": "9db4e6d938fb20741c0a2880936324f2",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-02fa01d0.mp4",
+   "aliases": [
+    "video-02fa01d0.mp4"
+   ],
+   "resolution": "540x360",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "1bf5162d0b7a1c97a338f9e98c5558bc",
+   "md5": "1bf5162d0b7a1c97a338f9e98c5558bc",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-0ba68f3c.mp4",
+   "aliases": [
+    "video-0ba68f3c.mp4"
+   ],
+   "resolution": "480x480",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "1bf48b3750fcce8aa8fdbbd21e239b26",
+   "md5": "1bf48b3750fcce8aa8fdbbd21e239b26",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-0ddb5e0f.mp4",
+   "aliases": [
+    "video-0ddb5e0f.mp4"
+   ],
+   "resolution": "720x1280",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "103f13062a7dbdad3645857947046c52",
+   "md5": "103f13062a7dbdad3645857947046c52",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-12cb942b.mp4",
+   "aliases": [
+    "video-12cb942b.mp4"
+   ],
+   "resolution": "360x640",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "50d216a4d929c65bb29f3d0efe362309",
+   "md5": "50d216a4d929c65bb29f3d0efe362309",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-2a329729.mp4",
+   "aliases": [
+    "video-2a329729.mp4"
+   ],
+   "resolution": "480x848",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "80327863fa1798241a3e11090a39153b",
+   "md5": "80327863fa1798241a3e11090a39153b",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-36119e96.mp4",
+   "aliases": [
+    "video-36119e96.mp4"
+   ],
+   "resolution": "360x640",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "709d0edeadf39f3df552a90484a14f35",
+   "md5": "709d0edeadf39f3df552a90484a14f35",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-3d14bf6a.mp4",
+   "aliases": [
+    "video-3d14bf6a.mp4"
+   ],
+   "resolution": "1280x960",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "9300f796c45b8d2cae3e6e7b6b127131",
+   "md5": "9300f796c45b8d2cae3e6e7b6b127131",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-3e7314c1.mp4",
+   "aliases": [
+    "video-3e7314c1.mp4"
+   ],
+   "resolution": "640x360",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "6f4d9c0f6d7f99528dad8f982ef80eb2",
+   "md5": "6f4d9c0f6d7f99528dad8f982ef80eb2",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-3f98f3b3.mp4",
+   "aliases": [
+    "video-3f98f3b3.mp4"
+   ],
+   "resolution": "360x640",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "2dc1618aeff579b2300a5395956ec1db",
+   "md5": "2dc1618aeff579b2300a5395956ec1db",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-40c32531.mp4",
+   "aliases": [
+    "video-40c32531.mp4"
+   ],
+   "resolution": "360x640",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "8b8633eb8c6f67fa37d2867ea7949fa1",
+   "md5": "8b8633eb8c6f67fa37d2867ea7949fa1",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-47eed62a.mp4",
+   "aliases": [
+    "video-47eed62a.mp4"
+   ],
+   "resolution": "368x368",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "c1927c90fb6bf3598d6a176958682555",
+   "md5": "c1927c90fb6bf3598d6a176958682555",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-490bcc14.mp4",
+   "aliases": [
+    "video-490bcc14.mp4"
+   ],
+   "resolution": "1280x644",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "83e95d2a68e9b0a850cd1f05bb769987",
+   "md5": "83e95d2a68e9b0a850cd1f05bb769987",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-49332b98.mp4",
+   "aliases": [
+    "video-49332b98.mp4"
+   ],
+   "resolution": "360x640",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "7098c2f47b1c9a809a86e99ffe061a27",
+   "md5": "7098c2f47b1c9a809a86e99ffe061a27",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-49b3834f.mp4",
+   "aliases": [
+    "video-49b3834f.mp4"
+   ],
+   "resolution": "360x640",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "3f574c6081068ac1ca91e7191095f569",
+   "md5": "3f574c6081068ac1ca91e7191095f569",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-4b8d29bc.mp4",
+   "aliases": [
+    "video-4b8d29bc.mp4"
+   ],
+   "resolution": "360x608",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "4ba6da48f1d568fe3eb38f93659abb36",
+   "md5": "4ba6da48f1d568fe3eb38f93659abb36",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-4d3840d9.mp4",
+   "aliases": [
+    "video-4d3840d9.mp4"
+   ],
+   "resolution": "846x478",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "8f5ad6a6e513c4ee696f9da1d173c1f7",
+   "md5": "8f5ad6a6e513c4ee696f9da1d173c1f7",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-4e3c04db.mp4",
+   "aliases": [
+    "video-4e3c04db.mp4"
+   ],
+   "resolution": "484x360",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "fa828c5a308d9b4b92732dba6b04e865",
+   "md5": "fa828c5a308d9b4b92732dba6b04e865",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-551bd90e.mp4",
+   "aliases": [
+    "video-551bd90e.mp4"
+   ],
+   "resolution": "360x380",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "2ff6bf29ca65a981b2799fc1a883a20a",
+   "md5": "2ff6bf29ca65a981b2799fc1a883a20a",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-59eea5f4.mp4",
+   "aliases": [
+    "video-59eea5f4.mp4"
+   ],
+   "resolution": "1124x480",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "7be0472b08061a626994d72438c31182",
+   "md5": "7be0472b08061a626994d72438c31182",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-5ce77a8f.mp4",
+   "aliases": [
+    "video-5ce77a8f.mp4"
+   ],
+   "resolution": "2160x3840",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "77256f7f66559ce01acef7e12946c7ab",
+   "md5": "77256f7f66559ce01acef7e12946c7ab",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-5d4a0747.mp4",
+   "aliases": [
+    "video-5d4a0747.mp4"
+   ],
+   "resolution": "360x640",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "dbc797f5d421b16ce522597b0e274369",
+   "md5": "dbc797f5d421b16ce522597b0e274369",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-5fb1520e.mp4",
+   "aliases": [
+    "video-5fb1520e.mp4"
+   ],
+   "resolution": "640x360",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "960b05ae5a342200982c73cc282237e4",
+   "md5": "960b05ae5a342200982c73cc282237e4",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-600155eb.mp4",
+   "aliases": [
+    "video-600155eb.mp4"
+   ],
+   "resolution": "480x848",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "9d28483341ceed81246554643864dd6f",
+   "md5": "9d28483341ceed81246554643864dd6f",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-629895da.mp4",
+   "aliases": [
+    "video-629895da.mp4"
+   ],
+   "resolution": "480x360",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "187e63361caa73d635e03690d366b3e5",
+   "md5": "187e63361caa73d635e03690d366b3e5",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-69c3db09.mp4",
+   "aliases": [
+    "video-69c3db09.mp4"
+   ],
+   "resolution": "720x1280",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "5211b3f01f4f144d644781e3d51238d9",
+   "md5": "5211b3f01f4f144d644781e3d51238d9",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-6a985bf4.mp4",
+   "aliases": [
+    "video-6a985bf4.mp4"
+   ],
+   "resolution": "720x1280",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "fb4c12ae88fee56fd0745164ce265352",
+   "md5": "fb4c12ae88fee56fd0745164ce265352",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-6c45a629.mp4",
+   "aliases": [
+    "video-6c45a629.mp4"
+   ],
+   "resolution": "640x480",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "3280f3a401ccf2d7eda72f21c3881efe",
+   "md5": "3280f3a401ccf2d7eda72f21c3881efe",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-6f8f0358.mp4",
+   "aliases": [
+    "video-6f8f0358.mp4"
+   ],
+   "resolution": "576x1024",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "d987ff3402c8a3099da3884e0c30986c",
+   "md5": "d987ff3402c8a3099da3884e0c30986c",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-6ffeeefa.mp4",
+   "aliases": [
+    "video-6ffeeefa.mp4"
+   ],
+   "resolution": "720x1280",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "71b6c4160890a732646e70ea3a36919b",
+   "md5": "71b6c4160890a732646e70ea3a36919b",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-7a5d7758.mp4",
+   "aliases": [
+    "video-7a5d7758.mp4"
+   ],
+   "resolution": "816x464",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "44f8c1bd4938a23cb061b892ae104a8c",
+   "md5": "44f8c1bd4938a23cb061b892ae104a8c",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-7b019ce8.mp4",
+   "aliases": [
+    "video-7b019ce8.mp4"
+   ],
+   "resolution": "720x1280",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "5f2885e1523ee527835b9fa693fc89bd",
+   "md5": "5f2885e1523ee527835b9fa693fc89bd",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-7e71cf1a.mp4",
+   "aliases": [
+    "video-7e71cf1a.mp4"
+   ],
+   "resolution": "360x640",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "fc65e5fcffbe9a59db0729ece4fc0495",
+   "md5": "fc65e5fcffbe9a59db0729ece4fc0495",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-8072b527.mp4",
+   "aliases": [
+    "video-8072b527.mp4"
+   ],
+   "resolution": "720x1280",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "c03434aa7853bdf11b1c52a44afc080c",
+   "md5": "c03434aa7853bdf11b1c52a44afc080c",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-81a409b3.mp4",
+   "aliases": [
+    "video-81a409b3.mp4"
+   ],
+   "resolution": "1280x720",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "e65b5eaea67a8461f4d08e26d9c0a9a0",
+   "md5": "e65b5eaea67a8461f4d08e26d9c0a9a0",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-9c6f48bd.mp4",
+   "aliases": [
+    "video-9c6f48bd.mp4"
+   ],
+   "resolution": "1024x576",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "d0e9062fc8848b81e4a19c10f7b06ebe",
+   "md5": "d0e9062fc8848b81e4a19c10f7b06ebe",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-9db69df9.mp4",
+   "aliases": [
+    "video-9db69df9.mp4"
+   ],
+   "resolution": "720x1280",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "8c52ef7d04d961b01a6b5e2e1066decb",
+   "md5": "8c52ef7d04d961b01a6b5e2e1066decb",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-9f92599a.mp4",
+   "aliases": [
+    "video-9f92599a.mp4"
+   ],
+   "resolution": "428x356",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "d4cd0439196ed958b337c5abb3d8577c",
+   "md5": "d4cd0439196ed958b337c5abb3d8577c",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-c3424eda.mp4",
+   "aliases": [
+    "video-c3424eda.mp4"
+   ],
+   "resolution": "1024x576",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "29325fc6dbe135f208f6a0e86de8a266",
+   "md5": "29325fc6dbe135f208f6a0e86de8a266",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-cb05d7c0.mp4",
+   "aliases": [
+    "video-cb05d7c0.mp4"
+   ],
+   "resolution": "1024x576",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "fcedf9e44db05d8724c0309159c4963a",
+   "md5": "fcedf9e44db05d8724c0309159c4963a",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-d492f5a8.mp4",
+   "aliases": [
+    "video-d492f5a8.mp4"
+   ],
+   "resolution": "720x1280",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "92cc40db3994f79d53de6cfff526a427",
+   "md5": "92cc40db3994f79d53de6cfff526a427",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-d4f568f3.mp4",
+   "aliases": [
+    "video-d4f568f3.mp4"
+   ],
+   "resolution": "480x848",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "99e96744a0830037499226883504f1fc",
+   "md5": "99e96744a0830037499226883504f1fc",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-e70f5908.mp4",
+   "aliases": [
+    "video-e70f5908.mp4"
+   ],
+   "resolution": "480x852",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "e5cfe7da0fd7837c2029ad05ac76288f",
+   "md5": "e5cfe7da0fd7837c2029ad05ac76288f",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-e7e30c26.mp4",
+   "aliases": [
+    "video-e7e30c26.mp4"
+   ],
+   "resolution": "360x640",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
+  },
+  {
+   "key": "b19b7eb88cdfa2e060b7852dfc0a16ee",
+   "md5": "b19b7eb88cdfa2e060b7852dfc0a16ee",
+   "drive_file_id": null,
+   "drive_path": null,
+   "registry_row": "Library/clips/exported/video-f8909b59.mp4",
+   "aliases": [
+    "video-f8909b59.mp4"
+   ],
+   "resolution": "480x512",
+   "basis": "فحص ٣ فريمات ٢١ ديسمبر ٢٠٢٦",
+   "status": "ARCHIVE"
   },
   {
    "key": "drive:1pljXNpbL5OYQb5WTdzIs-yH-UiAmJFTG",
