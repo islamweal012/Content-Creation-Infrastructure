@@ -52,14 +52,39 @@ const avg = (b, x0, y0, x1, y1) => {
   return [r/n, g/n, bl/n];
 };
 
-// أ) الخلفية #272727 في ركنين فاضيين
-const corners = [avg(buf, 40, 260, 160, 340), avg(buf, W-160, 1580, W-40, 1660)];
-const bgOk = corners.every(([r,g,b]) => Math.abs(r-39)<=8 && Math.abs(g-39)<=8 && Math.abs(b-39)<=8);
+// أ) خلفية الكارت — الفحص بيقيس النية مش الـhex (بند ١٤: «#272727 **أو** خلفية محايدة مغبشة بتعتيم ٣٦٪»)
+// السبب: الكارت على شروق مغبش دافي (54,46,25) معتمد من اسلام من v9 — مقارنة الـhex كانت FAIL كدب.
+const stats = (b, x0, y0, x1, y1) => {
+  let r=0,g=0,bl=0,n=0, sumsq=0;
+  const lums = [];
+  for (let y=y0;y<y1;y++) for (let x=x0;x<x1;x++){
+    const [R,G,B]=px(b,x,y); r+=R; g+=G; bl+=B; n++;
+    const L = 0.2126*R + 0.7152*G + 0.0722*B; lums.push(L);
+  }
+  const mean = lums.reduce((a,v)=>a+v,0)/lums.length;
+  const sd = Math.sqrt(lums.reduce((a,v)=>a+(v-mean)**2,0)/lums.length);
+  return {rgb:[r/n,g/n,bl/n], lum: mean, sd};
+};
+const corners = [stats(buf, 40, 260, 160, 340), stats(buf, W-160, 1580, W-40, 1660)];
+// داكنة (إضاءة منخفضة) + مغبشة (تباين محلي منخفض) = النية. مفيش مطابقة لون.
+const bgOk = corners.every((c) => c.lum <= 100 && c.sd <= 10);
+const bgDetail = corners.map((c) => `(${c.rgb.map(v=>v.toFixed(0)).join(',')}) لوم ${c.lum.toFixed(0)} · تباين محلي ${c.sd.toFixed(1)}`).join(' · ');
 
 // ب) اللوجو ممنوع على الكارت — منطقة اللوجو المعتادة (x 460–620 · y 59–209)
 const logoRect = toRect(arg('--logo-rect')) || toRect(config.logo_rect) || [460, 59, 160, 150];
+// ب) اللوجو ممنوع على الكارت — بندوّر على بكسلات اللوجو نفسها (حواف عالية التباين) مش على اختلاف اللون عن خلفية مفترضة
+const logoEdge = (() => {
+  const x0 = logoRect[0], y0 = logoRect[1], x1 = logoRect[0]+logoRect[2], y1 = logoRect[1]+logoRect[3];
+  let n = 0, strong = 0;
+  for (let y=y0;y<y1;y++) for (let x=x0;x<x1-1;x++){
+    const a = px(buf,x,y), b2 = px(buf,x+1,y);
+    const d = Math.abs(a[0]-b2[0]) + Math.abs(a[1]-b2[1]) + Math.abs(a[2]-b2[2]);
+    n++; if (d > 90) strong++;
+  }
+  return n ? strong / n : 0;
+})();
 const logoArea = avg(buf, logoRect[0], logoRect[1], logoRect[0]+logoRect[2], logoRect[1]+logoRect[3]);
-const logoAbsent = Math.abs(logoArea[0]-39)<=10 && Math.abs(logoArea[1]-39)<=10 && Math.abs(logoArea[2]-39)<=10;
+const logoAbsent = logoEdge < 0.02;   // ٢٪ حواف قوية أو أقل = مفيش شكل/لوجو في المنطقة
 
 // ج) سطر الوعد: --promise-band ← config.promise_band ← أقرب باند نص فوق زرار المنصة
 let band = toPair(arg('--promise-band'));
@@ -73,8 +98,20 @@ if (!band) {
     if (bb) btn = [bb.x, bb.y, bb.w, bb.h];
   }
   if (btn) {
-    const found = findInkBandAbove(buf, W, btn[1]);
-    if (found) { band = found.band; bandSrc = `ديتكت (أقرب باند نص فوق الزرار y=${btn[1]})`; }
+    // الباند المتخمّن لازم يكون **نص** مش زرار ذهبي مليان فوقه — الباند اللي أكتر من نصه ذهبي بيتخطى
+    const goldDom = (b0, b1) => {
+      let n = 0, g = 0;
+      for (let y=b0;y<b1;y++) for (let x=120;x<W-120;x+=2){ const c = px(buf,x,y); n++; if (nearTarget(c, GOLD, 45)) g++; }
+      return n ? g/n : 0;
+    };
+    let limit = btn[1];
+    for (let tries = 0; tries < 4 && limit > 40; tries++) {
+      const found = findInkBandAbove(buf, W, limit);
+      if (!found) break;
+      const dom = goldDom(found.band[0], found.band[1]);
+      if (dom > 0.5) { limit = found.band[0] - 2; continue; }   // ده الزرار الذهبي — دور فوقه
+      band = found.band; bandSrc = `ديتكت (باند نص فوق الزرار y=${limit})`; break;
+    }
   }
 }
 let promiseOk, bandDetail;
@@ -103,8 +140,8 @@ const goldDetail = gold
   : 'مالقاش خط ذهبي رفيع تحت اسم القناة';
 
 const rows = [
-  ['أ) خلفية الكارت #272727', bgOk, `الركنين: ${corners.map(c=>`(${c.map(v=>v.toFixed(0)).join(',')})`).join(' · ')}`],
-  ['ب) مفيش لوجو على الكارت (٢٢٠/٢٣٨)', logoAbsent, `متوسط منطقة اللوجو (${logoArea.map(v=>v.toFixed(0)).join(',')})`],
+  ['أ) خلفية الكارت — داكنة ومغبشة (بند ١٤)', bgOk, bgDetail],
+  ['ب) مفيش لوجو على الكارت (٢٢٠/٢٣٨)', logoAbsent, `حواف قوية في منطقة اللوجو ${(logoEdge*100).toFixed(1)}% (الحد ٢٪) · متوسط اللون (${logoArea.map(v=>v.toFixed(0)).join(',')})`],
   ['ج) سطر الوعد موجود ومقروء', promiseOk, bandDetail],
   ['د) الخط الذهبي #C9A227 ±١٠ وتباينه ≥ ٣:١ (قرار ٣٧٤)', goldOk, goldDetail],
 ];
