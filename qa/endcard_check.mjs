@@ -41,6 +41,17 @@ const {config, src: cfgSrc} = loadConfig(video, arg('--endcard-config'));
 const platform = (arg('--platform') || config.platform || 'youtube').toLowerCase();
 const cls = CLASSES[platform] || CLASSES.youtube;
 
+// قاعدة ٣ (أمر main ٢١ ديسمبر ٢٠٢٦): القالب لازم يتسجل بكل بانداته الخمسة من قياس فريم حقيقي.
+// القالب الناقص = FAIL في الإعداد، مش في الفيديو.
+{
+  const need = ['gold_band', 'share_button_band', 'promise_band', 'platform_button_band', 'button_rect'];
+  const missing = need.filter((k) => !config[k]);
+  if (missing.length) {
+    console.error(`FAIL  القالب «${config._template || '؟'}» ناقص: ${missing.join(' · ')} — لازم يتقاس من فريم حقيقي قبل أي فحص`);
+    process.exit(2);
+  }
+}
+
 const cs = cardStart(video, arg('--auto') !== null ? null : arg('--start'), config, cls);
 const t = cs.t + 0.6;
 const {W, H, buf} = grabFrame(video, t);
