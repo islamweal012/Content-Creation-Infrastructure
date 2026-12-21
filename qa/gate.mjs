@@ -742,6 +742,39 @@ function peakOf(file, ss, t2) {
   }
 }
 
+// ── قرار ٤٠٥: ممنوع سطر كابشن فيه كلام مقطعين (حد بين مقطعين جوه نفس السطر)
+function assTime(s) {
+  const m = String(s).trim().match(/^(\d+):(\d+):(\d+(?:\.\d+)?)$/);
+  if (!m) return NaN;
+  return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
+}
+{
+  const asF = arg('--ass'), trF = arg('--transcript');
+  const BAND = 'سطر كابشن فيه كلام مقطعين (قرار ٤٠٥)';
+  if (!asF || !trF) skip(BAND, 'NOT_APPLICABLE — محتاج --ass و--transcript');
+  else if (!fs.existsSync(asF) || !fs.existsSync(trF)) add(false, BAND, 'ملف ناقص: ' + (!fs.existsSync(asF) ? asF : trF));
+  else {
+    try {
+      const T = JSON.parse(fs.readFileSync(trF, 'utf8'));
+      const segs = (T.segments || []).map((s) => ({ start: Number(s.start), end: Number(s.end) })).filter((s) => s.end > s.start);
+      const bounds = segs.slice(1).map((s) => s.start);
+      const bad = [];
+      let linesN = 0;
+      for (const line of fs.readFileSync(asF, 'utf8').split('\n')) {
+        if (!line.startsWith('Dialogue:')) continue;
+        const p = line.slice(9).split(',');
+        if (p.length < 10) continue;
+        const st = assTime(p[1]), en = assTime(p[2]);
+        const text = p.slice(9).join(',').replace(/\{[^}]*\}/g, '').trim();
+        if (!text || !isFinite(st) || !isFinite(en)) continue;
+        linesN++;
+        for (const b of bounds) if (b > st + 0.05 && b < en - 0.05) { bad.push(st.toFixed(2) + '→' + en.toFixed(2) + ' عند ' + b.toFixed(2)); break; }
+      }
+      add(!bad.length, BAND, bad.length ? bad.slice(0, 4).join(' · ') : linesN + ' سطر · ' + bounds.length + ' حد مقطع، مفيش سطر شايل حد');
+    } catch (e) { add(false, BAND, 'خطأ: ' + e.message.slice(0, 80)); }
+  }
+}
+
 let fails = 0;
 for (const r of rows) {
   if (!r.ok) fails++;
