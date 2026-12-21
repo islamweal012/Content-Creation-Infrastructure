@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import {CLASSES, findClassTime, PLATFORM_SPEC, detectPlatform, nearTarget, loadConfig, cardStart as resolveCardStart} from './lib/endcard.mjs';
 
 const args = process.argv.slice(2);
@@ -665,6 +666,81 @@ runItem('registry_sources.mjs', ['--registry', (arg('--registry') ?? 'Library/cl
 { const as = arg('--ass');
   if (!as) skip('ترتيب كلمات السطر متعدد الألوان (فخ libass)', 'NOT_APPLICABLE — مفيش --ass (مش عارفين نص السطر ولا الكلمة الذهبية)');
   else runItem('caption_order.mjs', ['--video', video, '--ass', as, ...(arg('--band') ? ['--band', String(arg('--band'))] : [])], 'ترتيب كلمات السطر متعدد الألوان (فخ libass)'); }
+
+// ── قرار ٤٠٤: بوابة الصوت — التلات طبقات من <master>.layers.json (الباني بيكتبه جنب الماستر)
+function sha256File(f) { return createHash('sha256').update(fs.readFileSync(f)).digest('hex'); }
+function lufsOf(file, ss, t2) {
+  const a = ['-hide_banner', '-nostats'];
+  if (ss !== null) a.push('-ss', String(ss));
+  if (t2 !== null) a.push('-t', String(t2));
+  a.push('-i', file, '-af', 'loudnorm=I=-14:TP=-1:print_format=json', '-f', 'null', '-');
+  const r = spawnSync('ffmpeg', a, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const out = (r.stderr || '') + (r.stdout || '');
+  const m = out.match(/\{[\s\S]*"input_i"[\s\S]*\}/);
+  if (!m) throw new Error('loudnorm مارجعش JSON');
+  return Number(JSON.parse(m[0]).input_i);
+}
+function peakOf(file, ss, t2) {
+  const a = ['-hide_banner', '-nostats'];
+  if (ss !== null) a.push('-ss', String(ss));
+  if (t2 !== null) a.push('-t', String(t2));
+  a.push('-i', file, '-af', 'volumedetect', '-f', 'null', '-');
+  const r = spawnSync('ffmpeg', a, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const out = (r.stderr || '') + (r.stdout || '');
+  const m = out.match(/max_volume:\s*(-?[\d.]+) dB/);
+  return m ? Number(m[1]) : -999;
+}
+{
+  const lp = arg('--layers');
+  const alPath = arg('--allowlist') ?? 'Library/audio/human-voice-allowlist.json';
+  const BAND = 'طبقات الصوت (قرار ٤٠٤)';
+  if (!lp) add(false, BAND + ': layers.json', 'مفيش --layers — الباني لازم يكتب <master>.layers.json جنب الماستر');
+  else if (!fs.existsSync(lp)) add(false, BAND + ': layers.json', 'الملف مش موجود: ' + lp);
+  else {
+    let L = null;
+    try { L = JSON.parse(fs.readFileSync(lp, 'utf8')); } catch (e) { add(false, BAND + ': layers.json', 'JSON غير صالح: ' + e.message.slice(0, 80)); }
+    if (L) {
+      const ms = String(L.master_sha256 ?? '').toLowerCase();
+      let actual = '';
+      try { actual = sha256File(video); } catch { actual = ''; }
+      add(!!ms && ms === actual, BAND + ': master_sha256 يطابق الماستر', ms ? (ms.slice(0, 12) + ' مقابل ' + actual.slice(0, 12)) : 'ناقص');
+      const bg = L.background || {};
+      let allow = [];
+      try { allow = (JSON.parse(fs.readFileSync(alPath, 'utf8')).files || []).map((f) => String(f.sha256 || '').toLowerCase()); } catch { allow = []; }
+      const bgs = String(bg.sha256 ?? '').toLowerCase();
+      add(!!bgs && allow.includes(bgs), BAND + ': الخلفية في allowlist بالـsha256',
+        allow.length ? (bgs ? bgs.slice(0, 12) : 'ناقص') : 'الـallowlist فاضي (' + alPath + ')');
+      const cuts = Array.isArray(L.cuts) ? L.cuts.length : -1;
+      const tr = Array.isArray(L.transitions) ? L.transitions.length : -1;
+      add(cuts >= 0 && tr >= cuts, BAND + ': انتقالات عند كل قطع', 'transitions ' + tr + ' · cuts ' + cuts);
+      const pops = Array.isArray(L.pops) ? L.pops.length : -1;
+      const linesN = Array.isArray(L.lines) ? L.lines.length : (Array.isArray(L.speech_spans) ? L.speech_spans.length : 0);
+      add(pops > 0, BAND + ': pop/tick على بدايات السطور', 'pops ' + pops);
+      if (pops > 0 && linesN > 0 && pops > linesN * 2) warn(BAND + ': pop مش على كل كلمة', 'pops ' + pops + ' · سطور/جمل ' + linesN);
+      if (bgs && bg.path && fs.existsSync(bg.path)) {
+        try { const b = lufsOf(bg.path, null, null); add(Math.abs(b + 38) <= 2, BAND + ': جهارة الخلفية (≈ −٣٨)', b.toFixed(2)); }
+        catch (e) { add(false, BAND + ': جهارة الخلفية (≈ −٣٨)', 'خطأ: ' + e.message.slice(0, 60)); }
+        const sp = Array.isArray(L.speech_spans) ? L.speech_spans : [];
+        if (!sp.length) skip(BAND + ': الخلفية −٤٥ تحت الكلام', 'NOT_APPLICABLE — مفيش speech_spans');
+        else {
+          try { const s0 = sp[0]; const d = Math.min(20, Math.max(3, Number(s0[1] || 0) - Number(s0[0] || 0))); const b = lufsOf(bg.path, s0[0], d); add(b <= -43, BAND + ': الخلفية −٤٥ تحت الكلام (±٢)', b.toFixed(2)); }
+          catch { add(false, BAND + ': الخلفية −٤٥ تحت الكلام (±٢)', 'خطأ قياس'); }
+        }
+        const qz = Array.isArray(L.quran_spans) ? L.quran_spans : [];
+        if (!qz.length) skip(BAND + ': صمت الخلفية عند الآيات', 'NOT_APPLICABLE — مفيش quran_spans');
+        else {
+          const bad = [];
+          for (const q of qz) {
+            const s = Number(q[0] || 0), e = Number(q[1] || 0);
+            const pk = peakOf(bg.path, s, Math.max(0.5, e - s));
+            if (pk > -50) bad.push(s.toFixed(1) + 's→' + pk.toFixed(1) + 'dB');
+          }
+          add(!bad.length, BAND + ': صمت الخلفية عند الآيات', bad.length ? bad.join(' · ') : qz.length + ' آية كلهم صامتين');
+        }
+      } else if (bgs) skip(BAND + ': قياسات الخلفية', 'NOT_APPLICABLE — مفيش background.path متاح');
+    }
+  }
+}
 
 let fails = 0;
 for (const r of rows) {
