@@ -784,7 +784,8 @@ function assTime(s) {
     try {
       const L = JSON.parse(fs.readFileSync(lp, 'utf8'));
       const miss = ['sheikh_spans', 'hook_span', 'endcard_span'].filter((k) => !(k in L));
-      if (miss.length) add(false, BAND, 'ناقص: ' + miss.join(' · '));
+      const SHAPE = { sheikh_spans: '[[start,end],…] بالثواني', hook_span: '[start,end] بالثواني', endcard_span: '[start,end] بالثواني' };
+      if (miss.length) add(false, BAND, 'ناقص في layers.json: ' + miss.map((k) => k + ' = ' + SHAPE[k]).join(' · ') + ' — الحقل إجباري، وغيابه FAIL مش SKIP');
       else {
         const spans = (L.sheikh_spans || []).map((s) => [Number(s[0]), Number(s[1])]);
         const win = [L.hook_span, L.endcard_span].map((s) => [Number(s[0]), Number(s[1])]);
