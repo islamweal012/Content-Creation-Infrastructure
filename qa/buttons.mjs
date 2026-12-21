@@ -50,6 +50,19 @@ if (arg('--selftest') !== null) {
     if (!okB) bad++;
     console.log(`${okB ? 'PASS' : 'FAIL'}  selftest عيّنة الإطار الأبيض — ${(f*100).toFixed(1)}% (المتوقع ≥ ٨٥٪ — الأركان مستثناة)`);
   }
+  // rect(): المصفوفة [x,y,w,h] — ده اللي ضرب فعليًا (كان بيرجع null فيروح على الاكتشاف)
+  {
+    const cases = [
+      ['مصفوفة', toRect([165, 1020, 751, 111]), '165,1020,751,111'],
+      ['نص', toRect('165,1020,751,111'), '165,1020,751,111'],
+      ['كائن', toRect({x: 165, y: 1020, w: 751, h: 111}), '165,1020,751,111'],
+    ];
+    for (const [name, got, want] of cases) {
+      const okR = Array.isArray(got) && got.join(',') === want;
+      if (!okR) bad++;
+      console.log(`${okR ? 'PASS' : 'FAIL'}  selftest rect() — ${name} → ${got ? got.join(',') : 'null'}`);
+    }
+  }
   const d1 = detectPlatform('EP_tt_v3.mp4').platform, d2 = detectPlatform('episode_yt.mp4').platform, d3 = detectPlatform('reels-ig.mp4').platform;
   const dOk = d1 === 'tiktok' && d2 === 'youtube' && d3 === 'instagram';
   if (!dOk) bad++;

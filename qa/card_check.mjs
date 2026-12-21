@@ -3,6 +3,7 @@
 // node qa/card_check.mjs --video f.mp4 [--frame 0] [--card-y 229] [--logo-bottom 209] [--card-top 229] [--card-bottom 309]
 // NOT_APPLICABLE (exit 3): الإطار مفيهوش كارت (مفيش شريط داكن في نطاق الكارت) — مش كل فيديو فيه كارت من الفريم ٠.
 import {execFileSync} from 'node:child_process';
+import {GOLD, GOLD_TOL} from './lib/endcard.mjs';
 const arg = (k, d = null) => { const i = process.argv.indexOf(k); return i > -1 ? process.argv[i + 1] : d; };
 const video = arg('--video'); if (!video) { console.error('لازم --video'); process.exit(2); }
 const frame = Number(arg('--frame') ?? 0);
@@ -23,7 +24,7 @@ if (!present) { console.log(`مش منطبق  — مفيش كارت في الإ�
 let gold = 0;
 for (let y = top; y <= Math.min(bottom, H-1); y++) for (let x = 0; x < W; x++) {
   const [r,g,b] = px(x,y);
-  if (Math.abs(r-201) < 28 && Math.abs(g-162) < 28 && Math.abs(b-39) < 34) gold++;
+  if (Math.abs(r-GOLD[0]) < 28 && Math.abs(g-GOLD[1]) < 28 && Math.abs(b-GOLD[2]) < 34) gold++;
 }
 const goldOk = gold >= 40;
 const ok = !overlap && present;   // الذهبي مؤشر مش إثبات — الحكم على الكلمة نفسها بعين

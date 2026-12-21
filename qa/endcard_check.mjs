@@ -25,7 +25,7 @@ if (arg('--selftest') !== null) {
   ];
   let bad = 0;
   for (const [name, rgb, want] of cases) {
-    const r = goldLineColor(mk(rgb), W, H, {band: [600, 690]});
+    const r = goldLineColor(mk(rgb), W, H, {band: [600, 690]});   // باند اختبار صناعي، مش باند القالب
     const got = !!r && nearTarget(r.color, GOLD, GOLD_TOL);
     const ok = got === want;
     if (!ok) bad++;
@@ -71,7 +71,8 @@ const bgOk = corners.every((c) => c.lum <= 100 && c.sd <= 10);
 const bgDetail = corners.map((c) => `(${c.rgb.map(v=>v.toFixed(0)).join(',')}) لوم ${c.lum.toFixed(0)} · تباين محلي ${c.sd.toFixed(1)}`).join(' · ');
 
 // ب) اللوجو ممنوع على الكارت — منطقة اللوجو المعتادة (x 460–620 · y 59–209)
-const logoRect = toRect(arg('--logo-rect')) || toRect(config.logo_rect) || [460, 59, 160, 150];
+const logoRect = toRect(arg('--logo-rect')) || toRect(config.logo_rect);
+if (!logoRect) { console.error('مفيش logo_rect في إعدادات القالب — مش هخمّن موضع (قرار ٣٧٧)'); process.exit(2); }
 // ب) اللوجو ممنوع على الكارت — بندوّر على بكسلات اللوجو نفسها (حواف عالية التباين) مش على اختلاف اللون عن خلفية مفترضة
 const logoEdge = (() => {
   const x0 = logoRect[0], y0 = logoRect[1], x1 = logoRect[0]+logoRect[2], y1 = logoRect[1]+logoRect[3];
@@ -135,7 +136,8 @@ if (!band) {
 
 // د) الخط الذهبي تحت اسم القناة = #C9A227 ±١٠ (قرار ٣٧٤ · أمر main ٢١ ديسمبر ٢٠٢٦)
 // الموقع (y 600–690) هو اللي يحدد الخط الصح لو في أكتر من خط رفيع — مش العرض.
-const goldBand = (toPair(arg('--gold-band')) || toPair(config.gold_band) || [600, 690]);
+const goldBand = (toPair(arg('--gold-band')) || toPair(config.gold_band));
+if (!goldBand) { console.error('مفيش gold_band في إعدادات القالب — مش هخمّن موضع (قرار ٣٧٧)'); process.exit(2); }
 const goldBgHex = arg('--gold-bg');
 const hexToRgb = (h) => { const s = String(h).replace('#',''); return [0,2,4].map((i) => parseInt(s.slice(i,i+2), 16)); };
 const goldBg = goldBgHex ? hexToRgb(goldBgHex) : null;

@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import path from 'node:path';
-import {CLASSES, findClassTime, PLATFORM_SPEC, PRESSED, PRESSED_TOL, detectPlatform, nearTarget} from './lib/endcard.mjs';
+import {CLASSES, findClassTime, PLATFORM_SPEC, PRESSED, PRESSED_TOL, detectPlatform, nearTarget, loadConfig} from './lib/endcard.mjs';
 
 const args = process.argv.slice(2);
 // فحص ثابت: arg() هنا مابياخدش default — أي arg('--x', ...) بيرجع null وبيوقع ffmpeg
@@ -298,13 +298,16 @@ try {
     facebook: { label: _spec('facebook').label, test: (s) => nearTarget([s.r, s.g, s.b], _spec('facebook').base, _spec('facebook').tol) },
   };
   const cls = BUTTON_CLASSES[platform];
-  const KNOWN_RECT = '220,1150,640,96'; // مقاس الزرار المعروف على قوالب ١٠٨٠×١٩٢٠ (يوتيوب)
+  // مستطيل الزرار من إعدادات القالب — مفيش رقم مكان مكتوب هنا (قرار ٣٧٧)
+  const _cfg = loadConfig(video, arg('--endcard-config')).config;
+  const _r = _cfg.button_rect;
+  const KNOWN_RECT = Array.isArray(_r) ? _r.join(',') : (typeof _r === 'string' ? _r : null);
   let rect = btnRect, rectSrc = '--button-rect';
   if (!rect && platform === 'youtube') {
     const tb = findButtonTime(video);
     const bb = tb === null ? null : redBBox(video, tb);
     if (bb) { rect = `${bb.x},${bb.y},${bb.w},${bb.h}`; rectSrc = `auto (${bb.n}px أحمر @${tb}s)`; }
-    else { rect = KNOWN_RECT; rectSrc = 'افتراضي معروف'; }
+    else if (KNOWN_RECT) { rect = KNOWN_RECT; rectSrc = 'endcard config (button_rect)'; }
   }
   const hex = (r, g, b) => '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
   if (!cls) {
@@ -312,7 +315,7 @@ try {
   } else {
     // ERR-V-46: القوالب كلها ١٠٨٠×١٩٢٠ والزرار في نفس المكان — الأوتو-ديتكت بالأحمر لليوتيوب بس،
     // والباقي بياخد المستطيل المعروف وبيتحقق منه بفئة لونه. لو الفئة غلط = FAIL حقيقي، مش FAIL نقص إعداد.
-    if (!rect) { rect = KNOWN_RECT; rectSrc = 'افتراضي معروف (قالب ١٠٨٠×١٩٢٠)'; }
+    if (!rect && KNOWN_RECT) { rect = KNOWN_RECT; rectSrc = 'endcard config (button_rect)'; }
     if (endcardStart) endcardT = Number(endcardStart);
     const [bx, by, bw, bh] = rect.split(',').map(Number);
     btnRectUsed = { x: bx, y: by, w: bw, h: bh };
