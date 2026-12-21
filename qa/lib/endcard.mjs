@@ -32,6 +32,8 @@ export const PLATFORM_SPEC = {
   youtube:   {base: [255, 23, 0],   tol: 10, border: false, label: 'يوتيوب'},   // #FF1700 — من الكارت المرسوم
   tiktok:    {base: [1, 1, 1],      tol: 10, border: true,  label: 'تيك توك', border_min: 240},
   instagram: {base: [225, 48, 108], tol: 10, border: false, label: 'إنستجرام'},
+  // فيسبوك: موقوف من اسلام ١٦ ديسمبر (مش بينشر دلوقتي) — الرقم من main ٢١ ديسمبر ٢٠٢٦
+  facebook:  {base: [24, 119, 242], tol: 10, border: false, label: 'فيسبوك'},
 };
 
 // النسخة تتعرف من اسم الملف — عشان محدش يقيس زرار تيك توك على أساس يوتيوب
