@@ -725,6 +725,7 @@ runItem('band_edge.mjs', ['--video', video, '--frame', String((arg('--safe-frame
   if (!cl) skip('سلامة الـB-roll: كل لقطة ALLOW بمراجع (قرار ٣٦٥)', 'NOT_APPLICABLE — مفيش --clips');
   else runItem('registry_gate.mjs', ['--clips', cl], 'سلامة الـB-roll: كل لقطة ALLOW بمراجع (قرار ٣٦٥)'); }
 runItem('card_check.mjs', ['--video', video, '--frame', '0'], 'كارت الشيخ من الفريم ٠ وصفر تداخل مع اللوجو (قرار ٣٦٥)');
+runItem('registry_sources.mjs', ['--registry', (arg('--registry') ?? 'Library/clips/registry.csv')], 'كل لقطة جديدة برابط مصدرها وتاريخ تحميلها (قرار ٣٦٩)');
 
 let fails = 0;
 for (const r of rows) {
