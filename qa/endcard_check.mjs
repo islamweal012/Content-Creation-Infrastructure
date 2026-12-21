@@ -12,7 +12,7 @@ if (arg('--selftest') !== null) {
   const W = 1080, H = 1920;
   const mk = (lineRGB) => {
     const b = new Uint8Array(W * H * 3).fill(39); // خلفية #272727
-    for (let y = 700; y < 706; y++) for (let x = 300; x < 780; x++) {
+    for (let y = 630; y < 636; y++) for (let x = 300; x < 780; x++) {   // جوه باند القالب ٦٠٠–٦٩٠
       const i = (y * W + x) * 3; b[i] = lineRGB[0]; b[i + 1] = lineRGB[1]; b[i + 2] = lineRGB[2];
     }
     return b;
