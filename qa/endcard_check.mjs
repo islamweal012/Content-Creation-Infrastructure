@@ -106,11 +106,11 @@ const bgRegions = (() => {
     if (Math.max(il, ir) <= 0.01) return { rects: [left, right], src: label + ' ' + y0 + '–' + y1 + ' · حبر ' + (il * 100).toFixed(1) + '%/' + (ir * 100).toFixed(1) + '% (متحقق على الفريم)' };
     tries.push(label + ' ' + y0 + '–' + y1 + ': حبر ' + (il * 100).toFixed(1) + '%/' + (ir * 100).toFixed(1) + '% (>١٪)');
   }
-  return { rects: [], src: 'SKIP — كل الباندات جوه الكارت فيها حبر، مفيش منطقة خلفية تتقاس (' + tries.join(' · ') + ')' };
+  return { rects: [], fail: true, src: 'FAIL — كل الباندات جوه الكارت فيها حبر (تداخل أو تسريب عناصر في الخلفية) — ' + tries.join(' · ') };
 })();
 const corners = bgRegions.rects.map((r) => stats(buf, r[0], r[1], r[2], r[3]));
 // داكنة (إضاءة منخفضة) + مغبشة (تباين محلي منخفض) = النية. مفيش مطابقة لون.
-const bgOk = corners.length ? corners.every((c) => c.lum <= 100 && c.sd <= 10) : true;
+const bgOk = bgRegions.fail ? false : (corners.length ? corners.every((c) => c.lum <= 100 && c.sd <= 10) : true);
 const bgDetail = corners.length
   ? corners.map((c) => `(${c.rgb.map(v=>v.toFixed(0)).join(',')}) لوم ${c.lum.toFixed(0)} · تباين محلي ${c.sd.toFixed(1)}`).join(' · ') + ' · ' + bgRegions.src
   : bgRegions.src;
@@ -209,8 +209,23 @@ const goldDetail = gold
 // مصدر الإعداد ظاهر دايمًا — عشان لو مش مقروء يبان من أول سطر مش بعد FAIL
 console.log(`config: ${cfgSrc || 'مفيش — مفيش إعدادات قالب، والمواضع هتتخمّن'}${config._template ? ` · قالب: ${config._template} (${config._template_src})` : ''}`);
 
+// ب-٢) منطقة الكابشن العلوية فاضية تمامًا أثناء كارت النهاية (قرار ٤١٦) — FAIL مش SKIP
+const capTop = (() => {
+  const y0 = 40, y1 = Math.min(H - 1, 280);
+  let ink = 0, n = 0;
+  for (let y = y0; y < y1; y++) for (let x = 40; x < W - 40; x++) {
+    const [R, G, B] = px(buf, x, y);
+    if (0.2126 * R + 0.7152 * G + 0.0722 * B > 100) ink++;
+    n++;
+  }
+  return { ratio: n ? ink / n : 0, y0, y1 };
+})();
+const capTopOk = capTop.ratio <= 0.002;
+const capTopDetail = 'حبر في ' + capTop.y0 + '–' + capTop.y1 + ' = ' + (capTop.ratio * 100).toFixed(2) + '% (الحد ٠٫٢٪) — الكابشن لازم يكون مخفي أثناء الكارت (قرار ٤١٦)';
+
 const rows = [
   ['أ) خلفية الكارت — داكنة ومغبشة (بند ١٤)', bgOk, bgDetail],
+  ['أ-٢) منطقة الكابشن العلوية فاضية أثناء الكارت (قرار ٤١٦)', capTopOk, capTopDetail],
   ['ب) مفيش لوجو على الكارت (٢٢٠/٢٣٨)', logoAbsent, `حواف قوية في منطقة اللوجو ${(logoEdge*100).toFixed(1)}% (الحد ٢٪) · متوسط اللون (${logoArea.map(v=>v.toFixed(0)).join(',')})`],
   ['ج) سطر الوعد موجود ومقروء', promiseOk, bandDetail],
   ['د) الخط الذهبي #C9A227 ±١٠ وتباينه ≥ ٣:١ (قرار ٣٧٤)', goldOk, goldDetail],

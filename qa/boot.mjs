@@ -35,6 +35,15 @@ const sortDeep = (v) => Array.isArray(v) ? v.map(sortDeep)
   : (v && typeof v === 'object') ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortDeep(v[k])])) : v;
 const canonHash = (o) => crypto.createHash('sha256').update(JSON.stringify(sortDeep(o))).digest('hex');
 let hardFail = [];
+
+// قرار ٤١٥: المقارنة مع HEAD الريموت الحقيقي على GitHub (ls-remote) — مش مع origin المحلي
+{
+  const localHead = git('rev-parse', 'HEAD');
+  const remoteHead = (() => { const r = git('ls-remote', 'origin', 'HEAD'); return r ? r.split(/\s+/)[0] : ''; })();
+  if (!remoteHead) console.log('HEAD الريموت: غير متحقق (ls-remote فشل — مفيش شبكة؟) — مش دليل على التطابق');
+  else if (remoteHead === localHead) console.log('HEAD الريموت: مطابق (' + remoteHead.slice(0, 8) + ')');
+  else hardFail.push('الكلون المحلي مش عند HEAD الريموت: محلي ' + (localHead || '?').slice(0, 8) + ' · GitHub ' + remoteHead.slice(0, 8) + ' — اعمل git pull قبل أي شغل');
+}
 // الرادار — إلزامي
 try {
   const radarPath = path.join(ROOT, 'Library/sources-radar.json');
