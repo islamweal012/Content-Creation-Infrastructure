@@ -5,6 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {writeFileSync, mkdtempSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {loadConfig} from './lib/endcard.mjs';
 
 const arg = (k, d = null) => {
   const i = process.argv.indexOf(k);
@@ -13,7 +14,13 @@ const arg = (k, d = null) => {
 
 const video = arg('--video');
 const hookText = arg('--hook-text');
-const [bandTop, bandBottom] = (arg('--band', '620,900')).split(',').map(Number);
+// باند الكارت من إعدادات القالب، مش رقم مكتوب في الكود (أمر main ٢١ ديسمبر ٢٠٢٦)
+const {config: hookCfg, src: hookCfgSrc} = loadConfig(video, arg('--endcard-config'));
+const bandArg = arg('--band');
+const cfgBand = hookCfg.hook_band;
+const bandRaw = bandArg || (Array.isArray(cfgBand) ? cfgBand.join(',') : cfgBand) || '620,900';
+const bandSrc = bandArg ? '--band' : (cfgBand ? `endcard config (${hookCfgSrc})` : 'افتراضي في الكود — مش من القالب');
+const [bandTop, bandBottom] = bandRaw.split(',').map(Number);
 if (!video || !hookText) {
   console.error('لازم --video و --hook-text');
   process.exit(2);
@@ -56,7 +63,7 @@ const stddev = Math.sqrt(band.reduce((a, b) => a + (b - mean) ** 2, 0) / band.le
 const checks = [
   ['A) صفر صمت عند 00:00', firstSoundAt !== null && firstSoundAt <= 0.02, (firstSoundAt === null ? `مفيش صوت خاطف خالص في أول ٠.٤ ث (ذروة أول ٢٠ms ${peak20db.toFixed(1)} dBFS) — فشل حقيقي: الفيديو بيبدأ بصمت` : `أول عينة >${SILENCE_DBFS}dBFS عند ${firstSoundAt.toFixed(4)} ث · ذروة أول ٢٠ms ${peak20db.toFixed(1)} dBFS`)],
   ['B) كارت هوك ٤–٦ كلمات', words >= WORDS_MIN && words <= WORDS_MAX, `${words} كلمة`],
-  ['B2) الكارت موجود في الفريم ٠', stddev >= CARD_MIN_STDDEV, `stddev=${stddev.toFixed(1)} · mean=${mean.toFixed(1)}`],
+  ['B2) الكارت موجود في الفريم ٠', stddev >= CARD_MIN_STDDEV, `stddev=${stddev.toFixed(1)} · mean=${mean.toFixed(1)} · باند ${bandTop}–${bandBottom} (${bandSrc})`],
   ['C) حركة في الفريم الأول', diff >= MOTION_MIN, `فرق ف٠→ف١ = ${diff.toFixed(2)} (الحد ${MOTION_MIN})`],
 ];
 

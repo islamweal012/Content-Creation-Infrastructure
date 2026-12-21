@@ -13,14 +13,15 @@ import {arg, CLASSES, duration, cardStart, loadConfig, rect as toRect,
 // --selftest: فحص المنطق من غير فيديو (بند انحدار إلزامي في CI)
 if (arg('--selftest') !== null) {
   const cases = [
-    ['يوتيوب #CC0000', [204,0,0], 'youtube', true],
-    ['يوتيوب #D00808 (جوّه السماحية)', [208,8,8], 'youtube', true],
-    ['يوتيوب #D01414 (برّه السماحية)', [208,20,20], 'youtube', false],
+    ['يوتيوب #FF1700 (الكارت)', [255,23,0], 'youtube', true],
+    ['يوتيوب #F81800 (جوّه السماحية)', [248,18,0], 'youtube', true],
+    ['يوتيوب #CC0000 (المواصفة القديمة)', [204,0,0], 'youtube', false],
     ['يوتيوب #E8C15A (الفاتح القديم)', [232,193,90], 'youtube', false],
     ['تيك توك #010101', [1,1,1], 'tiktok', true],
     ['تيك توك #2A2A2A (رمادي غامق)', [42,42,42], 'tiktok', false],
     ['إنستجرام #E1306C', [225,48,108], 'instagram', true],
-    ['إنستجرام #CC0000 (أحمر يوتيوب)', [204,0,0], 'instagram', false],
+    ['المضغوط #505050', [80,80,80], 'youtube', false],
+    ['إنستجرام #FF1700 (أحمر يوتيوب)', [255,23,0], 'instagram', false],
   ];
   let bad = 0;
   for (const [name, c, plat, want] of cases) {

@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import path from 'node:path';
-import {CLASSES, findClassTime} from './lib/endcard.mjs';
+import {CLASSES, findClassTime, PLATFORM_SPEC, PRESSED, PRESSED_TOL, detectPlatform, nearTarget} from './lib/endcard.mjs';
 
 const args = process.argv.slice(2);
 // فحص ثابت: arg() هنا مابياخدش default — أي arg('--x', ...) بيرجع null وبيوقع ffmpeg
@@ -326,8 +326,10 @@ try {
       ser = redSeries(video, sample, 4); // العيّنة الفاضية جوه الزرار — المستطيل الكامل فيه النص الأبيض فبيغطّي على الأحمر
       // ERR-V-46ب: الحكم على الانتقال (أحمر ← رمادي مستقر لآخر الكارت) مش على مدة ثابتة.
       // المدة الحمراء مدى ١٫٠–١٫٨ ث (المواصفة ١٫٤–١٫٦ والقياس ١٫٣) — القيمة الواحدة كانت بتفشل على ١٫٣.
-      const isRed = (q) => q.r >= 200 && q.g <= 60 && q.b <= 60;
-      const isGray = (q) => { const m = (q.r + q.g + q.b) / 3; return Math.abs(q.r - q.g) <= 10 && Math.abs(q.g - q.b) <= 10 && m >= 35 && m <= 85; };
+      // معيار واحد بس في الريبو: بالِت الكارت من qa/lib/endcard.mjs — مفيش نسخة تانية هنا
+      const _plat = PLATFORM_SPEC[detectPlatform(video).platform || 'youtube'];
+      const isRed = (q) => nearTarget([q.r, q.g, q.b], _plat.base, _plat.tol);
+      const isGray = (q) => nearTarget([q.r, q.g, q.b], PRESSED, PRESSED_TOL);
       let pressIdx = null, redStartT = null;
       pressIdxOut = null;
       for (let i = ser.length - 1; i >= 1; i--) {
@@ -650,7 +652,7 @@ endcardT = cardStart;
 { const r = runScript('endcard_check.mjs', ['--video', video, ...(cardStartAuto ? ['--auto'] : ['--start', String(cardStart)])]);
   add(r.code === 0, 'كارت النهاية: خلفية/لوجو/سطر الوعد (ERR-I-15)', r.out.split('\n').slice(-2).join(' · ').slice(0, 300)); }
 // ERR-V-41/44/46/47 — أزرار المنصات
-{ const r = runScript('buttons.mjs', ['--video', video, ...(cardStartAuto ? ['--auto'] : ['--endcard-start', String(cardStart)])]);
+{ const r = runScript('buttons.mjs', ['--video', video, '--platform', (detectPlatform(video).platform || 'youtube'), ...(cardStartAuto ? ['--auto'] : ['--endcard-start', String(cardStart)])]);
   add(r.code === 0, 'أزرار المنصات: فئة اللون + مستطيل الزرار (ERR-V-41/44/46/47)', r.out.split('\n').slice(-2).join(' · ').slice(0, 300)); }
 // ERR-V-43 — الأرقام العربية-الهندية (لو فيه كابشن)
 { const capFiles = (arg('--caption') || '').split(',').filter(Boolean);
