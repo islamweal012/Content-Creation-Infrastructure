@@ -76,19 +76,37 @@ const stats = (b, x0, y0, x1, y1) => {
   const sd = Math.sqrt(lums.reduce((a,v)=>a+(v-mean)**2,0)/lums.length);
   return {rgb:[r/n,g/n,bl/n], lum: mean, sd};
 };
-// منطقة الخلفية مشتقة من إعداد الكارت (قرار ٣٧٧: مفيش تخمين مواضع) — مش كورنر ثابت في الكود
+// منطقة الخلفية مشتقة من إعداد الكارت + متحقق منها على الفريم نفسه (إذن اسلام ٢٢ ديسمبر)
+// الباند لازم يبقى فاضي فعلًا: أول باند مرشّح حبره ≤ ١٪ جوه المستطيلين، وإلا SKIP.
+const inkRatio = (b, x0, y0, x1, y1) => {
+  let ink = 0, n = 0;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const [R, G, B] = px(b, x, y);
+    if (0.2126 * R + 0.7152 * G + 0.0722 * B > 100) ink++;
+    n++;
+  }
+  return n ? ink / n : 0;
+};
 const bgRegions = (() => {
   const explicit = toRect(arg('--bg-rect'));
-  if (explicit) return { rects: [[explicit[0], explicit[1], explicit[0] + explicit[2], explicit[1] + explicit[3]]], src: 'من --bg-rect' };
+  if (explicit) return { rects: [[explicit[0], explicit[1], explicit[0] + explicit[2], explicit[1] + explicit[3]]], src: 'من --bg-rect (باند خارجي)' };
   const tpl2 = (config.templates && (config.templates[config.default_template] || Object.values(config.templates)[0])) || config;
   if (!tpl2 || !tpl2.gold_band) return { rects: [], src: 'SKIP — مفيش إعداد قالب' };
-  const gb = toPair(tpl2.gold_band), sb = toPair(tpl2.share_button_band), pb = toPair(tpl2.promise_band);
-  const bands = [];
-  if (gb && sb && sb[0] - gb[1] >= 40) bands.push([gb[1] + 8, sb[0] - 8]);
-  else if (sb && pb && pb[0] - sb[1] >= 40) bands.push([sb[1] + 8, pb[0] - 8]);
-  if (!bands.length) return { rects: [], src: 'SKIP — مفيش باند فاضي بين عناصر الكارت (الكارت full-frame أو الباندات متلاصقة)' };
-  const [y0, y1] = bands[0];
-  return { rects: [[40, y0, 160, y1], [W - 160, y0, W - 40, y1]], src: `باند فاضي بين عناصر الكارت ${y0}–${y1} (من إعداد القالب)` };
+  const gb = toPair(tpl2.gold_band), sb = toPair(tpl2.share_button_band), pb = toPair(tpl2.promise_band), kb = toPair(tpl2.platform_button_band);
+  const cands = [];
+  if (gb && sb) cands.push(['بين gold_band وshare_button_band', gb[1] + 8, sb[0] - 8]);
+  if (sb && pb) cands.push(['بين share_button_band وpromise_band', sb[1] + 8, pb[0] - 8]);
+  if (pb && kb) cands.push(['بين promise_band وplatform_button_band', pb[1] + 8, kb[0] - 8]);
+  if (kb) cands.push(['بين platform_button_band وآخر الكارت', kb[1] + 8, H - 20]);
+  const tries = [];
+  for (const [label, y0, y1] of cands) {
+    if (!(y1 - y0 >= 40)) { tries.push(label + ': ' + (y1 - y0) + 'px (<٤٠)'); continue; }
+    const left = [40, y0, 160, y1], right = [W - 160, y0, W - 40, y1];
+    const il = inkRatio(buf, ...left), ir = inkRatio(buf, ...right);
+    if (Math.max(il, ir) <= 0.01) return { rects: [left, right], src: label + ' ' + y0 + '–' + y1 + ' · حبر ' + (il * 100).toFixed(1) + '%/' + (ir * 100).toFixed(1) + '% (متحقق على الفريم)' };
+    tries.push(label + ' ' + y0 + '–' + y1 + ': حبر ' + (il * 100).toFixed(1) + '%/' + (ir * 100).toFixed(1) + '% (>١٪)');
+  }
+  return { rects: [], src: 'SKIP — كل الباندات جوه الكارت فيها حبر، مفيش منطقة خلفية تتقاس (' + tries.join(' · ') + ')' };
 })();
 const corners = bgRegions.rects.map((r) => stats(buf, r[0], r[1], r[2], r[3]));
 // داكنة (إضاءة منخفضة) + مغبشة (تباين محلي منخفض) = النية. مفيش مطابقة لون.
