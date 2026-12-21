@@ -173,5 +173,63 @@ def main():
     (out / 'state.html').write_text(state, encoding='utf-8')
     print('wrote', out / 'library.html', out / 'state.html')
 
+# --- مزامنة صفحات مكتوبة بإيد (٢١ ديسمبر ٢٠٢٦) ---
+# zad/index.html و zad/state.md مش بيتولّدوا من المولّد (بند النشر ٤٥).
+# الرقم اللي فيهم بيتكتب من counts.md هنا — مفيش رقم بيتكتب بالإيد.
+import re as _re
+from pathlib import Path as _Path
+_AR = '٠١٢٣٤٥٦٧٨٩'
+def _ar(n):
+    return ''.join(_AR[int(d)] for d in str(n))
+
+# (ملف، نمط، مجموعات الاستبدال) — كل نمط بيستهدف رقم واحد بس
+PAGE_RULES = [
+    ('zad/index.html', r'(بوابة الفحص \()([٠-٩]+)( بند ساري)', 2, 'items'),
+    ('zad/index.html', r'(وسجل الأخطاء \()([٠-٩]+)(\))', 2, 'errs'),
+    ('zad/index.html', r'(<td>)([٠-٩]+)( بند ساري في [٠-٩]+ مجموعات)', 2, 'items'),
+    ('zad/index.html', r'(<td>الأخطاء المسجلة</td><td>)([٠-٩]+)( في)', 2, 'errs'),
+    ('zad/state.md', r'(بوابة الفحص \()([٠-٩]+)( بند ساري)', 2, 'items'),
+    ('zad/state.md', r'(وسجل الأخطاء \()([٠-٩]+)(:)', 2, 'errs'),
+    ('zad/state.md', r'(\| بنود بوابة المكتبة \| )([٠-٩]+)( بند ساري)', 2, 'items'),
+    ('zad/state.md', r'(\| الأخطاء المسجلة \| )([٠-٩]+)( في)', 2, 'errs'),
+]
+
+def sync_pages(root, items, errs, check=False):
+    """يكتب أرقام العدّاد في الصفحتين المكتوبتين بإيد. check=True: يفشل لو مش مطابق."""
+    root = _Path(root)
+    want = {'items': _ar(items), 'errs': _ar(errs)}
+    changed, drift = [], []
+    for rel, pat, grp, key in PAGE_RULES:
+        f = root / rel
+        if not f.exists():
+            continue
+        txt = f.read_text(encoding='utf-8')
+        def sub(m):
+            if m.group(grp) == want[key]:
+                return m.group(0)
+            drift.append(f'{rel}: {key} = {m.group(grp)} → {want[key]}')
+            return m.group(1) + want[key] + m.group(3)
+        new = _re.sub(pat, sub, txt)
+        if new != txt and not check:
+            f.write_text(new, encoding='utf-8')
+            changed.append(rel)
+    if drift:
+        print(('مطابقة؟ ' if check else 'اتصلحت: ') + ' · '.join(sorted(set(drift))))
+    return drift
+
 if __name__ == '__main__':
+    import sys as _sys
+    argv = _sys.argv[1:]
+    if '--sync-pages' in argv or '--check-pages' in argv:
+        check = '--check-pages' in argv
+        flag = '--check-pages' if check else '--sync-pages'
+        pages_root = _Path(argv[argv.index(flag) + 1])
+        root = _Path(__file__).resolve().parents[2]
+        items, decs, errs, sfx = read_counts(root)
+        d = sync_pages(pages_root, items, errs, check=check)
+        if check and d:
+            print('sync_pages: FAIL — الصفحات فيها أرقام مش من counts.md')
+            _sys.exit(1)
+        print(f'sync_pages: ok — {items} بند · {errs} خطأ')
+        _sys.exit(0)
     main()
