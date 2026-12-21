@@ -30,6 +30,12 @@ const parseCsv = (p) => {
 const norm = (s) => s.replace(/\\/g, '/').replace(/^\.\//, '').trim();
 
 const reg = parseCsv(regPath);
+
+// المصدر: عمود source_url لو موجود، وإلا يتقرأ من reason (توافق رجعي مع السجل القديم).
+// القاعدة (٢١ ديسمبر ٢٠٢٦): كل لقطة لازم رابط مصدر وتاريخ تحميل قابلين للفلترة.
+const URL_RE = /https?:\/\/[^\s،»«,]+/;
+const provUrl = (r) => String(r.source_url || '').trim() || ((String(r.reason || '').match(URL_RE) || [''])[0]);
+const provDate = (r) => String(r.downloaded_at || '').trim() || String(r.date || '').trim();
 const REJECT = new Set(['BLOCK', 'VOID', 'ARCHIVE']);
 const byMd5 = new Map();
 const byName = new Map();
@@ -93,5 +99,15 @@ for (const c of clips) {
     console.error(`BLOCK ${label} — status غير معروف (${r.status || 'فاضي'}) في السجل: ${r.reason || ''}`);
   }
 }
+// تقرير المصدر — مش بوابة: صفوف ALLOW اللي من غير رابط مصدر تتعرض في الآخر كتحذير.
+const allowRows = reg.filter((r) => String(r.status || '').toUpperCase() === 'ALLOW');
+const noProv = allowRows.filter((r) => !provUrl(r));
+const noDate = allowRows.filter((r) => !provDate(r));
+if (noProv.length || noDate.length) {
+  console.error(`allowlist_gate: تنبيه — ${noProv.length} صف ALLOW من غير رابط مصدر و${noDate.length} من غير تاريخ تحميل (مش مانع للرندر)`);
+}
+const headerHasCols = Object.prototype.hasOwnProperty.call(reg[0] || {}, 'source_url');
+console.error(`allowlist_gate: شكل السجل = ${headerHasCols ? 'جديد (source_url/downloaded_at)' : 'قديم (الرابط جوّه reason)'}`);
+
 if (blocked) { console.error(`allowlist_gate: ${blocked} من ${clips.length} كليب ممنوع — الرندر متوقف`); process.exit(1); }
 console.log(`allowlist_gate: ok — ${clips.length} كليب كلهم ALLOW في السجل`);
