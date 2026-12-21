@@ -743,6 +743,9 @@ runItem('band_edge.mjs', ['--video', video, '--frame', String((arg('--safe-frame
   else runItem('registry_gate.mjs', ['--clips', cl], 'سلامة الـB-roll: كل لقطة ALLOW بمراجع (قرار ٣٦٥)'); }
 runItem('card_check.mjs', ['--video', video, '--frame', '0'], 'كارت الشيخ من الفريم ٠ وصفر تداخل مع اللوجو (قرار ٣٦٥)');
 runItem('registry_sources.mjs', ['--registry', (arg('--registry') ?? 'Library/clips/registry.csv')], 'كل لقطة جديدة برابط مصدرها وتاريخ تحميلها (قرار ٣٦٩)');
+{ const as = arg('--ass');
+  if (!as) skip('ترتيب كلمات السطر متعدد الألوان (فخ libass)', 'NOT_APPLICABLE — مفيش --ass (مش عارفين نص السطر ولا الكلمة الذهبية)');
+  else runItem('caption_order.mjs', ['--video', video, '--ass', as, ...(arg('--band') ? ['--band', String(arg('--band'))] : [])], 'ترتيب كلمات السطر متعدد الألوان (فخ libass)'); }
 
 let fails = 0;
 for (const r of rows) {
