@@ -127,19 +127,26 @@ try {
 } catch (e) { add(false, 'حبر الكابشن', 'خطأ: ' + e.message); }
 
 // ٦) الهاشتاجات + ٧) أرقام الحديث
-const caps = captions.slice();
-if (srt && fs.existsSync(srt)) caps.push(srt);
+// ٢١ ديسمبر ٢٠٢٦: الترجمة المنطوقة (--srt) كانت بتتفحص كنص خام، فأرقام الـcue والتوقيتات
+// (00:00:03,380) كانت بتتقرا «أرقام حديث» والهاشتاجات كانت بتطلع ٠ لأنها مش في الكلام المنطوق.
+// الصح: الحوار بس بعد شيل بنية الملف، والهاشتاجات تتفحص على ملف الكابشن (cap.txt) مش على الترجمة.
+const stripSrt = (txt) => txt.split(/\r?\n/)
+  .filter((l) => !/^\s*\d+\s*$/.test(l) && !l.includes('-->') && !/^WEBVTT/.test(l))
+  .join('\n');
+const caps = captions.map((c) => ({file: c, text: fs.readFileSync(c, 'utf8'), srt: false}));
+if (srt && fs.existsSync(srt)) caps.push({file: srt, text: stripSrt(fs.readFileSync(srt, 'utf8')), srt: true});
 if (caps.length) {
   const epName = arg('--name');
-  for (const c of caps) {
-    const t = fs.readFileSync(c, 'utf8');
+  for (const c0 of caps) {
+    const c = c0.file, t = c0.text;
     // ERR-V-52: ممنوع تفحص كابشن حلقة بكابشن حلقة تانية — أقرب ملف عندك مش دليل
     if (epName && !t.includes(epName) && !c.includes(epName)) {
       add(false, `الكابشن (${c.split('/').pop()})`, `الملف مش بتاع الحلقة «${epName}» — الفحص اترفض (ممنوع استخدام أقرب ملف)`);
       continue;
     }
-    const tags = (t.match(/#[^\s#]+/g) || []).length;
-    add(tags === 3, `هاشتاجات (${c.split('/').pop()})`, String(tags));
+    if (c0.srt) skip(`هاشتاجات (${c.split('/').pop()})`, 'الترجمة المنطوقة مالهاش هاشتاجات — الهاشتاجات بتتفحص على ملف الكابشن');
+    else { const tags = (t.match(/#[^\s#]+/g) || []).length;
+      add(tags === 3, `هاشتاجات (${c.split('/').pop()})`, String(tags)); }
     // ERR-V-43: الأرقام العربي-هندي كانت بتفوت (regex لاتيني بس) + لازم التواريخ تستثنى
     const MONTHS = /(يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر|محرم|صفر|ربيع|جمادى|رجب|شعبان|رمضان|شوال|ذو\s?القعدة|ذو\s?الحجة)/;
     const isDate = (str, i, m) => {
