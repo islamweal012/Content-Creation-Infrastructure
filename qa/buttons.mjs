@@ -30,6 +30,26 @@ if (arg('--selftest') !== null) {
     if (!ok) bad++;
     console.log(`${ok ? 'PASS' : 'FAIL'}  selftest ${name} — ${plat} → ${got ? 'مطابق' : 'مرفوض'}`);
   }
+  // اختبار عيّنة الإطار: مستطيل 200×100 بحواف بيضاء ٣px وداخل أسود وأركان مدورة
+  {
+    const Wt = 200, Ht = 100;
+    const bb = new Uint8Array(Wt * Ht * 3);
+    const r = 12;
+    for (let y = 0; y < Ht; y++) for (let x = 0; x < Wt; x++) {
+      const i = (y * Wt + x) * 3;
+      const cornerOut = (x < r && y < r && Math.hypot(x - r, y - r) > r) ||
+                        (x >= Wt - r && y < r && Math.hypot(x - (Wt - r), y - r) > r) ||
+                        (x < r && y >= Ht - r && Math.hypot(x - r, y - (Ht - r)) > r) ||
+                        (x >= Wt - r && y >= Ht - r && Math.hypot(x - (Wt - r), y - (Ht - r)) > r);
+      const edge = !cornerOut && (x < 4 || y < 4 || x >= Wt - 4 || y >= Ht - 4);
+      const v = edge ? 255 : 10;
+      bb[i] = bb[i+1] = bb[i+2] = v;
+    }
+    const f = borderWhiteFraction(bb, Wt, Ht, [0, 0, Wt, Ht], r, 240);
+    const okB = f >= 0.85;   // الأركان المدورة مستثناة — المرجع على الكارت الحقيقي: مستقيم ١٠٠٪ · المحيط الكامل ٨٦٫٦٪
+    if (!okB) bad++;
+    console.log(`${okB ? 'PASS' : 'FAIL'}  selftest عيّنة الإطار الأبيض — ${(f*100).toFixed(1)}% (المتوقع ≥ ٨٥٪ — الأركان مستثناة)`);
+  }
   const d1 = detectPlatform('EP_tt_v3.mp4').platform, d2 = detectPlatform('episode_yt.mp4').platform, d3 = detectPlatform('reels-ig.mp4').platform;
   const dOk = d1 === 'tiktok' && d2 === 'youtube' && d3 === 'instagram';
   if (!dOk) bad++;
@@ -125,17 +145,34 @@ const rows = [
     lastGrey ? `${fmt(lastGrey.c)} @${lastGrey.t.toFixed(2)}s · هضبة ${greyRun.len} عيّنة` : `مالقاش ${hex(PRESSED)}`],
   ['٣) مستطيل الزرار لبند النيون', true, `x ${rect[0]}–${rect[0]+rect[2]} · y ${rect[1]}–${rect[1]+rect[3]} (ERR-V-44) · المصدر: ${rectSrc}`],
 ];
-// تيك توك: الزرار أسود فمحتاج إطار أبيض يتحقق — من غير الإطار الزرار مش موجود بصريًا
+// تيك توك: الزرار أسود فمحتاج إطار أبيض يتحقق.
+// العيّنة **للداخل** (rect+d) — الحلقات اللي كانت بره الزرار كانت بتقع في الخلفية الغامقة فطلع FAIL كدب.
+// والأركان المدورة (radius 30) بتتستثنى: الإطار فيها مش مستقيم.
+function borderWhiteFraction(buf, W, H, rect, radius = 30, minWhite = 240, depth = 3) {
+  const [x0, y0, w, h] = rect;
+  const corners = [[x0 + radius, y0 + radius], [x0 + w - radius, y0 + radius],
+                   [x0 + radius, y0 + h - radius], [x0 + w - radius, y0 + h - radius]];
+  const inCorner = (x, y) => corners.some(([cx, cy]) => Math.hypot(x - cx, y - cy) < radius);
+  let white = 0, tot = 0;
+  const hit = (x, y) => {
+    if (x < 0 || y < 0 || x >= W || y >= H) return;
+    if (inCorner(x, y)) return;
+    const i = (y * W + x) * 3;
+    tot++;
+    if (buf[i] >= minWhite && buf[i+1] >= minWhite && buf[i+2] >= minWhite) white++;
+  };
+  for (let d = 0; d < depth; d++) {
+    for (let x = x0 + d; x < x0 + w - d; x++) { hit(x, y0 + d); hit(x, y0 + h - 1 - d); }
+    for (let y = y0 + d; y < y0 + h - d; y++) { hit(x0 + d, y); hit(x0 + w - 1 - d, y); }
+  }
+  return tot ? white / tot : 0;
+}
+
 if (spec.border && firstRed) {
   const b = execFileSync('ffmpeg', ['-v','error','-ss',String(firstRed.t),'-i',video,'-frames:v','1','-f','rawvideo','-pix_fmt','rgb24','-'], {maxBuffer: 1<<27});
-  let white = 0, tot = 0;
-  const ring = (x, y) => { if (x < 0 || y < 0 || x >= W) return; const i = (y*W+x)*3; tot++; if (b[i] >= spec.border_min && b[i+1] >= spec.border_min && b[i+2] >= spec.border_min) white++; };
-  for (let d = 0; d < 3; d++) {
-    for (let x = rect[0]-d; x < rect[0]+rect[2]+d; x++) { ring(x, rect[1]-d); ring(x, rect[1]+rect[3]+d); }
-    for (let y = rect[1]-d; y < rect[1]+rect[3]+d; y++) { ring(rect[0]-d, y); ring(rect[0]+rect[2]+d, y); }
-  }
-  const frac = tot ? white/tot : 0;
-  rows.push([`٤) إطار أبيض حول زرار تيك توك (≥ ${spec.border_min})`, frac >= 0.5, `${(frac*100).toFixed(0)}% من الإطار أبيض`]);
+  const Hh = Math.round(b.length / (W * 3));
+  const frac = borderWhiteFraction(b, W, Hh, rect, 30, spec.border_min);
+  rows.push([`٤) إطار أبيض حول زرار تيك توك (≥ ${spec.border_min}) — عيّنة للداخل، الأركان المدورة مستثناة`, frac >= 0.85, `${(frac*100).toFixed(1)}% من الإطار المستقبم أبيض`]);
 }
 let fail = 0;
 for (const [n, ok, d] of rows) { if (!ok) fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}  —  ${d}`); }

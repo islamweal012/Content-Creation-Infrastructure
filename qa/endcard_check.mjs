@@ -147,6 +147,9 @@ const goldDetail = gold
   ? `[${gold.color.join(',')}] y=${gold.y}–${gold.y1} · ${gold.width}px عرض · ${gold.rows}px سُمك · تباين ${gold.contrast ? gold.contrast.toFixed(2) : '—'}:1 (الحد ٣:١) · خطوط رفيعة ${gold.thin_groups}${gold.in_band ? ' (اتحدد بالموقع ' + goldBand.join('–') + ')' : ''} · الهدف [${GOLD.join(',')}] ±${GOLD_TOL}`
   : 'مالقاش خط ذهبي رفيع تحت اسم القناة';
 
+// مصدر الإعداد ظاهر دايمًا — عشان لو مش مقروء يبان من أول سطر مش بعد FAIL
+console.log(`config: ${cfgSrc || 'مفيش — مفيش إعدادات قالب، والمواضع هتتخمّن'}`);
+
 const rows = [
   ['أ) خلفية الكارت — داكنة ومغبشة (بند ١٤)', bgOk, bgDetail],
   ['ب) مفيش لوجو على الكارت (٢٢٠/٢٣٨)', logoAbsent, `حواف قوية في منطقة اللوجو ${(logoEdge*100).toFixed(1)}% (الحد ٢٪) · متوسط اللون (${logoArea.map(v=>v.toFixed(0)).join(',')})`],
