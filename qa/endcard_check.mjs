@@ -148,7 +148,7 @@ const goldDetail = gold
   : 'مالقاش خط ذهبي رفيع تحت اسم القناة';
 
 // مصدر الإعداد ظاهر دايمًا — عشان لو مش مقروء يبان من أول سطر مش بعد FAIL
-console.log(`config: ${cfgSrc || 'مفيش — مفيش إعدادات قالب، والمواضع هتتخمّن'}`);
+console.log(`config: ${cfgSrc || 'مفيش — مفيش إعدادات قالب، والمواضع هتتخمّن'}${config._template ? ` · قالب: ${config._template} (${config._template_src})` : ''}`);
 
 const rows = [
   ['أ) خلفية الكارت — داكنة ومغبشة (بند ١٤)', bgOk, bgDetail],
