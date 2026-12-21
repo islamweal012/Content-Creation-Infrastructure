@@ -288,15 +288,17 @@ function hamming(a, b) {
 // ٨) لون الزرار — فئة لكل منصة (ops.md · ERR-V-32 · النشر ٣٢)
 // التوقيت من الفيديو نفسه: آخر فريم أحمر → أول فريم رمادي مستقر. مفيش أي رقم متعلق بالمدة.
 try {
-  const platform = (arg('--platform') || 'youtube').toLowerCase();
-  // فئة لون الزرار **قبل الضغط** لكل منصة — مش أحمر لكل المنصات
-  const CLASSES = {
-    youtube: { label: 'أحمر', test: (s) => s.r >= 200 && s.g <= 40 && s.b <= 40 },
-    tiktok: { label: 'غامق محايد', test: (s) => Math.max(s.r, s.g, s.b) <= 40 && Math.abs(s.r - s.g) <= 20 && Math.abs(s.g - s.b) <= 20 },
-    instagram: { label: 'تدرج دافئ', test: (s) => s.r >= 180 && s.g >= 120 && s.g <= 200 && s.b >= 60 && s.b <= 140 },
-    facebook: { label: 'أزرق', test: (s) => s.b >= 180 && s.r <= 80 },
+  const platform = (arg('--platform') || detectPlatform(video).platform || 'youtube').toLowerCase();
+  // معيار واحد بس في الريبو (قرار ٣٧٦): ألوان المواصفة من qa/lib/endcard.mjs — مفيش نسخة تالتة هنا
+  const _spec = (k) => PLATFORM_SPEC[k];
+  const BUTTON_CLASSES = {
+    youtube: { label: _spec('youtube').label, test: (s) => nearTarget([s.r, s.g, s.b], _spec('youtube').base, _spec('youtube').tol) },
+    tiktok: { label: _spec('tiktok').label, test: (s) => nearTarget([s.r, s.g, s.b], _spec('tiktok').base, _spec('tiktok').tol) },
+    instagram: { label: _spec('instagram').label, test: (s) => nearTarget([s.r, s.g, s.b], _spec('instagram').base, _spec('instagram').tol) },
+    // فيسبوك لسه مش في المواصفة الموحّدة — معيار قديم مؤقت، مكتوب صراحةً إنه استثناء
+    facebook: { label: 'أزرق (استثناء — مش في المواصفة الموحّدة)', test: (s) => s.b >= 180 && s.r <= 80 },
   };
-  const cls = CLASSES[platform];
+  const cls = BUTTON_CLASSES[platform];
   const KNOWN_RECT = '220,1150,640,96'; // مقاس الزرار المعروف على قوالب ١٠٨٠×١٩٢٠ (يوتيوب)
   let rect = btnRect, rectSrc = '--button-rect';
   if (!rect && platform === 'youtube') {
