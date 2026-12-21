@@ -148,6 +148,8 @@ export function grabFrame(file, t) {
 export function rect(v) {
   if (!v) return null;
   if (typeof v === 'string') { const a = v.split(',').map(Number); return a.length === 4 && a.every(Number.isFinite) ? a : null; }
+  // مصفوفة [x,y,w,h] — الشكل اللي بيستخدمه endcard.json (كان بينكسر هنا فيروح على الاكتشاف)
+  if (Array.isArray(v) && v.length === 4 && v.every((x) => Number.isFinite(Number(x)))) return v.map(Number);
   if (typeof v === 'object' && ['x', 'y', 'w', 'h'].every((k) => Number.isFinite(Number(v[k])))) {
     return [Number(v.x), Number(v.y), Number(v.w), Number(v.h)];
   }
