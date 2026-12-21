@@ -76,10 +76,26 @@ const stats = (b, x0, y0, x1, y1) => {
   const sd = Math.sqrt(lums.reduce((a,v)=>a+(v-mean)**2,0)/lums.length);
   return {rgb:[r/n,g/n,bl/n], lum: mean, sd};
 };
-const corners = [stats(buf, 40, 260, 160, 340), stats(buf, W-160, 1580, W-40, 1660)];
+// منطقة الخلفية مشتقة من إعداد الكارت (قرار ٣٧٧: مفيش تخمين مواضع) — مش كورنر ثابت في الكود
+const bgRegions = (() => {
+  const explicit = toRect(arg('--bg-rect'));
+  if (explicit) return { rects: [[explicit[0], explicit[1], explicit[0] + explicit[2], explicit[1] + explicit[3]]], src: 'من --bg-rect' };
+  const tpl2 = (config.templates && (config.templates[config.default_template] || Object.values(config.templates)[0])) || config;
+  if (!tpl2 || !tpl2.gold_band) return { rects: [], src: 'SKIP — مفيش إعداد قالب' };
+  const gb = toPair(tpl2.gold_band), sb = toPair(tpl2.share_button_band), pb = toPair(tpl2.promise_band);
+  const bands = [];
+  if (gb && sb && sb[0] - gb[1] >= 40) bands.push([gb[1] + 8, sb[0] - 8]);
+  else if (sb && pb && pb[0] - sb[1] >= 40) bands.push([sb[1] + 8, pb[0] - 8]);
+  if (!bands.length) return { rects: [], src: 'SKIP — مفيش باند فاضي بين عناصر الكارت (الكارت full-frame أو الباندات متلاصقة)' };
+  const [y0, y1] = bands[0];
+  return { rects: [[40, y0, 160, y1], [W - 160, y0, W - 40, y1]], src: `باند فاضي بين عناصر الكارت ${y0}–${y1} (من إعداد القالب)` };
+})();
+const corners = bgRegions.rects.map((r) => stats(buf, r[0], r[1], r[2], r[3]));
 // داكنة (إضاءة منخفضة) + مغبشة (تباين محلي منخفض) = النية. مفيش مطابقة لون.
-const bgOk = corners.every((c) => c.lum <= 100 && c.sd <= 10);
-const bgDetail = corners.map((c) => `(${c.rgb.map(v=>v.toFixed(0)).join(',')}) لوم ${c.lum.toFixed(0)} · تباين محلي ${c.sd.toFixed(1)}`).join(' · ');
+const bgOk = corners.length ? corners.every((c) => c.lum <= 100 && c.sd <= 10) : true;
+const bgDetail = corners.length
+  ? corners.map((c) => `(${c.rgb.map(v=>v.toFixed(0)).join(',')}) لوم ${c.lum.toFixed(0)} · تباين محلي ${c.sd.toFixed(1)}`).join(' · ') + ' · ' + bgRegions.src
+  : bgRegions.src;
 
 // ب) اللوجو ممنوع على الكارت — منطقة اللوجو المعتادة (x 460–620 · y 59–209)
 const logoRect = toRect(arg('--logo-rect')) || toRect(config.logo_rect);
