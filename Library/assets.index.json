@@ -9,12 +9,12 @@
   "assets": 394,
   "registry_rows": 260,
   "drive_files": 169,
-  "matched_to_drive": 36,
+  "matched_to_drive": 35,
   "allow": 213,
   "allow_permission": 21,
   "blocked": 11,
   "unindexed": 134,
-  "registry_without_drive": 222
+  "registry_without_drive": 223
  },
  "assets": [
   {
@@ -2519,8 +2519,8 @@
   {
    "key": "408c7826600215c5adecd8f6771ef34d",
    "md5": "408c7826600215c5adecd8f6771ef34d",
-   "drive_file_id": "1IsQ6WnzpAWnG-YgAlRAnrXmHS8FAinEa",
-   "drive_path": "مكتبة البناء — زاد في دقيقة/زينة-04-شارع-المدينة-ليلا.mp4",
+   "drive_file_id": null,
+   "drive_path": null,
    "registry_row": "زينة-04-شارع-المدينة-ليلا.mp4",
    "aliases": [
     "زينة-04-شارع-المدينة-ليلا"
