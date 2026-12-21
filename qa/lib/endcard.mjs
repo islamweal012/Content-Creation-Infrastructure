@@ -15,7 +15,8 @@ const REPO = path.resolve(HERE, '..', '..');
 export const CLASSES = {
   youtube:   { label: 'أحمر',          px: (R, G, B) => R > 150 && G < 60 && B < 60 },
   facebook:  { label: 'أزرق',          px: (R, G, B) => B >= 150 && R <= 80 },
-  instagram: { label: 'تدرج دافئ',     px: (R, G, B) => R >= 170 && G >= 110 && B <= 160 && R - B > 60 },
+  // ٢١ ديسمبر ٢٠٢٦: الفئة القديمة (G >= 110) كانت مستحيلة على اللون المعتمد #E1306C = (225,48,108) — G=48.
+  instagram: { label: 'تدرج دافئ',     px: (R, G, B) => R >= 190 && G <= 90 && B >= 60 && B <= 150 && R - B > 80 },
   tiktok:    { label: 'غامق محايد',    px: (R, G, B) => Math.max(R, G, B) <= 40 && Math.abs(R - G) <= 20 && Math.abs(G - B) <= 20 },
 };
 
