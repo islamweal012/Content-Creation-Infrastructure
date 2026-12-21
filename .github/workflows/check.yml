@@ -57,6 +57,12 @@ jobs:
           python -m pip install --quiet pillow imagehash
           python -m unittest discover -s qa/tests -v
 
+      - name: بند انحدار كارت النهاية — الفاحص لازم يرفض الخط الفاتح القديم
+        run: |
+          set -e
+          node qa/endcard_check.mjs --selftest
+          node qa/buttons.mjs --selftest
+
       - name: أرقام الصفحات لازم تطلع من العدّاد (مفيش رقم مكتوب بالإيد)
         run: |
           set -e
