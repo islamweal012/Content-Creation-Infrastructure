@@ -16,7 +16,8 @@ const ASS = arg('--ass');
 const MODEL = arg('--model', 'whisper-large-v3');
 const LANG = arg('--language', 'ar');
 const FALLBACK = arg('--fallback', 'local');
-const MAXW = Number(arg('--max-words', '4'));      // قرار ٣٢٧: تقسيم ٢–٤ كلمات
+const MAXW = Number(arg('--max-words', '4'));
+const OFFSET = Number(arg('--offset', '0'));   // زحزحة كل الكابشن دفعة واحدة (مثال: طول الهوك ٢٫٩٢٠)      // قرار ٣٢٧: تقسيم ٢–٤ كلمات
 const KEYFILE = arg('--key-file', `${process.env.HOME}/.vault/groq-api-key-36f4dc/password`);
 // خط الـASS: Cairo Black ناقصه أشكال Presentation Forms فمسار libass بيرسم مربعات (قرار ٣٨٦)
 // فالحروق على libass بـNoto Kufi · الإنتاج بيسحب الكابشن بـPIL + harfbuzz على Cairo Black
@@ -113,12 +114,18 @@ for (let i = 0; i < words.length; i++) {
 }
 const cued = words;
 
+// ── ٢ج) إزاحة ثابتة: الهوك اللي بيتحط قدام الكلام بيزحزح كل الكابشن بنفس المقدار (--offset 2.920)
+if (OFFSET) {
+  for (const w of words) { w.start = +(w.start + OFFSET).toFixed(3); w.end = +(w.end + OFFSET).toFixed(3); }
+  for (const sg of segments) { sg.start = +(sg.start + OFFSET).toFixed(3); sg.end = +(sg.end + OFFSET).toFixed(3); }
+}
+
 const transcript = {
   source_audio: AUDIO, audio_sha256: audioSha, audio_duration: dur,
   provider: res.provider, model: res.model, language: LANG,
   generated_at: new Date().toISOString(),
   segments, words,
-  normalization: { nudged, shortened },
+  normalization: { nudged, shortened, offset: OFFSET },
   text: words.map((w) => w.w).join(' '),
 };
 fs.writeFileSync(OUT, JSON.stringify(transcript, null, 1) + '\n');
@@ -174,6 +181,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 console.log(`transcribe: ${res.provider}/${res.model} · ${words.length} كلمة · ${segments.length} جملة · ${dur.toFixed(2)}s · آخر كلمة عند ${words[words.length - 1].end.toFixed(2)}s`);
 console.log(`تسوية التداخل: ${nudged} بداية اتزحزحت · ${shortened} نهاية اتقصّرت · مفيش كابشن متداخل`);
+if (OFFSET) console.log(`إزاحة مطبقة: +${OFFSET} ث على كل الكابشن (هوك/مقدمة)`);
 console.log(`الصوت SHA-256: ${audioSha}`);
 if (SRT) console.log(`SRT: ${SRT}`);
 if (ASS) console.log(`ASS: ${ASS} (${lines.length} سطر · خط ${FONT} ${SIZE})`);

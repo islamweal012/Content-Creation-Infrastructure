@@ -142,11 +142,14 @@ function preRender() {
   steps.push(['بند ٥٦ — تطابق الكابشن مع الصوت', run('node', ['qa/caption_match.mjs', '--transcript', transcript, '--captions', captions])]);
   steps.push(['بند ٥٥ — ترتيب الكلمات متعددة الألوان', run('node', ['qa/caption_order.mjs', '--video', video, '--ass', ass, ...(band ? ['--band', band] : [])])]);
   steps.push(['الجهارة و True Peak (قرار ٣٠٥)', run('python3', ['Video_Automation/audio_master.py', '--verify', video])]);
+  steps.push(['زحف الكابشن عن الصوت النهائي', run('node', ['qa/word_timing_check.mjs', '--video', video, '--transcript', transcript])]);
   let ok = true;
   for (const [name, r] of steps) {
+    // exit 3 = مش منطبق (مثال: كلمات أقل من اللي تكفي لقياس الزحف) — يتخطى بصراحة، مش فشل
+    const skip = r.code === 3;
     const pass = r.code === 0;
-    if (!pass) ok = false;
-    console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}`);
+    if (!pass && !skip) ok = false;
+    console.log(`${skip ? 'SKIP' : pass ? 'PASS' : 'FAIL'}  ${name}`);
     if (!pass) console.log('      ' + r.out.split('\n').slice(0, 6).join('\n      '));
   }
   console.log(ok ? 'البوابة عدّت — الرندر مسموح' : 'البوابة مردودة — الرندر متوقف');
