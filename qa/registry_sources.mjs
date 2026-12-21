@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // ٣٦٩ — «إضافة مصدر ≠ اعتماد لقطة»: كل لقطة تتسجل برابط المصدر وتاريخ التحميل.
 // الصفوف اللي تاريخها قبل --since (افتراضي ٢٠٢٦-١٢-٢١) مش منطبقة عليها القاعدة → تتخطى، مش تفشل.
-// node qa/registry_sources.mjs [--registry Library/clips/registry.csv] [--since 2026-12-21]
+// وكمان سجل التحميل: أي صف في download-log.csv من غير source_url أو downloaded_at = FAIL (قرار ٢١ ديسمبر ٢٠٢٦).
+// node qa/registry_sources.mjs [--registry Library/clips/registry.csv] [--log Library/clips/download-log.csv] [--since 2026-12-21]
 import fs from 'node:fs';
 const arg = (k, d = null) => { const i = process.argv.indexOf(k); return i > -1 ? process.argv[i + 1] : d; };
 const path = arg('--registry') ?? 'Library/clips/registry.csv';
@@ -57,9 +58,31 @@ for (const r of rows.slice(1)) {
 }
 // الصفوف اللي في يوم القرار نفسه اتسجلت قبل ما القاعدة توجد → تحذير مش فشل
 if (warn.length) console.log(`WARN  ${warn.length} لقطة اتسجلت في يوم القرار ${since} من غير رابط/تاريخ تحميل — تحتاج استكمال: ${warn.join(' · ')}`);
+// ── سجل التحميل: كل صف لازم رابط مصدر وتاريخ تحميل
+const logPath = arg('--log') ?? 'Library/clips/download-log.csv';
+let logBad = null, logRows = 0;
+if (fs.existsSync(logPath)) {
+  const lr = parseCsv(fs.readFileSync(logPath, 'utf8'));
+  const lh = (lr[0] || []).map((h) => h.trim());
+  const li = (n) => lh.indexOf(n);
+  if (li('source_url') < 0 || li('downloaded_at') < 0) { console.error(`اللوج ${logPath} مش فيه عمودي source_url وdownloaded_at`); process.exit(1); }
+  const miss = [];
+  for (const r of lr.slice(1)) {
+    if (!r.length || !String(r[li('file')] || '').trim()) continue;
+    logRows++;
+    if (!String(r[li('source_url')] || '').trim() || !String(r[li('downloaded_at')] || '').trim()) miss.push(String(r[li('file')]).trim());
+  }
+  if (miss.length) logBad = miss;
+}
+const logVerdict = logBad
+  ? `FAIL  ${logBad.length} صف في download-log.csv من غير source_url أو downloaded_at: ${logBad.slice(0, 6).join(' · ')}`
+  : (logRows ? `PASS  ${logRows} صف في download-log.csv كلهم برابط مصدر وتاريخ تحميل` : `مش منطبق — download-log.csv فاضي (${logRows} صف)`);
+if (logBad) { console.log(logVerdict); process.exit(1); }
+
 if (applicable.length === 0) {
   console.log(`مش منطبق — مفيش لقطة متسجلة بعد ${since} (اتخطى ${skipped} صف أقدم) · القاعدة سارية على أي صف جديد`);
-  process.exit(3);
+  console.log(logVerdict);
+  process.exit(logRows ? 0 : 3);
 }
 if (missing.length) {
   console.log(`FAIL  ${missing.length} لقطة من ${applicable.length} بتاريخ ${since} أو بعده من غير رابط مصدر أو تاريخ تحميل:`);
@@ -67,3 +90,4 @@ if (missing.length) {
   process.exit(1);
 }
 console.log(`PASS  ${applicable.length} لقطة بعد ${since} كلها مسجلة برابط المصدر وتاريخ التحميل (اتخطى ${skipped} صف أقدم)`);
+console.log(logVerdict);
