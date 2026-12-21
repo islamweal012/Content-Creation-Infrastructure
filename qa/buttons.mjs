@@ -119,9 +119,22 @@ const sampleAt = (t) => {
   }
   return [r/n, g/n, bl/n];
 };
-// ألوان المواصفة بالأرقام مش «أحمر أو رمادي» — ±١٠ لكل قناة
-const isBase = (c) => nearTarget(c, spec.base, spec.tol);
-const isGrey = (c) => nearTarget(c, PRESSED, PRESSED_TOL);
+// **الحكم بالمعنى، والرقم مرجع** (قرار ٣٠٧ + أمر main ٢١ ديسمبر ٢٠٢٦):
+// قبل الضغط = فئة لون المنصة · بعدها = رمادي محايد غامق بصفر بكسل أحمر. والرقم من القالب يُطبع مرجعًا.
+const hexToRgb = (h) => { const s = String(h || '').replace('#',''); return s.length === 6 ? [0,2,4].map((i) => parseInt(s.slice(i,i+2),16)) : null; };
+const _btnRef = (config.buttons && config.buttons[platform]) || {};
+const refBefore = hexToRgb(_btnRef.before);
+const refAfter = hexToRgb(_btnRef.after);
+// إعداد القالب لازم يوافق المعنى — قالب بيقول أحمر لمنصة تانية = إعداد غلط مش فيديو غلط
+if (refBefore && !cls.px(refBefore[0], refBefore[1], refBefore[2])) {
+  console.error(`FAIL  إعداد القالب مخالف للمعنى — buttons.${platform}.before ${_btnRef.before} مش فئة «${cls.label}»`);
+  process.exit(1);
+}
+const isBase = (c) => cls.px(c[0], c[1], c[2]);
+const isGrey = (c) => {
+  const m = (c[0] + c[1] + c[2]) / 3;
+  return Math.abs(c[0]-c[1]) <= 6 && Math.abs(c[1]-c[2]) <= 6 && m >= 40 && m <= 85;
+};
 
 // عيّنات عبر الكارت كله (ERR-V-46: من موقع الزرار، مش من الأحمر)
 const samples = [];
@@ -154,10 +167,10 @@ const lastGrey = greyRun?.sample ?? null;
 
 const fmt = (c) => `#${c.map((v) => Math.round(v).toString(16).padStart(2,'0')).join('')}`;
 const rows = [
-  [`١) زرار ${spec.label} ${hex(spec.base)} قبل الضغط (نسخة: ${platform} · المصدر: ${platformSrc})`, !!firstRed && redStable,
-    firstRed ? `${fmt(firstRed.c)} @${firstRed.t.toFixed(2)}s · هضبة ${redRun.len} عيّنة · الهدف ${hex(spec.base)} ±${spec.tol}` : `مالقاش ${hex(spec.base)}`],
-  [`٢) الحالة المضغوطة ${hex(PRESSED)}`, !!lastGrey && greyStable,
-    lastGrey ? `${fmt(lastGrey.c)} @${lastGrey.t.toFixed(2)}s · هضبة ${greyRun.len} عيّنة` : `مالقاش ${hex(PRESSED)}`],
+  [`١) زرار ${spec.label} قبل الضغط (نسخة: ${platform} · المصدر: ${platformSrc})`, !!firstRed && redStable,
+    firstRed ? `${fmt(firstRed.c)} @${firstRed.t.toFixed(2)}s · هضبة ${redRun.len} عيّنة · المرجع من القالب ${_btnRef.before || '—'}` : `مالقاش فئة «${cls.label}»`],
+  [`٢) الحالة المضغوطة رمادي محايد`, !!lastGrey && greyStable,
+    lastGrey ? `${fmt(lastGrey.c)} @${lastGrey.t.toFixed(2)}s · هضبة ${greyRun.len} عيّنة · المرجع من القالب ${_btnRef.after || '—'}` : 'مالقاش رمادي محايد'],
   ['٣) مستطيل الزرار لبند النيون', true, `x ${rect[0]}–${rect[0]+rect[2]} · y ${rect[1]}–${rect[1]+rect[3]} (ERR-V-44) · المصدر: ${rectSrc}`],
 ];
 // تيك توك: الزرار أسود فمحتاج إطار أبيض يتحقق.
