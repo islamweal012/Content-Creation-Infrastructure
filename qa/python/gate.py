@@ -425,6 +425,44 @@ def _endcard_texts(ctx):
     return [v for k, v, i in ctx["texts"] if k in ("endcard", "endcard_text", "card_text")]
 
 
+# قرار ١٥٥ + أمر main ٢١ ديسمبر ٢٠٢٦: آية قرآنية على أي كارت = FAIL (مش كارت النهاية بس).
+QURAN_MARKS = ("﴿", "﴾", "\u06dd", "\u0670") + tuple(chr(c) for c in range(0x06D6, 0x06EE))
+QURAN_ATTRIB = ("قال سبحانه", "قال الله", "قال تعالى", "يقول الله", "عز وجل")
+QURAN_KNOWN = (
+    "ان عده الشهور عند الله اثنا عشر شهرا",
+    "في كتاب الله يوم خلق السماوات والارض منها اربعه حرم",
+    "ذلك الدين القيم",
+    "فلا تظلموا فيهن انفسكم",
+)
+
+
+def _norm_ar(s):
+    s = re.sub(r"[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]", "", s)
+    for a, b in (("أ", "ا"), ("إ", "ا"), ("آ", "ا"), ("ة", "ه"), ("ى", "ي")):
+        s = s.replace(a, b)
+    return s.strip()
+
+
+def _card_texts(ctx):
+    return [(k, v) for k, v, i in ctx["texts"] if k in ("card", "endcard", "endcard_text", "card_text", "hadith")]
+
+
+def _chk_card_no_quran(ctx):
+    """آية قرآنية على أي كارت مرفوضة (قرار ١٥٥) — النص القرآني على الشاشة ممنوع خالص."""
+    errs = []
+    for k, v in _card_texts(ctx):
+        if any(m in v for m in QURAN_MARKS):
+            errs.append(f"علامة قرآنية على كارت ({k}) — قرار ١٥٥")
+            continue
+        if any(a in v for a in QURAN_ATTRIB):
+            errs.append(f"نص منسوب لربنا على كارت ({k}) — آية، قرار ١٥٥")
+            continue
+        n = _norm_ar(v)
+        if any(q in n for q in QURAN_KNOWN):
+            errs.append(f"نص قرآني على كارت ({k}) — قرار ١٥٥")
+    return (not errs, " · ".join(errs))
+
+
 def _chk_endcard(ctx):
     cards = _endcard_texts(ctx)
     txt = cards[-1] if cards else None
@@ -454,6 +492,7 @@ CHECKS = {
     "text.hamza": _chk_hamza,
     "spec.safe_zone": _chk_safe_zone,
     "spec.endcard_rules": _chk_endcard,
+    "text.quran_on_card": _chk_card_no_quran,
     "video.neon": _chk_neon,
     "video.black_frames": _chk_black,
 }
