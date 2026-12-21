@@ -57,6 +57,12 @@ jobs:
           python -m pip install --quiet pillow imagehash
           python -m unittest discover -s qa/tests -v
 
+      - name: أرقام الصفحات لازم تطلع من العدّاد (مفيش رقم مكتوب بالإيد)
+        run: |
+          set -e
+          git clone --quiet --depth 1 https://github.com/islamweal012/islamweal012.github.io /tmp/pages
+          python3 qa/python/build_site_pages.py --check-pages /tmp/pages
+
       - name: التأكد إن مفيش مفاتيح متسربة
         run: |
           set -e
