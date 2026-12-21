@@ -55,7 +55,28 @@ const median = (arr) => {
 };
 
 // لون الخط الذهبي: أوسع صفوف ذهبية **رفيعة** في الكادر (الخط)، مش الزرار الذهبي المليان
-export function goldLineColor(buf, W, H) {
+// تباين WCAG بين لونين
+export function contrastRatio(a, b) {
+  const lum = (c) => {
+    const f = c.map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); });
+    return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2];
+  };
+  const L1 = lum(a), L2 = lum(b);
+  const hi = Math.max(L1, L2), lo = Math.min(L1, L2);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+// خلفية محلية حول الخط (صفوف فوق وتحت) — للتباين
+export function localBackground(buf, W, H, y0, y1, pad = 12) {
+  let r = 0, g = 0, b = 0, n = 0;
+  const add = (y) => { if (y < 0 || y >= H) return; for (let x = 120; x < W - 120; x += 4) { const i = (y * W + x) * 3; r += buf[i]; g += buf[i + 1]; b += buf[i + 2]; n++; } };
+  for (let y = y0 - pad; y < y0; y++) add(y);
+  for (let y = y1 + 1; y <= y1 + pad; y++) add(y);
+  return n ? [r / n, g / n, b / n] : null;
+}
+
+// band: [y0,y1] — موضع الخط الصح في الكارت. لو في أكتر من خط رفيع، الموقع هو اللي يحدده مش العرض
+export function goldLineColor(buf, W, H, opts = {}) {
   const isGoldish = (r, g, b) => r > 140 && g > 90 && g < 230 && b < 130 && r - b > 60;
   const rows = [];
   for (let y = 0; y < H; y++) {
@@ -64,7 +85,7 @@ export function goldLineColor(buf, W, H) {
       const i = (y * W + x) * 3;
       if (isGoldish(buf[i], buf[i + 1], buf[i + 2])) { n++; if (x < minX) minX = x; if (x > maxX) maxX = x; }
     }
-    rows.push(n > 200 && (maxX - minX) > 250 ? {y, n, minX, maxX} : null);
+    rows.push(n > 200 && (maxX - minX) > 250 ? {y, n, minX, maxX, w: maxX - minX + 1} : null);
   }
   // مجموعات صفوف متتالية — نقبل الرفيعة بس (≤ 24 صف) = خط، مش زرار
   const groups = [];
@@ -74,9 +95,16 @@ export function goldLineColor(buf, W, H) {
     else { if (cur.length) groups.push(cur); cur = []; }
   }
   if (cur.length) groups.push(cur);
-  const thin = groups.filter((g) => g.length >= 1 && g.length <= 24).sort((a, b) => b.length - a.length);
+  const thin = groups.filter((g) => g.length >= 1 && g.length <= 24);
   if (!thin.length) return null;
-  const g = thin[0];
+  let pool = thin;
+  const band = opts.band;
+  if (band) {
+    const inBand = thin.filter((g) => g[0].y >= band[0] && g[g.length - 1].y <= band[1]);
+    if (inBand.length) pool = inBand;   // الموقع أولًا — العرض مش مقياس تمييز
+  }
+  pool.sort((a, b) => Math.max(...b.map((r) => r.w || 0)) - Math.max(...a.map((r) => r.w || 0)));
+  const g = pool[0];
   const R = [], G = [], B = [];
   for (const row of g) {
     for (let x = row.minX; x <= row.maxX; x++) {
@@ -86,7 +114,11 @@ export function goldLineColor(buf, W, H) {
     }
   }
   if (!R.length) return null;
-  return {color: [median(R), median(G), median(B)], rows: g.length, y: g[0].y, px: R.length};
+  const color = [median(R), median(G), median(B)];
+  const bg = localBackground(buf, W, H, g[0].y, g[g.length - 1].y);
+  return {color, rows: g.length, y: g[0].y, y1: g[g.length - 1].y, width: Math.max(...g.map((r) => r.w || 0)),
+    px: R.length, bg, contrast: bg ? contrastRatio(color, bg) : null,
+    groups: groups.length, thin_groups: thin.length, in_band: !!band && pool !== thin};
 }
 
 export function probeSize(file) {
