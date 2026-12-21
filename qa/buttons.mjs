@@ -8,14 +8,48 @@
 // ولو مفيش، البوابة بتلاقي الزرار بنفسها (لون + حدود) وبتطبع اللي لقيته. الأمر الافتراضي لازم يعدّي.
 import {execFileSync} from 'node:child_process';
 import {arg, CLASSES, duration, cardStart, loadConfig, rect as toRect,
-  findClassTime, classBBox} from './lib/endcard.mjs';
+  findClassTime, classBBox, PLATFORM_SPEC, PRESSED, PRESSED_TOL, detectPlatform, nearTarget} from './lib/endcard.mjs';
+
+// --selftest: فحص المنطق من غير فيديو (بند انحدار إلزامي في CI)
+if (arg('--selftest') !== null) {
+  const cases = [
+    ['يوتيوب #CC0000', [204,0,0], 'youtube', true],
+    ['يوتيوب #D00808 (جوّه السماحية)', [208,8,8], 'youtube', true],
+    ['يوتيوب #D01414 (برّه السماحية)', [208,20,20], 'youtube', false],
+    ['يوتيوب #E8C15A (الفاتح القديم)', [232,193,90], 'youtube', false],
+    ['تيك توك #010101', [1,1,1], 'tiktok', true],
+    ['تيك توك #2A2A2A (رمادي غامق)', [42,42,42], 'tiktok', false],
+    ['إنستجرام #E1306C', [225,48,108], 'instagram', true],
+    ['إنستجرام #CC0000 (أحمر يوتيوب)', [204,0,0], 'instagram', false],
+  ];
+  let bad = 0;
+  for (const [name, c, plat, want] of cases) {
+    const got = nearTarget(c, PLATFORM_SPEC[plat].base, PLATFORM_SPEC[plat].tol);
+    const ok = got === want;
+    if (!ok) bad++;
+    console.log(`${ok ? 'PASS' : 'FAIL'}  selftest ${name} — ${plat} → ${got ? 'مطابق' : 'مرفوض'}`);
+  }
+  const d1 = detectPlatform('EP_tt_v3.mp4').platform, d2 = detectPlatform('episode_yt.mp4').platform, d3 = detectPlatform('reels-ig.mp4').platform;
+  const dOk = d1 === 'tiktok' && d2 === 'youtube' && d3 === 'instagram';
+  if (!dOk) bad++;
+  console.log(`${dOk ? 'PASS' : 'FAIL'}  selftest اكتشاف النسخة من الاسم — ${d1}/${d2}/${d3}`);
+  console.log(bad === 0 ? '\nselftest عدّى ✓' : `\nselftest فشل — ${bad} حالة`);
+  process.exit(bad === 0 ? 0 : 1);
+}
 
 const video = arg('--video');
 if (!video) { console.error('لازم --video'); process.exit(2); }
 const {config, src: cfgSrc} = loadConfig(video, arg('--endcard-config'));
-const platform = (arg('--platform') || config.platform || 'youtube').toLowerCase();
-const cls = CLASSES[platform];
-if (!cls) { console.error(`--platform «${platform}» مش معروف (${Object.keys(CLASSES).join('|')})`); process.exit(2); }
+// النسخة تتعرف من اسم الملف تلقائيًا (أمر main ٢١ ديسمبر ٢٠٢٦) — جزء من الـFAILs كان سببه
+// إن الوكيل ممرّرش نوع النسخة فقاس زرار تيك توك على أساس يوتيوب.
+const det = detectPlatform(video);
+const platformSrc = arg('--platform') ? '--platform'
+  : (det.platform ? det.src : (config.platform ? 'endcard config' : 'افتراضي youtube'));
+const platform = (arg('--platform') || det.platform || config.platform || 'youtube').toLowerCase();
+const spec = PLATFORM_SPEC[platform];
+const cls = CLASSES[platform] || CLASSES.youtube;
+if (!spec) { console.error(`--platform «${platform}» مش معروف (${Object.keys(PLATFORM_SPEC).join('|')})`); process.exit(2); }
+const hex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
 
 const cs = cardStart(video, arg('--auto') !== null ? null : arg('--endcard-start'), config, cls);
 const start = cs.t;
@@ -46,8 +80,9 @@ const sampleAt = (t) => {
   }
   return [r/n, g/n, bl/n];
 };
-const isRed = ([r,g,b]) => r>=200 && g<=40 && b<=40;
-const isGrey = ([r,g,b]) => Math.abs(r-g)<=6 && Math.abs(g-b)<=6 && (r+g+b)/3>=40 && (r+g+b)/3<=80;
+// ألوان المواصفة بالأرقام مش «أحمر أو رمادي» — ±١٠ لكل قناة
+const isBase = (c) => nearTarget(c, spec.base, spec.tol);
+const isGrey = (c) => nearTarget(c, PRESSED, PRESSED_TOL);
 
 // عيّنات عبر الكارت كله (ERR-V-46: من موقع الزرار، مش من الأحمر)
 const samples = [];
@@ -70,7 +105,7 @@ const longestRun = (pred, pool = samples) => {
   return {len: best.len, sample: pool[Math.floor((best.from + best.to) / 2)], fromT: pool[best.from].t, toT: pool[best.to].t};
 };
 
-const redRun = longestRun(isRed);
+const redRun = longestRun(isBase);
 // الحالة الرمادية معناها «بعد الضغط» — البحث عنها يبدأ بعد آخر عيّنة حمراء، مش أي رمادي في الكادر
 const greyRun = redRun ? longestRun(isGrey, samples.filter((s) => s.t > redRun.toT)) : null;
 const redStable = !!redRun && redRun.len >= 2;
@@ -80,10 +115,24 @@ const lastGrey = greyRun?.sample ?? null;
 
 const fmt = (c) => `#${c.map((v) => Math.round(v).toString(16).padStart(2,'0')).join('')}`;
 const rows = [
-  ['١) زرار أحمر قبل الضغط', !!firstRed && redStable, firstRed ? `${fmt(firstRed.c)} @${firstRed.t.toFixed(2)}s · هضبة ${redRun.len} عيّنة` : 'مالقاش أحمر'],
-  ['٢) زرار رمادي بعد الضغط', !!lastGrey && greyStable, lastGrey ? `${fmt(lastGrey.c)} @${lastGrey.t.toFixed(2)}s · هضبة ${greyRun.len} عيّنة` : 'مالقاش رمادي'],
+  [`١) زرار ${spec.label} ${hex(spec.base)} قبل الضغط (نسخة: ${platform} · المصدر: ${platformSrc})`, !!firstRed && redStable,
+    firstRed ? `${fmt(firstRed.c)} @${firstRed.t.toFixed(2)}s · هضبة ${redRun.len} عيّنة · الهدف ${hex(spec.base)} ±${spec.tol}` : `مالقاش ${hex(spec.base)}`],
+  [`٢) الحالة المضغوطة ${hex(PRESSED)}`, !!lastGrey && greyStable,
+    lastGrey ? `${fmt(lastGrey.c)} @${lastGrey.t.toFixed(2)}s · هضبة ${greyRun.len} عيّنة` : `مالقاش ${hex(PRESSED)}`],
   ['٣) مستطيل الزرار لبند النيون', true, `x ${rect[0]}–${rect[0]+rect[2]} · y ${rect[1]}–${rect[1]+rect[3]} (ERR-V-44) · المصدر: ${rectSrc}`],
 ];
+// تيك توك: الزرار أسود فمحتاج إطار أبيض يتحقق — من غير الإطار الزرار مش موجود بصريًا
+if (spec.border && firstRed) {
+  const b = execFileSync('ffmpeg', ['-v','error','-ss',String(firstRed.t),'-i',video,'-frames:v','1','-f','rawvideo','-pix_fmt','rgb24','-'], {maxBuffer: 1<<27});
+  let white = 0, tot = 0;
+  const ring = (x, y) => { if (x < 0 || y < 0 || x >= W) return; const i = (y*W+x)*3; tot++; if (b[i] >= spec.border_min && b[i+1] >= spec.border_min && b[i+2] >= spec.border_min) white++; };
+  for (let d = 0; d < 3; d++) {
+    for (let x = rect[0]-d; x < rect[0]+rect[2]+d; x++) { ring(x, rect[1]-d); ring(x, rect[1]+rect[3]+d); }
+    for (let y = rect[1]-d; y < rect[1]+rect[3]+d; y++) { ring(rect[0]-d, y); ring(rect[0]+rect[2]+d, y); }
+  }
+  const frac = tot ? white/tot : 0;
+  rows.push([`٤) إطار أبيض حول زرار تيك توك (≥ ${spec.border_min})`, frac >= 0.5, `${(frac*100).toFixed(0)}% من الإطار أبيض`]);
+}
 let fail = 0;
 for (const [n, ok, d] of rows) { if (!ok) fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}  —  ${d}`); }
 

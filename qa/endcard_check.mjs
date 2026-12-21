@@ -4,7 +4,36 @@
 // ٢١ ديسمبر ٢٠٢٦ (اسلام): باند سطر الوعد مش رقم مكتوب في الكود — بييجي من ملف إعداد الكارت،
 // ولو مفيش، البوابة بتلاقي الزرار الأول وبعدين أقرب باند نص فوقه. الأمر الافتراضي لازم يعدّي.
 import {arg, CLASSES, cardStart, loadConfig, rect as toRect, pair as toPair, grabFrame,
-  findClassTime, classBBox, findInkBandAbove} from './lib/endcard.mjs';
+  findClassTime, classBBox, findInkBandAbove, GOLD, GOLD_TOL, goldLineColor, nearTarget} from './lib/endcard.mjs';
+
+// --selftest: بند انحدار إلزامي — الفاحص لازم يرفض الكارت القديم بالخط الفاتح
+// لو عدّى عليه، الفحص مش شغال (أمر main ٢١ ديسمبر ٢٠٢٦).
+if (arg('--selftest') !== null) {
+  const W = 1080, H = 1920;
+  const mk = (lineRGB) => {
+    const b = new Uint8Array(W * H * 3).fill(39); // خلفية #272727
+    for (let y = 700; y < 706; y++) for (let x = 300; x < 780; x++) {
+      const i = (y * W + x) * 3; b[i] = lineRGB[0]; b[i + 1] = lineRGB[1]; b[i + 2] = lineRGB[2];
+    }
+    return b;
+  };
+  const cases = [
+    ['خط #C9A227 (الصح)', [201, 162, 39], true],
+    ['خط #C9A227 +٣ سماحية', [204, 165, 45], true],
+    ['خط #E8C15A (v11 القديم)', [232, 193, 90], false],
+    ['خط #FFD700 (ذهبي فاتح)', [255, 215, 0], false],
+  ];
+  let bad = 0;
+  for (const [name, rgb, want] of cases) {
+    const r = goldLineColor(mk(rgb), W, H);
+    const got = !!r && nearTarget(r.color, GOLD, GOLD_TOL);
+    const ok = got === want;
+    if (!ok) bad++;
+    console.log(`${ok ? 'PASS' : 'FAIL'}  selftest ${name} — ${r ? `[${r.color.join(',')}]` : 'مالقاش خط'} → ${got ? 'مطابق' : 'مرفوض'}`);
+  }
+  console.log(bad === 0 ? '\nselftest عدّى ✓ — الفاحص بيرفض الكارت القديم' : `\nselftest فشل — ${bad} حالة (الفحص مش شغال)`);
+  process.exit(bad === 0 ? 0 : 1);
+}
 
 const video = arg('--video');
 if (!video) { console.error('لازم --video'); process.exit(2); }
@@ -58,10 +87,18 @@ if (!band) {
   bandDetail = `باند ${band[0]}–${band[1]} · حبر ${ink}px · تباين ${(max-min).toFixed(0)} · ${bandSrc}`;
 }
 
+// د) الخط الذهبي تحت اسم القناة = #C9A227 ±١٠ (قرار ٣٧٤ · أمر main ٢١ ديسمبر ٢٠٢٦)
+const gold = goldLineColor(buf, W, H);
+const goldOk = !!gold && nearTarget(gold.color, GOLD, GOLD_TOL);
+const goldDetail = gold
+  ? `[${gold.color.join(',')}] عند y=${gold.y} · ${gold.rows} صف · الهدف [${GOLD.join(',')}] ±${GOLD_TOL}`
+  : 'مالقاش خط ذهبي رفيع تحت اسم القناة';
+
 const rows = [
   ['أ) خلفية الكارت #272727', bgOk, `الركنين: ${corners.map(c=>`(${c.map(v=>v.toFixed(0)).join(',')})`).join(' · ')}`],
   ['ب) مفيش لوجو على الكارت (٢٢٠/٢٣٨)', logoAbsent, `متوسط منطقة اللوجو (${logoArea.map(v=>v.toFixed(0)).join(',')})`],
   ['ج) سطر الوعد موجود ومقروء', promiseOk, bandDetail],
+  ['د) الخط الذهبي #C9A227 (قرار ٣٧٤)', goldOk, goldDetail],
 ];
 let fail=0;
 for (const [n,ok,d] of rows){ if(!ok) fail++; console.log(`${ok?'PASS':'FAIL'}  ${n}  —  ${d}`); }
