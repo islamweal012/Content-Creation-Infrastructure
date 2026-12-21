@@ -12,7 +12,7 @@ const {config, src: cfgSrc} = loadConfig(video, arg('--endcard-config'));
 const platform = (arg('--platform') || config.platform || 'youtube').toLowerCase();
 const cls = CLASSES[platform] || CLASSES.youtube;
 
-const cs = cardStart(video, arg('--start'), config, cls);
+const cs = cardStart(video, arg('--auto') !== null ? null : arg('--start'), config, cls);
 const t = cs.t + 0.6;
 const {W, buf} = grabFrame(video, t);
 const px = (b, x, y) => { const i = (y*W+x)*3; return [b[i], b[i+1], b[i+2]]; };

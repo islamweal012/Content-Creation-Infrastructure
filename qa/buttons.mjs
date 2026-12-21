@@ -17,7 +17,7 @@ const platform = (arg('--platform') || config.platform || 'youtube').toLowerCase
 const cls = CLASSES[platform];
 if (!cls) { console.error(`--platform «${platform}» مش معروف (${Object.keys(CLASSES).join('|')})`); process.exit(2); }
 
-const cs = cardStart(video, arg('--endcard-start'), config, cls);
+const cs = cardStart(video, arg('--auto') !== null ? null : arg('--endcard-start'), config, cls);
 const start = cs.t;
 const dur = duration(video);
 const clickAt = arg('--click-at');

@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import path from 'node:path';
+import {CLASSES, findClassTime} from './lib/endcard.mjs';
 
 const args = process.argv.slice(2);
 // فحص ثابت: arg() هنا مابياخدش default — أي arg('--x', ...) بيرجع null وبيوقع ffmpeg
@@ -627,20 +628,29 @@ function runItem(file, args, name) {
 }
 // بداية كارت النهاية — باج ٢٠ ديسمبر ٢٠٢٦: كان بيفترض dur-6 ثابت ومش بيقرا --endcard-start،
 // فكان بيعيّن جوّه الكليب لما الكارت ٤ ث. الترتيب: --endcard-start صريح ← --card-dur ← dur-6 مع تحذير.
-let cardStart, cardStartSrc;
+// ٢١ ديسمبر ٢٠٢٦: «المدة − ٦» كان رقم مخمّن بيلغي القياس — كارت ٤ ث كان بيتقاس على القفلة.
+// الترتيب بقى: --endcard-start صريح ← --card-dur ← **ديتكت** من ظهور زرار المنصة (qa/lib/endcard.mjs)
+// ← dur−6 كآخر حل مع تحذير. ولما البداية تيجي من ديتكت، البوابة بتبعت --auto للبوابتين فيكتشفوا بنفسهم.
+let cardStart, cardStartSrc, cardStartAuto = false;
 const _es = arg('--endcard-start');
+const _cd = arg('--card-dur');
 if (_es !== null && Number.isFinite(Number(_es))) { cardStart = Number(_es); cardStartSrc = 'صريح (--endcard-start)'; }
-else if (endcardT !== null) { cardStart = endcardT; cardStartSrc = 'صريح (من تحليل الفيديو)'; }
-else { const _cd = arg('--card-dur');
-  if (_cd !== null && Number.isFinite(Number(_cd))) { cardStart = Math.max(0, dur - Number(_cd)); cardStartSrc = `محسوب من --card-dur=${_cd}s`; }
-  else { cardStart = Math.max(0, dur - 6); cardStartSrc = 'مُقدّر (dur−6) — مش مقيس'; } }
+else if (_cd !== null && Number.isFinite(Number(_cd))) { cardStart = Math.max(0, dur - Number(_cd)); cardStartSrc = `محسوب من --card-dur=${_cd}s`; }
+else {
+  const _cls = CLASSES[(arg('--platform') || 'youtube').toLowerCase()] || CLASSES.youtube;
+  const _hit = findClassTime(video, Math.max(0, dur - 12), _cls);
+  if (_hit) { cardStart = Math.max(0, _hit.t - 0.6); cardStartSrc = `ديتكت (زرار ${_cls.label} ظهر عند ${_hit.t.toFixed(2)}s)`; cardStartAuto = true; }
+  else if (endcardT !== null) { cardStart = endcardT; cardStartSrc = 'ديتكت (من انتقال الأحمر→الرمادي)'; cardStartAuto = true; }
+  else { cardStart = Math.max(0, dur - 6); cardStartSrc = 'مُقدّر (dur−6) — مش مقيس'; }
+}
 if (cardStartSrc.startsWith('مُقدّر')) console.log(`WARN  بداية كارت النهاية مُقدّرة عند ${cardStart.toFixed(3)}s (${cardStartSrc}) — مرّر --endcard-start أو --card-dur`);
+else if (cardStartAuto) console.log(`INFO  بداية كارت النهاية ${cardStart.toFixed(2)}s — ${cardStartSrc}`);
 endcardT = cardStart;
 // ERR-I-15 — كارت النهاية (لوجو · خلفية · سطر الوعد)
-{ const r = runScript('endcard_check.mjs', ['--video', video, '--start', String(cardStart)]);
+{ const r = runScript('endcard_check.mjs', ['--video', video, ...(cardStartAuto ? ['--auto'] : ['--start', String(cardStart)])]);
   add(r.code === 0, 'كارت النهاية: خلفية/لوجو/سطر الوعد (ERR-I-15)', r.out.split('\n').slice(-2).join(' · ').slice(0, 300)); }
 // ERR-V-41/44/46/47 — أزرار المنصات
-{ const r = runScript('buttons.mjs', ['--video', video, '--endcard-start', String(cardStart)]);
+{ const r = runScript('buttons.mjs', ['--video', video, ...(cardStartAuto ? ['--auto'] : ['--endcard-start', String(cardStart)])]);
   add(r.code === 0, 'أزرار المنصات: فئة اللون + مستطيل الزرار (ERR-V-41/44/46/47)', r.out.split('\n').slice(-2).join(' · ').slice(0, 300)); }
 // ERR-V-43 — الأرقام العربية-الهندية (لو فيه كابشن)
 { const capFiles = (arg('--caption') || '').split(',').filter(Boolean);
