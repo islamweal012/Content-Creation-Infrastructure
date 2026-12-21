@@ -24,12 +24,12 @@ export const CLASSES = {
 // وكل نسخة بتقيس بمعيار مختلف معناها إن الفاحص مالهوش قيمة.
 export const GOLD = [201, 162, 39];      // #C9A227 — الخط الذهبي تحت اسم القناة
 export const GOLD_TOL = 10;              // ±١٠ لكل قناة (ترميز H.264 بيغيّر ٢–٣ درجات)
-export const PRESSED = [96, 96, 96];     // الحالة المضغوطة — رمادي
+export const PRESSED = [80, 80, 80];     // #505050 — الحالة المضغوطة، من الكارت المرسوم (٢١ ديسمبر ٢٠٢٦)
 export const PRESSED_TOL = 10;
 
 // ألوان أزرار المنصات من المواصفة — مش «أحمر أو رمادي»
 export const PLATFORM_SPEC = {
-  youtube:   {base: [204, 0, 0],    tol: 10, border: false, label: 'يوتيوب'},
+  youtube:   {base: [255, 23, 0],   tol: 10, border: false, label: 'يوتيوب'},   // #FF1700 — من الكارت المرسوم
   tiktok:    {base: [1, 1, 1],      tol: 10, border: true,  label: 'تيك توك', border_min: 240},
   instagram: {base: [225, 48, 108], tol: 10, border: false, label: 'إنستجرام'},
 };
