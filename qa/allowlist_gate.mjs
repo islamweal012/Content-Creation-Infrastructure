@@ -31,6 +31,8 @@ const parseCsv = (p) => {
   });
 };
 const norm = (s) => s.replace(/\\/g, '/').replace(/^\.\//, '').trim();
+// مفتاح الاسم: من غير امتداد ومن غير مسار — عشان «الاسم.mp4» و«الاسم» و«فولدر/الاسم.mp4» يتطابقوا
+const nk = (s) => String(s || '').replace(/\\/g, '/').split('/').pop().replace(/\.[a-z0-9]{2,5}$/i, '').trim().toLowerCase();
 
 const reg = fs.existsSync(regPath) ? parseCsv(regPath) : [];
 
@@ -51,7 +53,10 @@ const REJECT = new Set(['BLOCK', 'VOID', 'ARCHIVE']);
 const ALLOW_STATUS = new Set(['ALLOW', 'ALLOW_PERMISSION']);
 const byMd5 = new Map();
 const byName = new Map();
-for (const a of index.assets || []) {
+// صفوف السجل الأولوية على مدخلات درايف اللي لسه unindexed — وإلا اسم متطابق
+// في مدخل unindexed بيحجب صفًا مسجّل بالفعل (ERR: كليب مسجّل بيطلع ممنوع).
+const ordered = [...(index.assets || [])].sort((x, y) => (y.registry_row ? 1 : 0) - (x.registry_row ? 1 : 0));
+for (const a of ordered) {
   const row = {
     status: a.status,
     reason: a.registry_row ? `صف السجل: ${a.registry_row}` : (a.drive_path ? `درايف: ${a.drive_path}` : ''),
@@ -64,9 +69,9 @@ for (const a of index.assets || []) {
   };
   if (a.md5) byMd5.set(String(a.md5).toLowerCase(), row);
   const names = [a.registry_row, ...(a.aliases || [])].filter(Boolean);
-  if (a.drive_path) names.push(norm(a.drive_path));
+  if (a.drive_path) names.push(a.drive_path);
   for (const n of names) {
-    const k = norm(n);
+    const k = nk(n);
     if (k && !byName.has(k)) byName.set(k, row);
   }
 }
@@ -83,6 +88,9 @@ if (baseline) {
     if (!name) return false;
     // الشرط على صفوف ALLOW بس: صف BLOCK/VOID/ARCHIVE محكوم عليه بالفعل وسببه في reason
     if (String(r.status || '').toUpperCase() !== 'ALLOW') return false;
+    // صف الرخصة (license_read) الحق فيه موثّق برابط مصدر ورخصة مقروءة — مش محتاج فريم للحق.
+    // المحتوى (ستات/نساء) بيتحكم عليه وقت الرندر ببوابة الفريمات وقائمة الحظر، مش هنا.
+    if (String(r.basis || '').trim() === 'license_read') return false;
     if (baseSet.has(r.canonical.trim())) return false; // موروث — مش مطالب
     return !String(r.frame_judged || '').trim();
   });
@@ -109,7 +117,7 @@ if (!clips.length) { console.error('allowlist_gate: مفيش كليبات في �
 let blocked = 0;
 for (const c of clips) {
   const label = c.name || c.md5;
-  const r = (c.md5 && byMd5.get(c.md5)) || (c.name && byName.get(c.name));
+  const r = (c.md5 && byMd5.get(c.md5)) || (c.name && (byName.get(nk(c.name)) || byName.get(norm(c.name))));
   if (!r) {
     blocked++;
     console.error(`BLOCK ${label} — unindexed: الكليب مش في الفهرس (لا صف في السجل ولا في ليستة درايف) — **مش مرفوض، لكنه غير موصول**: يتفحص ويتسجل الأول (ERR-P-20)`);
@@ -139,7 +147,7 @@ console.error(`allowlist_gate: شكل السجل = ${headerHasCols ? 'جديد (
 if (blocked) { console.error(`allowlist_gate: ${blocked} من ${clips.length} كليب ممنوع — الرندر متوقف`); process.exit(1); }
 const bases = new Map();
 for (const c of clips) {
-  const r = (c.md5 && byMd5.get(c.md5)) || (c.name && byName.get(c.name));
+  const r = (c.md5 && byMd5.get(c.md5)) || (c.name && (byName.get(nk(c.name)) || byName.get(norm(c.name))));
   if (!r) continue;
   const b = (r.basis || '').trim() || 'unknown';
   bases.set(b, (bases.get(b) || 0) + 1);
