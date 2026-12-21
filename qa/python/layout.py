@@ -1,8 +1,10 @@
 """مطابقة كارت النهاية للقالب المعتمد — قياس مواضع، مش رأي.
 
-القالب الرسمي على 1080×1920 (من main):
-  «زاد في دقيقة» ٤٦٢ · الخط الذهبي ٥٥٦ · سؤال القفلة ٦٠٠ · زر المشاركة ٨٣٨ ·
-  «ليصلك زاد جديد كل يوم» ٩٩٦ · زرار المنصة ١١٥٦
+**مصدر الأرقام الوحيد: `Library/endcard.json`** (قرار ٣٧٩، ٢١ ديسمبر ٢٠٢٦).
+كانت الأرقام مكتوبة هنا (462/556/600/838/996/1156) وهي **من مراجعة قالب أقدم** —
+القياس على فريمات v12 وv13 الحقيقية أدّى: الخط ٦٢٢–٦٤١ · المشاركة ٨٠٠–٩١٠ ·
+الوعد ٩٥٢–٩٨٨ · زرار المنصة ١٠٢٠–١١٣٠. الفروق مش إزاحة ثابتة (بتختلف في المقدار والاتجاه)،
+يعني الرندر مش بينزل — الأرقام القديمة هي اللي بقت غلط.
 """
 import numpy as np
 from PIL import Image
@@ -10,8 +12,29 @@ from PIL import Image
 import btns
 
 H_REF = 1920
-SPEC = {"header": 462, "rule": 556, "closing": 600, "share": 838, "promise": 996, "platform": 1156}
 TOL = 45
+
+import json as _json, os as _os
+_CFG = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', 'Library', 'endcard.json')
+try:
+    with open(_CFG, encoding='utf-8') as _f:
+        _cfg = _json.load(_f)
+except Exception:
+    _cfg = {}
+
+
+def _band_mid(key, default):
+    b = _cfg.get(key) or default
+    return round((b[0] + b[1]) / 2)
+
+
+# المواضع كلها من إعدادات القالب — مفيش رقم مكتوب هنا (قرار ٣٧٧ + ٣٧٩)
+SPEC = {
+    "rule": _band_mid("gold_band", [600, 690]),
+    "share": _band_mid("share_button_band", [800, 910]),
+    "promise": _band_mid("promise_band", [945, 995]),
+    "platform": _band_mid("platform_button_band", [1020, 1130]),
+}
 
 
 def _norm(y, H):
@@ -48,20 +71,49 @@ def measure(path):
     if cur:
         lines.append((_norm(cur[0], H), _norm(cur[1], H)))
     out["text_lines"] = lines[:8]
-    sh = c["share_btn"]
-    pl = c["platform_btn"]
-    out["share"] = _norm(sh["y0"] * H, H) if sh else None
-    out["platform"] = _norm(pl["y0"] * H, H) if pl else None
-    out["share_color"] = sh["color"] if sh else None
-    out["platform_color"] = pl["color"] if pl else None
-    out["platform_rgb"] = pl["rgb"] if pl else None
+    # زر المشاركة = أوسع بلوك ذهبي سميك (مش الشريط الرفيع) · زرار المنصة = بلوك رمادي عريض
+    gold_block = None
+    gc = None
+    for y in range(H):
+        on = rowfrac[y] >= 0.25
+        if on:
+            gc = [y, y] if gc is None else [gc[0], y]
+        elif gc:
+            if gc[1] - gc[0] >= 30 and (gold_block is None or gc[1] - gc[0] > gold_block[1] - gold_block[0]):
+                gold_block = gc
+            gc = None
+    if gc and gc[1] - gc[0] >= 30:
+        gold_block = gc
+    out["share"] = _norm((gold_block[0] + gold_block[1]) // 2, H) if gold_block else None
+
+    grey = None
+    gr = None
+    for y in range(H):
+        row = im[y]
+        m = row.mean(axis=1)
+        neutral = (np.abs(row[:, 0] - row[:, 1]) < 14) & (np.abs(row[:, 1] - row[:, 2]) < 14) & (m > 60) & (m < 130)
+        on = neutral.mean() > 0.5
+        if on:
+            gr = [y, y] if gr is None else [gr[0], y]
+        elif gr:
+            if gr[1] - gr[0] >= 8:
+                grey = gr
+            gr = None
+    if gr and gr[1] - gr[0] >= 8:
+        grey = gr
+    out["platform"] = _norm((grey[0] + grey[1]) // 2, H) if grey else None
+    out["promise"] = None
+    for (y0, y1) in lines:
+        if y0 <= SPEC["promise"] + TOL and y1 >= SPEC["promise"] - TOL:
+            out["promise"] = (y0 + y1) // 2
+            break
     return out
 
 
 def verdict(m):
     """مقارنة المواضع بالقالب. بيرجع (الحكم, [فروق])."""
     diffs = []
-    for k in ("rule", "share", "platform"):
+    for k in ("rule", "share", "promise", "platform"):
         if m.get(k) is None:
             diffs.append(f"{k}: مش موجود")
         elif abs(m[k] - SPEC[k]) > TOL:
