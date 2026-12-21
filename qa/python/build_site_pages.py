@@ -157,7 +157,17 @@ def main():
     i = chk.index('# بوابة المكتبة — شيك ليست إلزامية')
     gate_md = chk[i:]
     log = (root / 'Library/decisions-log.md').read_text(encoding='utf-8')
-    recent_rows = [r for r in log.split('\n') if re.match(r'^\| ٢[٧٨][٠-٩] \|', r)]
+    # آخر ١٢ قرار — الرقم والنطاق بيتحسبوا من السجل، مش مكتوبين بالإيد (٢١ ديسمبر ٢٠٢٦:
+    # العنوان كان مثبّت على «٢٧٣–٢٨٦» والسجل وصل ٣٨٢، فالوصف على الصفحة كان غلط)
+    _num = lambda x: int(''.join(str('٠١٢٣٤٥٦٧٨٩'.index(c)) for c in x))
+    _all = []
+    for r in log.split('\n'):
+        m = re.match(r'^\|\s*([٠-٩]+)\s*\|', r)
+        if m:
+            _all.append((_num(m.group(1)), r))
+    recent_rows = [r for _, r in _all[-12:]]
+    _range = f'({_ar(_all[-12][0])}–{_ar(_all[-1][0])})' if len(_all) >= 12 else ''
+
 
     library = HEAD.format(title='المكتبة — بوابة الفحص وسجل القرارات')
     library += '<h1>مكتبة القناة</h1>\n' + nums_block(items, decs, errs, sfx, exp=experiment_items(root))
@@ -165,7 +175,7 @@ def main():
     for r in recent_rows:
         parts = r.split('|')
         tbl.append('| ' + parts[1].strip() + ' | ' + parts[2].strip() + ' |')
-    library += '\n<h2>آخر القرارات (٢٧٣–٢٨٦)</h2>\n' + md_to_html('\n'.join(tbl))
+    library += f'\n<h2>آخر القرارات {_range}</h2>\n' + md_to_html('\n'.join(tbl))
     library += '\n<h2>بوابة الفحص</h2>\n' + md_to_html(gate_md)
     library += TAIL
     (out / 'library.html').write_text(library, encoding='utf-8')
@@ -205,6 +215,9 @@ PAGE_RULES = [
     ('zad/state.html', r'(<div><b>)([٠-٩]+)(</b><span>بند بوابة ساري</span></div>)', 2, 'items'),
     ('zad/state.html', r'(<div><b>)([٠-٩]+)(</b><span>خطأ في الدفتر</span></div>)', 2, 'errs'),
     ('zad/library.html', r'(<div><b>)([٠-٩]+)(</b><span>بند بوابة ساري</span></div>)', 2, 'items'),
+    # عدّاد القرارات — كان بره التزامن والفحص خالص، ففضل ٣٦٤ والصفحة المنشورة بقت تكذب (٢١ ديسمبر ٢٠٢٦)
+    ('zad/library.html', r'(<div><b>)([٠-٩]+)(</b><span>قرار مسجّل</span></div>)', 2, 'decs'),
+    ('zad/state.html', r'(<div><b>)([٠-٩]+)(</b><span>قرار مسجّل</span></div>)', 2, 'decs'),
     ('zad/library.html', r'(العدد الحالي: )([٠-٩]+)( بند ساري)', 2, 'items'),
 ]
 
@@ -212,6 +225,7 @@ AUDIT_RULES = [
     # أشكال «إجمالي» بس — أي رقم فيها مكتوب بإيد لازم يطلع من counts.md.
     # أعداد المجموعات الجزئية («المجموعة فيها ٢٢ بند») مش إجمالي، فمش بتتفحص هنا.
     (r'<b>([\u0660-\u0669]{2,5})</b><span>بند بوابة ساري', 'items'),
+    (r'<b>([\u0660-\u0669]{2,5})</b><span>قرار مسجّل', 'decs'),
     (r'<b>([\u0660-\u0669]{2,5})</b><span>خطأ', 'errs'),
     (r'بوابة الفحص[^\u0660-\u0669]{0,30}\(([\u0660-\u0669]{2,5})', 'items'),
     (r'بنود بوابة المكتبة[^\u0660-\u0669]{0,30}([\u0660-\u0669]{2,5})', 'items'),
@@ -221,10 +235,10 @@ AUDIT_RULES = [
 ]
 
 
-def audit_pages(root, items, errs):
+def audit_pages(root, items, decs, errs):
     """يفحص كل صفحات الموقع: أي رقم عدّاد مكتوب بإيد لازم يتطابق مع counts.md."""
     root = _Path(root)
-    want = {'items': _ar(items), 'errs': _ar(errs)}
+    want = {'items': _ar(items), 'decs': _ar(decs), 'errs': _ar(errs)}
     bad, seen = [], 0
     for f in sorted(list(root.rglob('*.html')) + list(root.rglob('*.md'))):
         if '.git' in f.parts:
@@ -247,10 +261,10 @@ def audit_pages(root, items, errs):
     return True
 
 
-def sync_pages(root, items, errs, check=False):
+def sync_pages(root, items, decs, errs, check=False):
     """يكتب أرقام العدّاد في الصفحتين المكتوبتين بإيد. check=True: يفشل لو مش مطابق."""
     root = _Path(root)
-    want = {'items': _ar(items), 'errs': _ar(errs)}
+    want = {'items': _ar(items), 'decs': _ar(decs), 'errs': _ar(errs)}
     changed, drift = [], []
     for rel, pat, grp, key in PAGE_RULES:
         f = root / rel
@@ -279,13 +293,13 @@ if __name__ == '__main__':
         pages_root = _Path(argv[argv.index(flag) + 1])
         root = _Path(__file__).resolve().parents[2]
         items, decs, errs, sfx = read_counts(root)
-        d = sync_pages(pages_root, items, errs, check=check)
-        audited = audit_pages(pages_root, items, errs)
+        d = sync_pages(pages_root, items, decs, errs, check=check)
+        audited = audit_pages(pages_root, items, decs, errs)
         if check and d:
             print('sync_pages: FAIL — الصفحات فيها أرقام مش من counts.md')
             _sys.exit(1)
         if not audited:
             _sys.exit(1)
-        print(f'sync_pages: ok — {items} بند · {errs} خطأ')
+        print(f'sync_pages: ok — {items} بند · {decs} قرار · {errs} خطأ')
         _sys.exit(0)
     main()
