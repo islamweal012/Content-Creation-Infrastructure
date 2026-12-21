@@ -43,8 +43,7 @@ const cls = CLASSES[platform] || CLASSES.youtube;
 
 const cs = cardStart(video, arg('--auto') !== null ? null : arg('--start'), config, cls);
 const t = cs.t + 0.6;
-const {W, buf} = grabFrame(video, t);
-const H = Math.round(buf.length / (W * 3));   // ارتفاع الفريم من البافر
+const {W, H, buf} = grabFrame(video, t);
 if (!buf || !buf.length || !H) { console.error('الفريم فاضي — المدخل مش فيديو، أو التوقيت بره المدة. مش هحكم على أرقام ناقصة.'); process.exit(2); }
 const px = (b, x, y) => { const i = (y*W+x)*3; return [b[i], b[i+1], b[i+2]]; };
 const avg = (b, x0, y0, x1, y1) => {
@@ -92,7 +91,10 @@ if (!band) {
 // د) الخط الذهبي تحت اسم القناة = #C9A227 ±١٠ (قرار ٣٧٤ · أمر main ٢١ ديسمبر ٢٠٢٦)
 // الموقع (y 600–690) هو اللي يحدد الخط الصح لو في أكتر من خط رفيع — مش العرض.
 const goldBand = (toPair(arg('--gold-band')) || toPair(config.gold_band) || [600, 690]);
-const gold = goldLineColor(buf, W, H, {band: goldBand});
+const goldBgHex = arg('--gold-bg');
+const hexToRgb = (h) => { const s = String(h).replace('#',''); return [0,2,4].map((i) => parseInt(s.slice(i,i+2), 16)); };
+const goldBg = goldBgHex ? hexToRgb(goldBgHex) : null;
+const gold = goldLineColor(buf, W, H, {band: goldBand, bg: goldBg});
 const goldColorOk = !!gold && nearTarget(gold.color, GOLD, GOLD_TOL);
 const goldContrastOk = !!gold && gold.contrast !== null && gold.contrast >= 3;
 const goldOk = goldColorOk && goldContrastOk;

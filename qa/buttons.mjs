@@ -72,10 +72,13 @@ if (!rect) {
 
 const W = 1080;
 const rate = 4;
+// الزرار اللي ليه إطار (تيك توك): المتوسط من مستطيل متقلّص ٦px جوه —
+// الإطار الأبيض جزء من المواصفة، فلو دخل في المتوسط بيطلّع FAIL كاذب (باج اتلقط على m12_tt)
+const inner = spec.border ? [rect[0]+6, rect[1]+6, rect[2]-12, rect[3]-12] : rect;
 const sampleAt = (t) => {
   const b = execFileSync('ffmpeg', ['-v','error','-ss',String(t),'-i',video,'-frames:v','1','-f','rawvideo','-pix_fmt','rgb24','-'], {maxBuffer: 1<<27});
   let r=0,g=0,bl=0,n=0;
-  for (let y=rect[1]; y<rect[1]+rect[3]; y+=2) for (let x=rect[0]; x<rect[0]+rect[2]; x+=2) {
+  for (let y=inner[1]; y<inner[1]+inner[3]; y+=2) for (let x=inner[0]; x<inner[0]+inner[2]; x+=2) {
     const i=(y*W+x)*3; r+=b[i]; g+=b[i+1]; bl+=b[i+2]; n++;
   }
   return [r/n, g/n, bl/n];
@@ -140,7 +143,7 @@ for (const [n, ok, d] of rows) { if (!ok) fail++; console.log(`${ok ? 'PASS' : '
 if (clickAt !== null && clickAt !== undefined) {
   const t = Number(clickAt);
   const c = sampleAt(t);
-  const state = isRed(c) ? 'أحمر' : isGrey(c) ? 'رمادي' : 'لون مختلط';
+  const state = isBase(c) ? spec.label : isGrey(c) ? 'مضغوط (رمادي)' : 'لون مختلط';
   console.log(`${state === 'لون مختلط' ? 'WARN' : 'PASS'}  ٤) المسار اليدوي --click-at ${t}s  —  ${fmt(c)} → ${state} (مفيش استثناء)`);
   if (state === 'لون مختلط') fail++;
 }
