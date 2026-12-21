@@ -31,6 +31,39 @@ for (const r of rowLines) {
 const ledger = JSON.parse(fs.readFileSync('qa/failure_ledger.json', 'utf8'));
 const errs = ledger.rows.length;
 
+// وضع المسح: أي رقم بند مكتوب بإيد في أي ملف = نسخة قديمة بتضلل.
+//   node qa/counts.mjs --scan
+// بيفشل لو لقى رقم بند ساري في ملف مش في قائمة التاريخ المسموحة، أو رقم مختلف عن counts.md.
+{
+  const a = process.argv.slice(2);
+  if (a.includes('--scan')) {
+    const { execSync: ex } = await import('node:child_process');
+    // ملفات تاريخية مسموح إنها تحمل رقم لحظتها — مش عدّاد حالي. أي ملف جديد برّه القائمة = فشل.
+    const HIST = new Set(['Library/v14.md', 'Library/v14-decisions.md', 'Library/plan.md', 'Library/production-master-blueprint.md', 'Library/decisions-log.md']);
+    const files = ex("git ls-files '*.md' '*.html'", { stdio: ['ignore', 'pipe', 'ignore'] }).toString().split('\n').filter(Boolean);
+    const re = /([0-9\u0660-\u0669]+)\s*بند ساري/g;
+    const ar2 = (v) => Number(String(v).replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)));
+    const bad = [];
+    let ok = 0;
+    for (const f of files) {
+      let txt = '';
+      try { txt = fs.readFileSync(f, 'utf8'); } catch { continue; }
+      for (const m of txt.matchAll(re)) {
+        const n = ar2(m[1]);
+        if (HIST.has(f)) { ok++; continue; }
+        if (n === items) { ok++; continue; }
+        bad.push(`${f}: «${n} بند ساري» — الصح ${items}`);
+      }
+    }
+    if (bad.length) {
+      console.error('counts --scan: مردود —\n  ' + bad.join('\n  '));
+      process.exit(1);
+    }
+    console.log(`counts --scan: ok — ${ok} موضع، كلهم ${items} أو ملفات تاريخية مسموحة`);
+    process.exit(0);
+  }
+}
+
 // وضع التحقق: أي وكيل بياخد رقم لازم يثبته بالـHEAD اللي قرا منه.
 //   node qa/counts.mjs --assert 338 361 179 [--head <sha>]
 // بيفشل (exit 1) لو رقم مش مطابق، أو لو الـHEAD المحلي مختلف عن اللي الوكيل قال إنه قرا منه

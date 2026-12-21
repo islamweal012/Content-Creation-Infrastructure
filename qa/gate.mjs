@@ -712,6 +712,21 @@ runItem('workflow_check.mjs', [], 'شرط أمني على workflows فيها أ�
   if (!wd) skip('كلمة-كلمة Word-by-Word (قرار ٣٣٥)', 'NOT_APPLICABLE — مفيش --caption-words');
   else runItem('wordfade.mjs', ['--video', video, '--words', String(wd), '--from', String((arg('--wordfade-from') ?? '3')), '--to', String((arg('--wordfade-to') ?? '8'))], 'كلمة-كلمة Word-by-Word (قرار ٣٣٥)'); }
 runItem('gold_sweep.mjs', ['--video', video, '--from', String((arg('--gold-from') ?? '3')), '--to', String((arg('--gold-to') ?? '8'))], 'Underline Sweep على الكلمة الذهبية (قرار ٣٣٦)');
+
+// بند ٥٦ (٢١ ديسمبر ٢٠٢٦): نص الكابشن لازم يطابق الصوت المنطوق كلمة-بكلمة.
+// محتاج تفريغ فعلي + ملف كابشن؛ من غيرهم NOT_APPLICABLE (exit 3) — مش PASS ومش FAIL.
+{
+  const tr = arg('--transcript');
+  const cap = arg('--captions');
+  const scr = arg('--script');
+  if (tr && cap) {
+    const a56 = ['--transcript', String(tr), '--captions', String(cap)];
+    if (scr) a56.push('--script', String(scr));
+    runItem('caption_match.mjs', a56, 'تطابق الكابشن مع الصوت المنطوق (بند ٥٦)');
+  } else {
+    skip('تطابق الكابشن مع الصوت المنطوق (بند ٥٦)', 'NOT_APPLICABLE — المدخل مفيهوش --transcript/--captions');
+  }
+}
 runItem('defocus_stab.mjs', ['--video', video, '--window', String((arg('--window') ?? '20'))], 'Defocus Snap وثبات الكاميرا (قرار ٣٣٨)');
 { const qs = arg('--quote-start');
   if (!qs) skip('كارت الاقتباس: خلفية غير مصمتة وكابشن مخفي (قرار ٣٣٩)', 'NOT_APPLICABLE — مفيش --quote-start');
