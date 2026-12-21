@@ -165,6 +165,17 @@ export function pair(v) {
 // ملف إعداد الكارت — بحث بالترتيب: --endcard-config ← ENDCARD_CONFIG ← endcard.json جوه فولدر الفيديو
 // ← endcard.json في مجلد التشغيل ← Library/endcard.json في الريبو.
 // الشكل: {"button_rect":"x,y,w,h","promise_band":"y0,y1","logo_rect":"x,y,w,h","card_start":ث,"bg_corners":[[x0,y0,x1,y1],...]}
+// القالب من اسم الملف (v2 / v3 …) — أو الافتراضي من الإعداد (قرار ٣٧٧ على مستوى القالب)
+export function detectTemplate(video, cfg) {
+  const names = Object.keys(cfg.templates || {});
+  if (!names.length) return {name: null, src: null};
+  const base = String(video || '').split('/').pop().toLowerCase();
+  const m = base.match(/(?:^|[^a-z0-9])v(\d{1,2})(?:[^0-9]|$)/);
+  if (m && names.includes('v' + m[1])) return {name: 'v' + m[1], src: 'اسم الملف'};
+  if (cfg.default_template && names.includes(cfg.default_template)) return {name: cfg.default_template, src: 'default_template'};
+  return {name: names[0], src: 'أول قالب في الإعداد'};
+}
+
 export function loadConfig(video, explicit = null) {
   const cands = [];
   if (explicit) cands.push(explicit);
@@ -174,7 +185,16 @@ export function loadConfig(video, explicit = null) {
   cands.push(path.join(REPO, 'Library', 'endcard.json'));
   for (const c of cands) {
     if (!fs.existsSync(c)) continue;
-    try { return {config: JSON.parse(fs.readFileSync(c, 'utf8')), src: c}; }
+    try {
+      let cfg = JSON.parse(fs.readFileSync(c, 'utf8'));
+      if (cfg.templates) {
+        const pick = detectTemplate(video, cfg);
+        const branch = cfg.templates[pick.name] || {};
+        const {templates, default_template, ...root} = cfg;
+        cfg = {...root, ...branch, _template: pick.name, _template_src: pick.src};
+      }
+      return {config: cfg, src: c};
+    }
     catch (e) { console.error(`WARN  ملف الإعداد ${c} مش JSON صالح — اتجاهل`); }
   }
   return {config: {}, src: null};
