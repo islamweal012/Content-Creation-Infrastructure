@@ -37,6 +37,8 @@ const URL_RE = /https?:\/\/[^\s،»«,]+/;
 const provUrl = (r) => String(r.source_url || '').trim() || ((String(r.reason || '').match(URL_RE) || [''])[0]);
 const provDate = (r) => String(r.downloaded_at || '').trim() || String(r.date || '').trim();
 const REJECT = new Set(['BLOCK', 'VOID', 'ARCHIVE']);
+// أساس السماح: ALLOW = رخصة مقروءة · ALLOW_PERMISSION = إذن اسلام الشخصي (قرار ٥٣) — الاتنين مسموحين، والأساس بيتقال
+const ALLOW_STATUS = new Set(['ALLOW', 'ALLOW_PERMISSION']);
 const byMd5 = new Map();
 const byName = new Map();
 for (const r of reg) {
@@ -85,7 +87,7 @@ for (const c of clips) {
   const r = (c.md5 && byMd5.get(c.md5)) || (c.name && byName.get(c.name));
   if (!r) {
     blocked++;
-    console.error(`BLOCK ${label} — مش مسجل: الكليب مش في registry.csv — يتفحص ويتسجل الأول (ERR-P-20)`);
+    console.error(`BLOCK ${label} — unindexed: الكليب مش في registry.csv (ومفيش له صف موصول) — يتفحص ويتسجل الأول (ERR-P-20)`);
     continue;
   }
   const status = String(r.status || '').toUpperCase();
@@ -94,7 +96,7 @@ for (const c of clips) {
     console.error(`BLOCK ${label} — ${status} في السجل: ${r.reason || 'مرفوض'}`);
     continue;
   }
-  if (status !== 'ALLOW') {
+  if (!ALLOW_STATUS.has(status)) {
     blocked++;
     console.error(`BLOCK ${label} — status غير معروف (${r.status || 'فاضي'}) في السجل: ${r.reason || ''}`);
   }
@@ -110,4 +112,11 @@ const headerHasCols = Object.prototype.hasOwnProperty.call(reg[0] || {}, 'source
 console.error(`allowlist_gate: شكل السجل = ${headerHasCols ? 'جديد (source_url/downloaded_at)' : 'قديم (الرابط جوّه reason)'}`);
 
 if (blocked) { console.error(`allowlist_gate: ${blocked} من ${clips.length} كليب ممنوع — الرندر متوقف`); process.exit(1); }
-console.log(`allowlist_gate: ok — ${clips.length} كليب كلهم ALLOW في السجل`);
+const bases = new Map();
+for (const c of clips) {
+  const r = (c.md5 && byMd5.get(c.md5)) || (c.name && byName.get(c.name));
+  if (!r) continue;
+  const b = (r.basis || '').trim() || 'unknown';
+  bases.set(b, (bases.get(b) || 0) + 1);
+}
+console.log(`allowlist_gate: ok — ${clips.length} كليب كلهم مسموحين في السجل · الأساس: ${[...bases].map(([b, n]) => `${b}=${n}`).join(' · ') || 'غير مذكور'}`);
