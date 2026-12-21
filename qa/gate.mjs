@@ -295,8 +295,7 @@ try {
     youtube: { label: _spec('youtube').label, test: (s) => nearTarget([s.r, s.g, s.b], _spec('youtube').base, _spec('youtube').tol) },
     tiktok: { label: _spec('tiktok').label, test: (s) => nearTarget([s.r, s.g, s.b], _spec('tiktok').base, _spec('tiktok').tol) },
     instagram: { label: _spec('instagram').label, test: (s) => nearTarget([s.r, s.g, s.b], _spec('instagram').base, _spec('instagram').tol) },
-    // فيسبوك لسه مش في المواصفة الموحّدة — معيار قديم مؤقت، مكتوب صراحةً إنه استثناء
-    facebook: { label: 'أزرق (استثناء — مش في المواصفة الموحّدة)', test: (s) => s.b >= 180 && s.r <= 80 },
+    facebook: { label: _spec('facebook').label, test: (s) => nearTarget([s.r, s.g, s.b], _spec('facebook').base, _spec('facebook').tol) },
   };
   const cls = BUTTON_CLASSES[platform];
   const KNOWN_RECT = '220,1150,640,96'; // مقاس الزرار المعروف على قوالب ١٠٨٠×١٩٢٠ (يوتيوب)
