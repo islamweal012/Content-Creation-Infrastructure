@@ -168,7 +168,6 @@ def main():
     recent_rows = [r for _, r in _all[-12:]]
     _range = f'({_ar(_all[-12][0])}–{_ar(_all[-1][0])})' if len(_all) >= 12 else ''
 
-
     library = HEAD.format(title='المكتبة — بوابة الفحص وسجل القرارات')
     library += '<h1>مكتبة القناة</h1>\n' + nums_block(items, decs, errs, sfx, exp=experiment_items(root))
     tbl = ['| القرار | النص |', '|---|---|']
