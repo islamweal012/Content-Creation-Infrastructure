@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import path from 'node:path';
-import {CLASSES, findClassTime, PLATFORM_SPEC, PRESSED, PRESSED_TOL, detectPlatform, nearTarget, loadConfig} from './lib/endcard.mjs';
+import {CLASSES, findClassTime, PLATFORM_SPEC, PRESSED, PRESSED_TOL, detectPlatform, nearTarget, loadConfig, cardStart as resolveCardStart} from './lib/endcard.mjs';
 
 const args = process.argv.slice(2);
 // فحص ثابت: arg() هنا مابياخدش default — أي arg('--x', ...) بيرجع null وبيوقع ffmpeg
@@ -285,122 +285,17 @@ function hamming(a, b) {
   return d;
 }
 
-// ٨) لون الزرار — فئة لكل منصة (ops.md · ERR-V-32 · النشر ٣٢)
-// التوقيت من الفيديو نفسه: آخر فريم أحمر → أول فريم رمادي مستقر. مفيش أي رقم متعلق بالمدة.
+// ٨) مستطيل الزرار — من إعدادات القالب بس.
+// مفيش أي فحص ألوان هنا: بند الزرار كله في qa/buttons.mjs (قرار ٣٧٦ + أمر main ٢١ ديسمبر ٢٠٢٦).
+// التكرار هنا كان بيفشل بكارت سليم لأن معياره قديم.
 try {
-  const platform = (arg('--platform') || detectPlatform(video).platform || 'youtube').toLowerCase();
-  // معيار واحد بس في الريبو (قرار ٣٧٦): ألوان المواصفة من qa/lib/endcard.mjs — مفيش نسخة تالتة هنا
-  const _spec = (k) => PLATFORM_SPEC[k];
-  const BUTTON_CLASSES = {
-    youtube: { label: _spec('youtube').label, test: (s) => nearTarget([s.r, s.g, s.b], _spec('youtube').base, _spec('youtube').tol) },
-    tiktok: { label: _spec('tiktok').label, test: (s) => nearTarget([s.r, s.g, s.b], _spec('tiktok').base, _spec('tiktok').tol) },
-    instagram: { label: _spec('instagram').label, test: (s) => nearTarget([s.r, s.g, s.b], _spec('instagram').base, _spec('instagram').tol) },
-    facebook: { label: _spec('facebook').label, test: (s) => nearTarget([s.r, s.g, s.b], _spec('facebook').base, _spec('facebook').tol) },
-  };
-  const cls = BUTTON_CLASSES[platform];
-  // مستطيل الزرار من إعدادات القالب — مفيش رقم مكان مكتوب هنا (قرار ٣٧٧)
   const _cfg = loadConfig(video, arg('--endcard-config')).config;
   const _r = _cfg.button_rect;
-  const KNOWN_RECT = Array.isArray(_r) ? _r.join(',') : (typeof _r === 'string' ? _r : null);
-  let rect = btnRect, rectSrc = '--button-rect';
-  if (!rect && platform === 'youtube') {
-    const tb = findButtonTime(video);
-    const bb = tb === null ? null : redBBox(video, tb);
-    if (bb) { rect = `${bb.x},${bb.y},${bb.w},${bb.h}`; rectSrc = `auto (${bb.n}px أحمر @${tb}s)`; }
-    else if (KNOWN_RECT) { rect = KNOWN_RECT; rectSrc = 'endcard config (button_rect)'; }
+  const _arr = Array.isArray(_r) ? _r : (typeof _r === 'string' ? _r.split(',').map(Number) : null);
+  if (_arr && _arr.length === 4 && _arr.every((v) => Number.isFinite(Number(v)))) {
+    btnRectUsed = { x: Number(_arr[0]), y: Number(_arr[1]), w: Number(_arr[2]), h: Number(_arr[3]) };
   }
-  const hex = (r, g, b) => '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
-  if (!cls) {
-    add(false, 'لون الزرار', `--platform «${platform}» مش معروف (youtube|tiktok|instagram|facebook)`);
-  } else {
-    // ERR-V-46: القوالب كلها ١٠٨٠×١٩٢٠ والزرار في نفس المكان — الأوتو-ديتكت بالأحمر لليوتيوب بس،
-    // والباقي بياخد المستطيل المعروف وبيتحقق منه بفئة لونه. لو الفئة غلط = FAIL حقيقي، مش FAIL نقص إعداد.
-    if (!rect && KNOWN_RECT) { rect = KNOWN_RECT; rectSrc = 'endcard config (button_rect)'; }
-    if (endcardStart) endcardT = Number(endcardStart);
-    const [bx, by, bw, bh] = rect.split(',').map(Number);
-    btnRectUsed = { x: bx, y: by, w: bw, h: bh };
-    // توقيت الضغط من الفيديو نفسه — مفيش أي رقم متعلق بالمدة الكلية.
-    // الضغط = أكبر قفزة لون بتهبط على هضبة رمادية مستقرة (٤٠–٨٠). العيّنة تتاخد على الهضبة،
-    // مش في تلاشي فتح الكارت: عيّنة في التلاشي = لون مختلط بين الخلفية والزرار = FAIL كاذب (ERR-V-41).
-    const sample = arg('--button-sample')
-      || `${Math.round(bx + 0.05 * bw)},${Math.round(by + 0.25 * bh)},${Math.round(0.15 * bw)},${Math.round(0.5 * bh)}`;
-    const [sx, sy, sw, sh] = sample.split(',').map(Number);
-    let tLastRed = null, tFirstGray = null, redStartIdx = null, pressIdxOut = null, ser = [], how = 'auto';
-    if (!clickAt) {
-      ser = redSeries(video, sample, 4); // العيّنة الفاضية جوه الزرار — المستطيل الكامل فيه النص الأبيض فبيغطّي على الأحمر
-      // ERR-V-46ب: الحكم على الانتقال (أحمر ← رمادي مستقر لآخر الكارت) مش على مدة ثابتة.
-      // المدة الحمراء مدى ١٫٠–١٫٨ ث (المواصفة ١٫٤–١٫٦ والقياس ١٫٣) — القيمة الواحدة كانت بتفشل على ١٫٣.
-      // معيار واحد بس في الريبو: بالِت الكارت من qa/lib/endcard.mjs — مفيش نسخة تانية هنا
-      const _plat = PLATFORM_SPEC[detectPlatform(video).platform || 'youtube'];
-      const isRed = (q) => nearTarget([q.r, q.g, q.b], _plat.base, _plat.tol);
-      const isGray = (q) => nearTarget([q.r, q.g, q.b], PRESSED, PRESSED_TOL);
-      let pressIdx = null, redStartT = null;
-      pressIdxOut = null;
-      for (let i = ser.length - 1; i >= 1; i--) {
-        if (!isRed(ser[i])) continue;
-        // فريم الانتقال ممكن يبقى مختلط (مش أحمر ومش رمادي) — بندوّر على أول رمادي خلال عيّنتين
-        let g0 = -1;
-        for (let j = i + 1; j <= Math.min(ser.length - 1, i + 2); j++) if (isGray(ser[j])) { g0 = j; break; }
-        if (g0 < 0) continue;
-        // الرمادي لازم يستمر ثانية كاملة على الأقل — بعد كده ممكن الكارت يطفي لأسود في آخر الفيديو
-        let hold = 0;
-        for (let j = g0; j < ser.length && isGray(ser[j]); j++) hold++;
-        if (hold < 4) continue;
-        let k = i;
-        while (k > 0 && isRed(ser[k - 1])) k--;
-        const redDur = ser[i].t - ser[k].t + 0.25;
-        if (redDur >= 1.0 && redDur <= 1.8) { pressIdx = g0; redStartT = ser[k].t; redStartIdx = k; pressIdxOut = g0; break; }
-      }
-      if (pressIdx !== null) {
-        tLastRed = redStartT + 0.5;
-        tFirstGray = ser[pressIdx].t;
-        endcardT = Math.max(0, tFirstGray - 3);
-        how = `auto (أحمر ${(ser[pressIdx].t - redStartT).toFixed(1)} ث → رمادي مستقر)`;
-      } else {
-        how = 'fallback endcard+2.5 (مفيش انتقال أحمر→رمادي مستقر)';
-        tFirstGray = (endcardStart ? Number(endcardStart) : Math.max(0, dur - 6)) + 2.5;
-      }
-    }
-    // قياس اللون من منطقة فاضية جوه الزرار — مش المستطيل الكامل (النص الأبيض بيرفع المتوسط)
-    const statOf = (t) => {
-      const buf = rawRGB(video, t, sx, sy, sw, sh);
-      let r = 0, g = 0, b = 0, red = 0;
-      const n = buf.length / 3;
-      for (let k = 0; k < buf.length; k += 3) {
-        const R = buf[k], G = buf[k + 1], B = buf[k + 2];
-        r += R; g += G; b += B;
-        if (R > 150 && G < 60) red++;
-      }
-      return { r: r / n, g: g / n, b: b / n, red, n };
-    };
-    const nSample = sw * sh;
-    // العيّنة بتتقري من المسح المستمر (فريمات متسلسلة، دقيقة) — مش بإعادة seek لكل لقطة
-    const fromSeries = (i) => { const e = ser[Math.max(0, Math.min(ser.length - 1, i))]; return { r: e.r, g: e.g, b: e.b, red: e.red, n: nSample, t: e.t }; };
-    const tBefore = clickAt ? Math.max(0.2, Number(clickAt) - 1.0) : Math.max(0.2, (tLastRed !== null ? tLastRed : tFirstGray) - 0.05);
-    const bef = (!clickAt && redStartIdx !== null && pressIdxOut !== null)
-      ? fromSeries(Math.floor((redStartIdx + pressIdxOut) / 2))
-      : statOf(tBefore);
-    const okClass = cls.test(bef);
-    add(okClass, `الزرار قبل الضغط — ${platform} (${cls.label})`,
-      `${hex(bef.r, bef.g, bef.b)} (${bef.r.toFixed(0)}/${bef.g.toFixed(0)}/${bef.b.toFixed(0)}) · أحمر ${(100 * bef.red / bef.n).toFixed(0)}% · rect ${rect} · عيّنة ${sample} · هضبة قبل الضغط ${tLastRed !== null ? tLastRed.toFixed(2) + 's' : '—'} · ${how}`);
-    let tAfter = clickAt ? Number(clickAt) + 10 / (fps || 30) : tFirstGray + 0.4;
-    const drift = (a, b) => Math.max(Math.abs(a.r - b.r), Math.abs(a.g - b.g), Math.abs(a.b - b.b));
-    let aft, nudges = 0;
-    if (!clickAt && pressIdxOut !== null) { aft = fromSeries(pressIdxOut + 2); tAfter = aft.t; }
-    else {
-      aft = statOf(tAfter);
-      while (!clickAt && nudges < 4 && drift(aft, statOf(tAfter + 0.25)) > 12) { tAfter += 0.25; aft = statOf(tAfter); nudges++; }
-    }
-    // ERR-V-47: مسار --click-at مابيحسبش tFirstGray — ممنوع نطبع منه من غير فحص null
-    const grayLabel = tFirstGray !== null ? tFirstGray.toFixed(2) + 's' : '— (توقيت يدوي)';
-    const mean = (aft.r + aft.g + aft.b) / 3;
-    const neutral = Math.abs(aft.r - aft.g) <= 6 && Math.abs(aft.g - aft.b) <= 6;
-    const inRange = mean >= 40 && mean <= 80;
-    const noRed = aft.red === 0;
-    add(neutral && inRange && noRed, 'الزرار بعد الضغط (رمادي ٤٠–٨٠ · صفر أحمر)',
-      `${hex(aft.r, aft.g, aft.b)} (${aft.r.toFixed(0)}/${aft.g.toFixed(0)}/${aft.b.toFixed(0)}) · متوسط ${mean.toFixed(1)} · |R−G| ${Math.abs(aft.r - aft.g).toFixed(0)} · |G−B| ${Math.abs(aft.g - aft.b).toFixed(0)} · بكسل أحمر ${aft.red} · rect ${rect} · عيّنة ${sample} · أول رمادي ${grayLabel} · عيّنة بعد ${tAfter.toFixed(2)}s · استقرار ${nudges === 0 ? 'من أول مرة' : nudges + ' تقديم'} · ${how} · ${rectSrc}`);
-  }
-} catch (e) { add(false, 'لون الزرار', 'خطأ: ' + e.message.slice(0, 100)); }
+} catch (e) { /* مش حرج — بند الزرار في buttons.mjs */ }
 
 // ٩) بصمة اللقطات — جوه الحلقة وضد آخر ٥ حلقات (ERR-V-33 · الفيديو ٣٦ و٣٨)
 try {
@@ -643,11 +538,12 @@ const _cd = arg('--card-dur');
 if (_es !== null && Number.isFinite(Number(_es))) { cardStart = Number(_es); cardStartSrc = 'صريح (--endcard-start)'; }
 else if (_cd !== null && Number.isFinite(Number(_cd))) { cardStart = Math.max(0, dur - Number(_cd)); cardStartSrc = `محسوب من --card-dur=${_cd}s`; }
 else {
-  const _cls = CLASSES[(arg('--platform') || 'youtube').toLowerCase()] || CLASSES.youtube;
-  const _hit = findClassTime(video, Math.max(0, dur - 12), _cls);
-  if (_hit) { cardStart = Math.max(0, _hit.t - 0.6); cardStartSrc = `ديتكت (زرار ${_cls.label} ظهر عند ${_hit.t.toFixed(2)}s)`; cardStartAuto = true; }
-  else if (endcardT !== null) { cardStart = endcardT; cardStartSrc = 'ديتكت (من انتقال الأحمر→الرمادي)'; cardStartAuto = true; }
-  else { cardStart = Math.max(0, dur - 6); cardStartSrc = 'مُقدّر (dur−6) — مش مقيس'; }
+  // الحل كله في lib: --start ← config.card_start ← config.card_from_end ← ديتكت (آخر حل)
+  const _cfg = loadConfig(video, arg('--endcard-config')).config;
+  const _cls = CLASSES[(arg('--platform') || detectPlatform(video).platform || 'youtube').toLowerCase()] || CLASSES.youtube;
+  const _cs = resolveCardStart(video, null, _cfg, _cls);
+  cardStart = _cs.t; cardStartSrc = _cs.src;
+  cardStartAuto = !/config|صريح/.test(_cs.src);
 }
 if (cardStartSrc.startsWith('مُقدّر')) console.log(`WARN  بداية كارت النهاية مُقدّرة عند ${cardStart.toFixed(3)}s (${cardStartSrc}) — مرّر --endcard-start أو --card-dur`);
 else if (cardStartAuto) console.log(`INFO  بداية كارت النهاية ${cardStart.toFixed(2)}s — ${cardStartSrc}`);
