@@ -201,6 +201,11 @@ PAGE_RULES = [
     ('zad/state.md', r'(وسجل الأخطاء \()([٠-٩]+)(:)', 2, 'errs'),
     ('zad/state.md', r'(\| بنود بوابة المكتبة \| )([٠-٩]+)( بند ساري)', 2, 'items'),
     ('zad/state.md', r'(\| الأخطاء المسجلة \| )([٠-٩]+)( في)', 2, 'errs'),
+    # عدّادات مكتوبة بإيد في صفحتين تانيين — كانت بتفضل قديمة بعد أي بند جديد
+    ('zad/state.html', r'(<div><b>)([٠-٩]+)(</b><span>بند بوابة ساري</span></div>)', 2, 'items'),
+    ('zad/state.html', r'(<div><b>)([٠-٩]+)(</b><span>خطأ في الدفتر</span></div>)', 2, 'errs'),
+    ('zad/library.html', r'(<div><b>)([٠-٩]+)(</b><span>بند بوابة ساري</span></div>)', 2, 'items'),
+    ('zad/library.html', r'(العدد الحالي: )([٠-٩]+)( بند ساري)', 2, 'items'),
 ]
 
 def sync_pages(root, items, errs, check=False):
