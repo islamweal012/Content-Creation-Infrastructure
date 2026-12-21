@@ -25,7 +25,7 @@ if (arg('--selftest') !== null) {
   ];
   let bad = 0;
   for (const [name, rgb, want] of cases) {
-    const r = goldLineColor(mk(rgb), W, H);
+    const r = goldLineColor(mk(rgb), W, H, {band: [600, 690]});
     const got = !!r && nearTarget(r.color, GOLD, GOLD_TOL);
     const ok = got === want;
     if (!ok) bad++;
@@ -44,6 +44,8 @@ const cls = CLASSES[platform] || CLASSES.youtube;
 const cs = cardStart(video, arg('--auto') !== null ? null : arg('--start'), config, cls);
 const t = cs.t + 0.6;
 const {W, buf} = grabFrame(video, t);
+const H = Math.round(buf.length / (W * 3));   // ارتفاع الفريم من البافر
+if (!buf || !buf.length || !H) { console.error('الفريم فاضي — المدخل مش فيديو، أو التوقيت بره المدة. مش هحكم على أرقام ناقصة.'); process.exit(2); }
 const px = (b, x, y) => { const i = (y*W+x)*3; return [b[i], b[i+1], b[i+2]]; };
 const avg = (b, x0, y0, x1, y1) => {
   let r=0,g=0,bl=0,n=0;
@@ -88,17 +90,21 @@ if (!band) {
 }
 
 // د) الخط الذهبي تحت اسم القناة = #C9A227 ±١٠ (قرار ٣٧٤ · أمر main ٢١ ديسمبر ٢٠٢٦)
-const gold = goldLineColor(buf, W, H);
-const goldOk = !!gold && nearTarget(gold.color, GOLD, GOLD_TOL);
+// الموقع (y 600–690) هو اللي يحدد الخط الصح لو في أكتر من خط رفيع — مش العرض.
+const goldBand = (toPair(arg('--gold-band')) || toPair(config.gold_band) || [600, 690]);
+const gold = goldLineColor(buf, W, H, {band: goldBand});
+const goldColorOk = !!gold && nearTarget(gold.color, GOLD, GOLD_TOL);
+const goldContrastOk = !!gold && gold.contrast !== null && gold.contrast >= 3;
+const goldOk = goldColorOk && goldContrastOk;
 const goldDetail = gold
-  ? `[${gold.color.join(',')}] عند y=${gold.y} · ${gold.rows} صف · الهدف [${GOLD.join(',')}] ±${GOLD_TOL}`
+  ? `[${gold.color.join(',')}] y=${gold.y}–${gold.y1} · ${gold.width}px عرض · ${gold.rows}px سُمك · تباين ${gold.contrast ? gold.contrast.toFixed(2) : '—'}:1 (الحد ٣:١) · خطوط رفيعة ${gold.thin_groups}${gold.in_band ? ' (اتحدد بالموقع ' + goldBand.join('–') + ')' : ''} · الهدف [${GOLD.join(',')}] ±${GOLD_TOL}`
   : 'مالقاش خط ذهبي رفيع تحت اسم القناة';
 
 const rows = [
   ['أ) خلفية الكارت #272727', bgOk, `الركنين: ${corners.map(c=>`(${c.map(v=>v.toFixed(0)).join(',')})`).join(' · ')}`],
   ['ب) مفيش لوجو على الكارت (٢٢٠/٢٣٨)', logoAbsent, `متوسط منطقة اللوجو (${logoArea.map(v=>v.toFixed(0)).join(',')})`],
   ['ج) سطر الوعد موجود ومقروء', promiseOk, bandDetail],
-  ['د) الخط الذهبي #C9A227 (قرار ٣٧٤)', goldOk, goldDetail],
+  ['د) الخط الذهبي #C9A227 ±١٠ وتباينه ≥ ٣:١ (قرار ٣٧٤)', goldOk, goldDetail],
 ];
 let fail=0;
 for (const [n,ok,d] of rows){ if(!ok) fail++; console.log(`${ok?'PASS':'FAIL'}  ${n}  —  ${d}`); }
