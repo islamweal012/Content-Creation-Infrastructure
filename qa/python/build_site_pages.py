@@ -125,13 +125,22 @@ def read_counts(root):
     sfx = m.groups() if m else ('—','—','—','—')
     return items, decs, errs, sfx
 
-def nums_block(items, decs, errs, sfx):
+def experiment_items(root):
+    """عدد بنود «تجربة الشكل الجديد» — بتتحسب من ملفها، ومش داخلة في عدّاد البنود."""
+    f = pathlib.Path(root) / 'Library' / 'checklist-09-تجربة-الشكل-الجديد.md'
+    if not f.exists():
+        return None
+    txt = f.read_text(encoding='utf-8')
+    return len(set(re.findall(r'^(\d+)\. ', txt, flags=re.M)))
+
+def nums_block(items, decs, errs, sfx, exp=None):
     return f"""<div class="nums">
 <div><b>{items}</b><span>بند بوابة ساري</span></div>
 <div><b>{decs}</b><span>قرار مسجّل</span></div>
 <div><b>{errs}</b><span>خطأ في الدفتر</span></div>
 <div><b>{sfx[3]}</b><span>صوت SFX ({sfx[0]} مسموح · {sfx[1]} سياقي · {sfx[2]} ممنوع)</span></div>
 </div>
+{f'<p class="meta">+ <b>{_ar(exp)}</b> بند <b>تجربة الشكل الجديد</b> برّه العدّ (مؤقتة على حلقتين — <code>Library/checklist-09-تجربة-الشكل-الجديد.md</code>).</p>' if exp else ''}
 <p class="meta">كل الأعداد فوق مقروءة آليًا من <code>Library/counts.md</code> — مفيش رقم مكتوب بالإيد في الصفحة (قرار ٢٤٧).</p>"""
 
 def main():
@@ -151,7 +160,7 @@ def main():
     recent_rows = [r for r in log.split('\n') if re.match(r'^\| ٢[٧٨][٠-٩] \|', r)]
 
     library = HEAD.format(title='المكتبة — بوابة الفحص وسجل القرارات')
-    library += '<h1>مكتبة القناة</h1>\n' + nums_block(items, decs, errs, sfx)
+    library += '<h1>مكتبة القناة</h1>\n' + nums_block(items, decs, errs, sfx, exp=experiment_items(root))
     tbl = ['| القرار | النص |', '|---|---|']
     for r in recent_rows:
         parts = r.split('|')
@@ -162,7 +171,7 @@ def main():
     (out / 'library.html').write_text(library, encoding='utf-8')
 
     state = HEAD.format(title='فين إحنا دلوقتي — زاد في دقيقة')
-    state += '<h1>فين إحنا دلوقتي</h1>\n' + nums_block(items, decs, errs, sfx)
+    state += '<h1>فين إحنا دلوقتي</h1>\n' + nums_block(items, decs, errs, sfx, exp=experiment_items(root))
     state += """
 <div class="card"><h3>النشر</h3><p class="meta">ممنوع أي نشر أو جدولة تلقائية. النشر من اسلام نفسه بعد مراجعته (قرار ٢٨٢). Buffer مسودات فقط أو مؤجل.</p></div>
 <div class="card"><h3>الراوي والصوت</h3><p class="meta">الراوي Sadaltager بتجربة على حلقتين (٢٧٧) · صوت الراوي −١٦ LUFS والماستر −١٤ LUFS (٢٧٨).</p></div>
