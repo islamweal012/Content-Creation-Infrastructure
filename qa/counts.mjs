@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // يولّد أرقام Library/counts.md من الملفات نفسها. مفيش رقم بيتكتب بالإيد.
 import fs from 'node:fs';
+import { execSync } from 'node:child_process';
 import { readChecklist, groupSegment } from './lib/checklist.mjs';
 const ar2en = (s) => s.replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c));
 const en2ar = (n) => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
@@ -29,6 +30,39 @@ for (const r of rowLines) {
 }
 const ledger = JSON.parse(fs.readFileSync('qa/failure_ledger.json', 'utf8'));
 const errs = ledger.rows.length;
+
+// وضع التحقق: أي وكيل بياخد رقم لازم يثبته بالـHEAD اللي قرا منه.
+//   node qa/counts.mjs --assert 338 361 179 [--head <sha>]
+// بيفشل (exit 1) لو رقم مش مطابق، أو لو الـHEAD المحلي مختلف عن اللي الوكيل قال إنه قرا منه
+// — لأن الاختلاف معناه إن الوكيل شغال على كلون قديم. مفيش كتابة في الملف في الوضع ده.
+{
+  const a = process.argv.slice(2);
+  const i = a.indexOf('--assert');
+  if (i >= 0) {
+    const en = (v) => Number(String(v || '').replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)));
+    const got = [en(a[i + 1]), en(a[i + 2]), en(a[i + 3])];
+    const want = [items, lastDec, errs];
+    const names = ['بنود', 'قرارات', 'أخطاء'];
+    const bad = [];
+    got.forEach((g, k) => { if (!Number.isFinite(g) || g !== want[k]) bad.push(`${names[k]}: قال ${Number.isFinite(g) ? g : '—'} · الصح ${want[k]}`); });
+    const hi = a.indexOf('--head');
+    if (hi >= 0) {
+      const claimed = String(a[hi + 1] || '').trim();
+      let local = '';
+      try { local = execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { /* مش جيت */ }
+      if (local && claimed && !local.startsWith(claimed) && !claimed.startsWith(local)) {
+        bad.push(`HEAD: قال ${claimed} · الكلون اللي بيقرا منه ${local} — **كلون قديم**، اعمل pull/clone الأول`);
+      }
+    }
+    if (bad.length) {
+      console.error('counts --assert: مردود —\n  ' + bad.join('\n  '));
+      console.error(`الأرقام الصح على الـHEAD ده: ${want.join(' · ')}`);
+      process.exit(1);
+    }
+    console.log(`counts --assert: ok — ${want.join(' · ')} مطابقين${hi >= 0 ? ' والـHEAD مطابق' : ''}`);
+    process.exit(0);
+  }
+}
 
 let md = fs.readFileSync('Library/counts.md', 'utf8');
 md = md.replace(/(بنود البوابة السارية\*\* \| \*\*)[٠-٩0-9]+/, `$1${en2ar(items)}`);
