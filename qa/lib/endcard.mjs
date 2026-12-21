@@ -174,6 +174,9 @@ export function detectTemplate(video, cfg) {
   const base = String(video || '').split('/').pop().toLowerCase();
   const m = base.match(/(?:^|[^a-z0-9])v(\d{1,2})(?:[^0-9]|$)/);
   if (m && names.includes('v' + m[1])) return {name: 'v' + m[1], src: 'اسم الملف'};
+  for (const n of names) {
+    if (n !== 'v2' && n !== 'v3' && base.includes(n.toLowerCase())) return {name: n, src: 'اسم الملف'};
+  }
   if (cfg.default_template && names.includes(cfg.default_template)) return {name: cfg.default_template, src: 'default_template'};
   return {name: names[0], src: 'أول قالب في الإعداد'};
 }
