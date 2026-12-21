@@ -121,13 +121,16 @@ const patches = [
 ];
 const sampleAt = (t) => {
   const b = execFileSync('ffmpeg', ['-v','error','-ss',String(t),'-i',video,'-frames:v','1','-f','rawvideo','-pix_fmt','rgb24','-'], {maxBuffer: 1<<27});
-  let r=0,g=0,bl=0,n=0;
+  let r=0,g=0,bl=0,n=0; const R=[],G=[],B=[];
   for (const p of patches) {
     for (let y=p[1]; y<p[1]+p[3]; y+=2) for (let x=p[0]; x<p[0]+p[2]; x+=2) {
-      const i=(y*W+x)*3; r+=b[i]; g+=b[i+1]; bl+=b[i+2]; n++;
+      const i=(y*W+x)*3; r+=b[i]; g+=b[i+1]; bl+=b[i+2]; n++; R.push(b[i]); G.push(b[i+1]); B.push(b[i+2]);
     }
   }
-  return n ? [r/n, g/n, bl/n] : [0,0,0];
+  if (!n) return [0,0,0];
+  const _med = (a) => { const s2 = a.slice().sort((x,y) => x-y); return s2[Math.floor(s2.length/2)]; };
+  // ٦ قيم: المتوسط (٠–٢) للهضبة، والوسيط (٣–٥) للحكم على الرمادي
+  return [r/n, g/n, bl/n, _med(R), _med(G), _med(B)];
 };
 // **الحكم بالمعنى، والرقم مرجع** (قرار ٣٠٧ + أمر main ٢١ ديسمبر ٢٠٢٦):
 // قبل الضغط = فئة لون المنصة · بعدها = رمادي محايد غامق بصفر بكسل أحمر. والرقم من القالب يُطبع مرجعًا.
@@ -141,9 +144,14 @@ if (refBefore && !cls.px(refBefore[0], refBefore[1], refBefore[2])) {
   process.exit(1);
 }
 const isBase = (c) => cls.px(c[0], c[1], c[2]);
+// ٢١ ديسمبر ٢٠٢٦ (قرار ٣٨٨ · بإذن اسلام الصريح): الحكم على وسيط البكسل مش متوسطه.
+// السبب: مستطيل الزرار فيه النص الأبيض «تم الاشتراك» + ✓ + الجرس، فالمتوسط بيتلوّن بالبكسل الفاتح
+// (متوسط المستطيل الفعلي ١١٤ والتعبئة نفسها ٩٠) — والوسيط بيقيس لون الزرار الحقيقي.
+// التعبئة المعتمدة #5A5959 (وسيط ٩٠) · المدى ٤٠–١١٠ بيسيب الرمادي الغامق ويرفض الفاتح.
 const isGrey = (c) => {
-  const m = (c[0] + c[1] + c[2]) / 3;
-  return Math.abs(c[0]-c[1]) <= 6 && Math.abs(c[1]-c[2]) <= 6 && m >= 40 && m <= 85;
+  const g3 = c.length >= 6 ? [c[3], c[4], c[5]] : c;
+  const m = (g3[0] + g3[1] + g3[2]) / 3;
+  return Math.abs(g3[0]-g3[1]) <= 8 && Math.abs(g3[1]-g3[2]) <= 8 && m >= 40 && m <= 110;
 };
 
 // عيّنات عبر الكارت كله (ERR-V-46: من موقع الزرار، مش من الأحمر)
@@ -178,7 +186,7 @@ const greyStable = !!greyRun && greyRun.len >= 2;
 const firstRed = redRun?.sample ?? null;
 const lastGrey = greyRun?.sample ?? null;
 
-const fmt = (c) => `#${c.map((v) => Math.round(v).toString(16).padStart(2,'0')).join('')}`;
+const fmt = (c) => `#${c.slice(0,3).map((v) => Math.round(v).toString(16).padStart(2,'0')).join('')}`;
 const rows = [
   [`١) زرار ${spec.label} قبل الضغط (نسخة: ${platform} · المصدر: ${platformSrc})`, !!firstRed && redStable,
     firstRed ? `${fmt(firstRed.c)} @${firstRed.t.toFixed(2)}s · هضبة ${redRun.len} عيّنة · المرجع من القالب ${_btnRef.before || '—'}` : `مالقاش فئة «${cls.label}»`],

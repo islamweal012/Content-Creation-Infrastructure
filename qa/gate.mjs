@@ -549,10 +549,12 @@ if (cardStartSrc.startsWith('مُقدّر')) console.log(`WARN  بداية كا�
 else if (cardStartAuto) console.log(`INFO  بداية كارت النهاية ${cardStart.toFixed(2)}s — ${cardStartSrc}`);
 endcardT = cardStart;
 // ERR-I-15 — كارت النهاية (لوجو · خلفية · سطر الوعد)
-{ const r = runScript('endcard_check.mjs', ['--video', video, ...(cardStartAuto ? ['--auto'] : ['--start', String(cardStart)])]);
+{ const _ecfg = arg('--endcard-config');
+  const r = runScript('endcard_check.mjs', ['--video', video, ...(cardStartAuto ? ['--auto'] : ['--start', String(cardStart)]), ...(_ecfg ? ['--endcard-config', _ecfg] : [])]);
   add(r.code === 0, 'كارت النهاية: خلفية/لوجو/سطر الوعد (ERR-I-15)', r.out.split('\n').slice(-2).join(' · ').slice(0, 300)); }
 // ERR-V-41/44/46/47 — أزرار المنصات
-{ const r = runScript('buttons.mjs', ['--video', video, '--platform', (detectPlatform(video).platform || 'youtube'), ...(cardStartAuto ? ['--auto'] : ['--endcard-start', String(cardStart)])]);
+{ const _ecfg2 = arg('--endcard-config');
+  const r = runScript('buttons.mjs', ['--video', video, '--platform', (detectPlatform(video).platform || 'youtube'), ...(cardStartAuto ? ['--auto'] : ['--endcard-start', String(cardStart)]), ...(_ecfg2 ? ['--endcard-config', _ecfg2] : [])]);
   add(r.code === 0, 'أزرار المنصات: فئة اللون + مستطيل الزرار (ERR-V-41/44/46/47)', r.out.split('\n').slice(-2).join(' · ').slice(0, 300)); }
 // ERR-V-43 — الأرقام العربية-الهندية (لو فيه كابشن)
 { const capFiles = (arg('--caption') || '').split(',').filter(Boolean);
