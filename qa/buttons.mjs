@@ -110,14 +110,24 @@ const W = 1080;
 const rate = 4;
 // الزرار اللي ليه إطار (تيك توك): المتوسط من مستطيل متقلّص ٦px جوه —
 // الإطار الأبيض جزء من المواصفة، فلو دخل في المتوسط بيطلّع FAIL كاذب (باج اتلقط على m12_tt)
-const inner = spec.border ? [rect[0]+6, rect[1]+6, rect[2]-12, rect[3]-12] : rect;
+// ٢١ ديسمبر ٢٠٢٦ (باني «١١:٥٩» من m14): متوسط المستطيل كله بيتلوّث بالنص الأبيض والجرس و✓.
+// الحل: رقعتين فاضيتين جوّه الزرار — ١٠٠px من اليمين و١٠٠px من الشمال — مش المستطيل كله.
+const inset = spec.border ? 6 : 0;
+const PATCH = 100;
+const patchW = Math.max(20, Math.min(PATCH, Math.floor((rect[2] - 2 * inset) / 4)));
+const patches = [
+  [rect[0] + inset, rect[1] + inset, patchW, rect[3] - 2 * inset],
+  [rect[0] + rect[2] - inset - patchW, rect[1] + inset, patchW, rect[3] - 2 * inset],
+];
 const sampleAt = (t) => {
   const b = execFileSync('ffmpeg', ['-v','error','-ss',String(t),'-i',video,'-frames:v','1','-f','rawvideo','-pix_fmt','rgb24','-'], {maxBuffer: 1<<27});
   let r=0,g=0,bl=0,n=0;
-  for (let y=inner[1]; y<inner[1]+inner[3]; y+=2) for (let x=inner[0]; x<inner[0]+inner[2]; x+=2) {
-    const i=(y*W+x)*3; r+=b[i]; g+=b[i+1]; bl+=b[i+2]; n++;
+  for (const p of patches) {
+    for (let y=p[1]; y<p[1]+p[3]; y+=2) for (let x=p[0]; x<p[0]+p[2]; x+=2) {
+      const i=(y*W+x)*3; r+=b[i]; g+=b[i+1]; bl+=b[i+2]; n++;
+    }
   }
-  return [r/n, g/n, bl/n];
+  return n ? [r/n, g/n, bl/n] : [0,0,0];
 };
 // **الحكم بالمعنى، والرقم مرجع** (قرار ٣٠٧ + أمر main ٢١ ديسمبر ٢٠٢٦):
 // قبل الضغط = فئة لون المنصة · بعدها = رمادي محايد غامق بصفر بكسل أحمر. والرقم من القالب يُطبع مرجعًا.
@@ -138,7 +148,10 @@ const isGrey = (c) => {
 
 // عيّنات عبر الكارت كله (ERR-V-46: من موقع الزرار، مش من الأحمر)
 const samples = [];
-for (let t = start + 0.2; t < dur - 0.05; t += 1 / rate) samples.push({t, c: sampleAt(t)});
+// ٢١ ديسمبر ٢٠٢٦: نافذة العيّنات كانت بتقف عند dur-0.05 — جوّه الـfade-out، فآخر عيّنة رمادي معتّم مش #505050.
+// النافذة بقت ٣ ث من بداية الكارت وبحد أقصى dur-0.5.
+const sampleEnd = Math.min(start + 3.0, dur - 0.5);
+for (let t = start + 0.2; t < sampleEnd; t += 1 / rate) samples.push({t, c: sampleAt(t)});
 
 // هضبة مستقرة (ERR-V-41): أطول سلسلة متتالية فرقها ≤١٢ — مش أي عيّنة جوّه التلاشي
 const longestRun = (pred, pool = samples) => {
