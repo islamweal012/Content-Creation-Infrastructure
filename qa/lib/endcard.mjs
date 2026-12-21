@@ -85,7 +85,7 @@ export function goldLineColor(buf, W, H, opts = {}) {
       const i = (y * W + x) * 3;
       if (isGoldish(buf[i], buf[i + 1], buf[i + 2])) { n++; if (x < minX) minX = x; if (x > maxX) maxX = x; }
     }
-    rows.push(n > 200 && (maxX - minX) > 250 ? {y, n, minX, maxX, w: maxX - minX + 1} : null);
+    rows.push(n > 200 && (maxX - minX) > 250 ? {y, n, minX, maxX, w: maxX - minX} : null);
   }
   // مجموعات صفوف متتالية — نقبل الرفيعة بس (≤ 24 صف) = خط، مش زرار
   const groups = [];
@@ -115,7 +115,7 @@ export function goldLineColor(buf, W, H, opts = {}) {
   }
   if (!R.length) return null;
   const color = [median(R), median(G), median(B)];
-  const bg = localBackground(buf, W, H, g[0].y, g[g.length - 1].y);
+  const bg = opts.bg || localBackground(buf, W, H, g[0].y, g[g.length - 1].y);
   return {color, rows: g.length, y: g[0].y, y1: g[g.length - 1].y, width: Math.max(...g.map((r) => r.w || 0)),
     px: R.length, bg, contrast: bg ? contrastRatio(color, bg) : null,
     groups: groups.length, thin_groups: thin.length, in_band: !!band && pool !== thin};
