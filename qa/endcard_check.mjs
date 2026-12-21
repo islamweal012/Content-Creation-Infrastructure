@@ -91,6 +91,14 @@ let band = toPair(arg('--promise-band'));
 let bandSrc = '--promise-band';
 if (!band) { const c = toPair(config.promise_band); if (c) { band = c; bandSrc = `endcard config (${cfgSrc})`; } }
 if (!band) {
+  // مكان الزرار من الإعدادات — دورة الضغط مش إشارة مكان (أمر main ٢١ ديسمبر ٢٠٢٦)
+  const btnBand = toPair(config.platform_button_band);
+  if (btnBand) {
+    const found = findInkBandAbove(buf, W, btnBand[0]);
+    if (found) { band = found.band; bandSrc = `ديتكت فوق زرار المنصة من الإعدادات (${btnBand.join('–')})`; }
+  }
+}
+if (!band) {
   let btn = toRect(config.button_rect);
   if (!btn) {
     const hit = findClassTime(video, cs.t, cls);
