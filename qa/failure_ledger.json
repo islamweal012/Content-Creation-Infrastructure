@@ -3435,15 +3435,52 @@
    "decision_ref": "",
    "frames_checked": "",
    "status": "active"
+  },
+  {
+   "rule_id": "ERR-T-27",
+   "group": "النص والكابشن",
+   "title": "تزامن الكابشن مع النطق: مفيش قياس — الكابشن بيتوقّت بالإيد على الخريطة فبيزحف لحد ٦٫٦ ث",
+   "pattern": {
+    "kind": "transcript_diff",
+    "target": "caption_srt_vs_audio",
+    "require": "qa/caption_sync.py --audio <master> --srt <srt> → PASS (زحف ≤٠٫٥ ث في كل كايدة)"
+   },
+   "severity": "BLOCK",
+   "source": "«رجب ١» — ٢١ ديسمبر ٢٠٢٦: `build_ep01_map.py` بلوكات بالإيد + توزيع حروف، مفيش snap → ٤٥ كايدة من ٥٣ خارج الـ٠٫٥ ث، أقصاها ٦٫٦٤ ث",
+   "date": "٢١ ديسمبر ٢٠٢٦",
+   "example": "«رجب ١»: زحف ٦٫٦٤ ث · بعد التصحيح بـ`caption_sync.py`: ٤٩ كايدة ≤٠٫٠٢ ث · ٢ كايدة «مش قادر أتحقق» · ١ كايدة (#٣١) غلط ٤ ث بسبب دمج كلام سريع في التفريغ",
+   "check": "python3 qa/caption_sync.py --audio <master> --srt <srt> --out <srt_corrected> --json <report> --repair — والحكم FAIL لو أي كايدة زحفها > ٠٫٥ ث أو أقل من ٥٠٪ من كلماتها اتطابقت. وأي كايدة الأداة حرّكتها > ٢ ث تتسمع بالودن قبل القبول (الأداة بتقيس مقابل التفريغ، مش مقابل الحقيقة).",
+   "family": "caption_specific",
+   "decision_ref": "",
+   "frames_checked": "",
+   "status": "active"
+  },
+  {
+   "rule_id": "ERR-T-28",
+   "group": "النص والكابشن",
+   "title": "اسم شيخ على كارت أو كابشن من غير توثيق من كلام اسلام في سياق الفيديو — الاسم جه من رسالة main عمّمت اسم من حلقة تانية",
+   "pattern": {
+    "kind": "manual",
+    "gate_step": "مراجعة بشرية إلزامية قبل أي كارت أو كابشن فيه اسم شيخ: لازم صف موثق في Library/clips-inventory.md (عمود speaker + confidence = confirmed-by-islam من كلام اسلام في سياق الفيديو ده). الاسم من سياق حلقة تانية مش دليل. غير كده FAIL والكارت «الشيخ» بس بدون اسم."
+   },
+   "severity": "BLOCK",
+   "source": "«استجابة الدعاء» — ٢١ ديسمبر ٢٠٢٦: الكارت اتكتب عليه «الشيخ عبد الرحمن الصاوي» بدل «الشيخ أحمد العربي». الاسم الغلط جه من رسالة main اللي عمّمت اسم قاله اسلام في سياق حلقة تانية، والفريق بنى عليه. الفيديو ما اتنشرش، بس الاسم محروق في ماستر v3.2 وفي نسختين على درايف مشاركين بـ«أي حد عنده اللينك».",
+   "date": "٢١ ديسمبر ٢٠٢٦",
+   "example": "«استجابة الدعاء»: `Library/clips-inventory.md` ما كانش فيه عمود متكلم خالص (٨ كليبات بالموضوع والاقتباس بس)، فأول مصدر للاسم كان `uploader` بتاع قناة إعادة نشر — وده مش المتكلم. الاسم اترجع لـ`unconfirmed`، والكارت «الشيخ» بس.",
+   "check": "قبل أي كارت أو كابشن فيه اسم شيخ: لازم صف في `Library/clips-inventory.md` بـ`speaker` موثق (`confirmed-by-islam` من كلام اسلام في سياق الفيديو ده). الاسم من سياق حلقة تانية مش دليل. غير كده FAIL والكارت يتكتب «الشيخ» بس بدون اسم.",
+   "family": "source_citation",
+   "decision_ref": "",
+   "frames_checked": "",
+   "status": "active"
   }
  ],
  "family_notes": {
   "assumes_one_shape": "البوابة بتفشل لما الفيديو يخرج عن الشكل اللي البند اتبنى عليه: منطقة عيّنة ثابتة (V-41 · V-44)، نافذة لون ثابتة (V-46)، مجموعة مرجع فيها نسخ غير منشورة (V-45)، أرقام بنطاق واحد (V-43). القاعدة: كل بند يقول هو بيفترض إيه، ويفشل بوضوح لما الافتراض ما ينطبقش — مش يطلّع FAIL كاذب ولا PASS كاذب."
  },
  "counts": {
-  "total": 191,
+  "total": 193,
   "by_severity": {
-   "BLOCK": 167,
+   "BLOCK": 169,
    "VOID": 12,
    "ARCHIVE": 12
   },
@@ -3452,10 +3489,10 @@
    "no_instruments": 5,
    "void_or_archived": 18,
    "no_faces": 4,
-   "caption_specific": 11,
+   "caption_specific": 12,
    "transcript_vs_script": 5,
    "spelling": 2,
-   "source_citation": 5,
+   "source_citation": 6,
    "gate_item": 24,
    "safe_area": 1,
    "duplicate_shot": 6,
