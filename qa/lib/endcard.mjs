@@ -19,6 +19,76 @@ export const CLASSES = {
   tiktok:    { label: 'غامق محايد',    px: (R, G, B) => Math.max(R, G, B) <= 40 && Math.abs(R - G) <= 20 && Math.abs(G - B) <= 20 },
 };
 
+// ── المواصفة الموحّدة لألوان كارت النهاية (قرار ٣٧٤ + أمر main ٢١ ديسمبر ٢٠٢٦، ٤:٠٢ م) ──
+// سبب التوحيد: وكيل «١١:٥٩» عمل نسخة فاحص عنده لوحده (qa8.py) بمعيار مختلف —
+// وكل نسخة بتقيس بمعيار مختلف معناها إن الفاحص مالهوش قيمة.
+export const GOLD = [201, 162, 39];      // #C9A227 — الخط الذهبي تحت اسم القناة
+export const GOLD_TOL = 10;              // ±١٠ لكل قناة (ترميز H.264 بيغيّر ٢–٣ درجات)
+export const PRESSED = [96, 96, 96];     // الحالة المضغوطة — رمادي
+export const PRESSED_TOL = 10;
+
+// ألوان أزرار المنصات من المواصفة — مش «أحمر أو رمادي»
+export const PLATFORM_SPEC = {
+  youtube:   {base: [204, 0, 0],    tol: 10, border: false, label: 'يوتيوب'},
+  tiktok:    {base: [1, 1, 1],      tol: 10, border: true,  label: 'تيك توك', border_min: 240},
+  instagram: {base: [225, 48, 108], tol: 10, border: false, label: 'إنستجرام'},
+};
+
+// النسخة تتعرف من اسم الملف — عشان محدش يقيس زرار تيك توك على أساس يوتيوب
+export function detectPlatform(file) {
+  const n = String(file || '').toLowerCase().split('/').pop();
+  const hit = (re) => re.test(n);
+  if (hit(/(^|[^a-z])(tt|tiktok|tik)[^a-z]/) || hit(/tiktok/)) return {platform: 'tiktok', src: 'اسم الملف'};
+  if (hit(/insta|(^|[^a-z])ig([^a-z]|$)|reels/)) return {platform: 'instagram', src: 'اسم الملف'};
+  if (hit(/youtube|(^|[^a-z])yt([^a-z]|$)|shorts/)) return {platform: 'youtube', src: 'اسم الملف'};
+  if (hit(/facebook|(^|[^a-z])fb([^a-z]|$)/)) return {platform: 'facebook', src: 'اسم الملف'};
+  return {platform: null, src: null};
+}
+
+export function nearTarget(c, target, tol) {
+  return !!c && target.every((v, k) => Math.abs(c[k] - v) <= tol);
+}
+
+const median = (arr) => {
+  const s = [...arr].sort((a, b) => a - b);
+  return s.length ? s[Math.floor(s.length / 2)] : null;
+};
+
+// لون الخط الذهبي: أوسع صفوف ذهبية **رفيعة** في الكادر (الخط)، مش الزرار الذهبي المليان
+export function goldLineColor(buf, W, H) {
+  const isGoldish = (r, g, b) => r > 140 && g > 90 && g < 230 && b < 130 && r - b > 60;
+  const rows = [];
+  for (let y = 0; y < H; y++) {
+    let n = 0, minX = 1e9, maxX = -1;
+    for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 3;
+      if (isGoldish(buf[i], buf[i + 1], buf[i + 2])) { n++; if (x < minX) minX = x; if (x > maxX) maxX = x; }
+    }
+    rows.push(n > 200 && (maxX - minX) > 250 ? {y, n, minX, maxX} : null);
+  }
+  // مجموعات صفوف متتالية — نقبل الرفيعة بس (≤ 24 صف) = خط، مش زرار
+  const groups = [];
+  let cur = [];
+  for (let y = 0; y < H; y++) {
+    if (rows[y]) cur.push(rows[y]);
+    else { if (cur.length) groups.push(cur); cur = []; }
+  }
+  if (cur.length) groups.push(cur);
+  const thin = groups.filter((g) => g.length >= 1 && g.length <= 24).sort((a, b) => b.length - a.length);
+  if (!thin.length) return null;
+  const g = thin[0];
+  const R = [], G = [], B = [];
+  for (const row of g) {
+    for (let x = row.minX; x <= row.maxX; x++) {
+      const i = (row.y * W + x) * 3;
+      const r = buf[i], gg = buf[i + 1], b = buf[i + 2];
+      if (r > 140 && gg > 90 && gg < 230 && b < 130 && r - b > 60) { R.push(r); G.push(gg); B.push(b); }
+    }
+  }
+  if (!R.length) return null;
+  return {color: [median(R), median(G), median(B)], rows: g.length, y: g[0].y, px: R.length};
+}
+
 export function probeSize(file) {
   const st = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0',
     '-show_entries', 'stream=width,height', '-of', 'json', file], {encoding: 'utf8'})).streams[0];
