@@ -775,6 +775,27 @@ function assTime(s) {
   }
 }
 
+// ── قرار ٤٠٦: ممنوع شوت شيخ جوه نافذة الهوك أو الخاتمة
+{
+  const lp = arg('--layers');
+  const BAND = 'شوت شيخ جوه الهوك أو الخاتمة (قرار ٤٠٦)';
+  if (!lp || !fs.existsSync(lp)) add(false, BAND, 'مفيش layers.json');
+  else {
+    try {
+      const L = JSON.parse(fs.readFileSync(lp, 'utf8'));
+      const miss = ['sheikh_spans', 'hook_span', 'endcard_span'].filter((k) => !(k in L));
+      if (miss.length) add(false, BAND, 'ناقص: ' + miss.join(' · '));
+      else {
+        const spans = (L.sheikh_spans || []).map((s) => [Number(s[0]), Number(s[1])]);
+        const win = [L.hook_span, L.endcard_span].map((s) => [Number(s[0]), Number(s[1])]);
+        const bad = [];
+        for (const s of spans) for (const w of win) if (s[0] < w[1] && w[0] < s[1]) bad.push('شيخ ' + s[0].toFixed(1) + '→' + s[1].toFixed(1) + ' جوه ' + w[0].toFixed(1) + '→' + w[1].toFixed(1));
+        add(!bad.length, BAND, bad.length ? bad.slice(0, 3).join(' · ') : spans.length + ' شوت شيخ، مفيش تقاطع');
+      }
+    } catch (e) { add(false, BAND, 'خطأ: ' + e.message.slice(0, 60)); }
+  }
+}
+
 let fails = 0;
 for (const r of rows) {
   if (!r.ok) fails++;
