@@ -103,7 +103,10 @@ export function goldLineColor(buf, W, H, opts = {}) {
   const band = opts.band;
   if (band) {
     const inBand = thin.filter((g) => g[0].y >= band[0] && g[g.length - 1].y <= band[1]);
-    if (inBand.length) pool = inBand;   // الموقع أولًا — العرض مش مقياس تمييز
+    // الباند إلزامي لما يتبعت: مفيش خط جوه باند القالب = مفيش خط.
+    // الرجوع لأي مجموعة تانية هو اللي خلّى شريط التقدم (y1786) يتقرا كخط ذهبي.
+    if (!inBand.length) return null;
+    pool = inBand;
   }
   pool.sort((a, b) => Math.max(...b.map((r) => r.w || 0)) - Math.max(...a.map((r) => r.w || 0)));
   const g = pool[0];
@@ -182,8 +185,13 @@ export function loadConfig(video, explicit = null) {
 export function cardStart(video, explicit, config, cls = null) {
   const ex = explicit !== null && explicit !== undefined ? Number(explicit) : null;
   if (ex !== null && Number.isFinite(ex)) return {t: ex, src: '--endcard-start'};
-  if (config && Number.isFinite(Number(config.card_start))) return {t: Number(config.card_start), src: 'endcard config'};
+  if (config && Number.isFinite(Number(config.card_start))) return {t: Number(config.card_start), src: 'endcard config (timestamp مطلق)'};
   const dur = duration(video);
+  // الكارت آخر N ثانية — إعداد يشتغل على أي فيديو أي طول (أمر main ٢١ ديسمبر ٢٠٢٦)
+  if (config && Number.isFinite(Number(config.card_from_end))) {
+    const n = Number(config.card_from_end);
+    return {t: Math.max(0, dur - n), src: `endcard config (card_from_end=${n}s · مدة الفيديو ${dur.toFixed(3)}s)`};
+  }
   if (cls) {
     const hit = findClassTime(video, Math.max(0, dur - 12), cls);
     if (hit) return {t: Math.max(0, hit.t - 0.2), src: `ديتكت (زرار ${cls.label} ظهر عند ${hit.t.toFixed(2)}s)`};
