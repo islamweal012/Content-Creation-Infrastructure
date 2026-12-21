@@ -140,9 +140,21 @@ if (!band) {
   bandDetail = 'مالقاش سطر الوعد — مرّر --promise-band أو حط promise_band في endcard.json';
 } else {
   let ink=0, min=255, max=0;
-  for (let y=band[0];y<band[1];y++) for (let x=120;x<W-120;x++){const [R,G,B]=px(buf,x,y);const l=(R+G+B)/3; if(l>200) ink++; if(l<min)min=l; if(l>max)max=l;}
-  promiseOk = ink > 800 && (max-min) > 90;
+  const rowInk = [];
+  for (let y=band[0];y<band[1];y++) {
+    let ri = 0;
+    for (let x=120;x<W-120;x++){const [R,G,B]=px(buf,x,y);const l=(R+G+B)/3; if(l>200){ink++;ri++;} if(l<min)min=l; if(l>max)max=l;}
+    rowInk.push(ri);
+  }
+  // الباند لازم يغطي النص **بالكامل**: صف فاضي فوق وصف فاضي تحت.
+  // فحص بيعدّي بتقاطع باند غلط مع الباند الصح = فحص مش شغال (قرار ٢١ ديسمبر ٢٠٢٦).
+  const firstInk = rowInk.findIndex((v) => v > 3);
+  const lastInk = rowInk.length - 1 - [...rowInk].reverse().findIndex((v) => v > 3);
+  const fullyCovered = firstInk > 0 && lastInk < rowInk.length - 1;
+  promiseOk = ink > 800 && (max-min) > 90 && fullyCovered;
+  if (ink > 800 && !fullyCovered) bandDetail = `الباند ${band[0]}–${band[1]} مش مغطي النص بالكامل (الحبر ${band[0]+firstInk}–${band[0]+lastInk}) — الباند غلط حتى لو لقى حبر`;
   bandDetail = `باند ${band[0]}–${band[1]} · حبر ${ink}px · تباين ${(max-min).toFixed(0)} · ${bandSrc}`;
+  if (ink > 800 && !fullyCovered) bandDetail += ` — ❌ الباند مش مغطي النص بالكامل (الحبر ${band[0]+firstInk}–${band[0]+lastInk}): الباند غلط مش النص`;
 }
 
 // د) الخط الذهبي تحت اسم القناة = #C9A227 ±١٠ (قرار ٣٧٤ · أمر main ٢١ ديسمبر ٢٠٢٦)
