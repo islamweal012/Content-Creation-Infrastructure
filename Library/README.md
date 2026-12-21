@@ -23,6 +23,8 @@
 | [`rules/working-style.md`](rules/working-style.md) | طريقة الشغل: المكتبة إلزامية، مفيش استعجال، تسليم بعد مراجعة |
 | [`templates/kazyon-offers.md`](templates/kazyon-offers.md) | قالب منشورات عروض كازيون |
 | [`decisions/`](decisions) | القرارات: المحتوى الإنجليزي، أدوات الفيديو، الأخدود، Content ID |
+| [`formats/quran-visual-story.md`](formats/quran-visual-story.md) | **فورمات «قصة آية بصرية»:** المرجع الرسمي — نص اسلام بالحرف (تيليجرام 212462480) + قرارات ٤٠٩–٤١٢ + مولّد واجهة الشات الزجاجي + تحليل المرجع المرئي 212463423 |
+| [`audio/human-voice-allowlist.json`](audio/human-voice-allowlist.json) | **allowlist الأناشيد المعتمدة** للخلفية الصوتية (sha256 · المدة · LUFS) — `qa/gate.mjs` بيقراها ويرفض أي ملف مش فيها (قرار ٤٠٤) |
 | [`language.md`](language.md) | لغة الشغل والكتابة |
 
 ## البوابة (القاعدة الأولى)
