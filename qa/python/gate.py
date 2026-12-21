@@ -415,14 +415,27 @@ def _chk_safe_zone(ctx):
     return (ok, f"captop = {cap} والمكتبة بتقول الحد {lim} ({src})" if not ok else "")
 
 
+# الحديث على الكارت النهائي مرفوض (٢١ ديسمبر ٢٠٢٦): الحديث مكانه كارت وسط الفيديو.
+# السبب: القاعدة كانت في الشيك ليست بس — الباني اللي يحط حديث في spec.endcard كان بيعدّي.
+ENDCARD_HADITH_MARKS = ("رواه", "ﷺ", "صلى الله عليه وسلم", "قال رسول")
+
+
+def _endcard_texts(ctx):
+    """نص الكارت من الـspec بس — مش من segments: كارت الحديث وسط الفيديو مش كارت نهاية."""
+    return [v for k, v, i in ctx["texts"] if k in ("endcard", "endcard_text", "card_text")]
+
+
 def _chk_endcard(ctx):
-    txt = None
-    for k, v, i in ctx["texts"]:
-        if "endcard" in k or "card_text" in k:
-            txt = v
-    if not txt:
+    cards = _endcard_texts(ctx)
+    txt = cards[-1] if cards else None
+    if not cards:
         return (None, "نص كارت النهاية مش في الـspec — بيتفحص على الفريم النهائي")
     errs = []
+    for c in cards:
+        for m in ENDCARD_HADITH_MARKS:
+            if m in c:
+                errs.append(f"حديث على كارت النهاية («{m}») — الحديث مكانه كارت وسط الفيديو مش الكارت الأخير")
+                break
     if len(txt) > 60:
         errs.append(f"أطول من ٦٠ حرف ({len(txt)})")
     if "؟" not in txt:
