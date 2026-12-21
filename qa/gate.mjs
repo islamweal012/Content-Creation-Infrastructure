@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import path from 'node:path';
-import {CLASSES, findClassTime, PLATFORM_SPEC, PRESSED, PRESSED_TOL, detectPlatform, nearTarget, loadConfig, cardStart as resolveCardStart} from './lib/endcard.mjs';
+import {CLASSES, findClassTime, PLATFORM_SPEC, detectPlatform, nearTarget, loadConfig, cardStart as resolveCardStart} from './lib/endcard.mjs';
 
 const args = process.argv.slice(2);
 // فحص ثابت: arg() هنا مابياخدش default — أي arg('--x', ...) بيرجع null وبيوقع ffmpeg
