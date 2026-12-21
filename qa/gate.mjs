@@ -714,11 +714,11 @@ function peakOf(file, ss, t2) {
       const tr = Array.isArray(L.transitions) ? L.transitions.length : -1;
       add(cuts >= 0 && tr >= cuts, BAND + ': انتقالات عند كل قطع', 'transitions ' + tr + ' · cuts ' + cuts);
       const pops = Array.isArray(L.pops) ? L.pops.length : -1;
-      const linesN = Array.isArray(L.lines) ? L.lines.length : (Array.isArray(L.speech_spans) ? L.speech_spans.length : 0);
+      const linesN = Array.isArray(L.lines) ? L.lines.length : 0;
       add(pops > 0, BAND + ': pop/tick على بدايات السطور', 'pops ' + pops);
       if (pops > 0 && linesN > 0 && pops > linesN * 2) warn(BAND + ': pop مش على كل كلمة', 'pops ' + pops + ' · سطور/جمل ' + linesN);
       if (bgs && bg.path && fs.existsSync(bg.path)) {
-        try { const b = lufsOf(bg.path, null, null); add(Math.abs(b + 38) <= 2, BAND + ': جهارة الخلفية (≈ −٣٨)', b.toFixed(2)); }
+        try { const pre = (bg.pre_duck_path && fs.existsSync(bg.pre_duck_path)) ? bg.pre_duck_path : bg.path; const b = lufsOf(pre, null, null); add(Math.abs(b + 38) <= 2, BAND + ': جهارة الخلفية (≈ −٣٨)', b.toFixed(2) + (pre === bg.path ? ' (path)' : ' (pre_duck_path)')); }
         catch (e) { add(false, BAND + ': جهارة الخلفية (≈ −٣٨)', 'خطأ: ' + e.message.slice(0, 60)); }
         const sp = Array.isArray(L.speech_spans) ? L.speech_spans : [];
         if (!sp.length) skip(BAND + ': الخلفية −٤٥ تحت الكلام', 'NOT_APPLICABLE — مفيش speech_spans');
