@@ -73,7 +73,15 @@ for (const r of reg) {
   if (!hit) {
     for (const n of names) {
       const k = normKey(n);
-      if (k && byName.has(k)) { hit = byName.get(k); match = 'name'; break; }
+      if (!k || !byName.has(k)) continue;
+      const cand = byName.get(k);
+      // ملف درايف واحد ميتنسبش لصفّين. لو حد خده قبله، ده تعارض أسماء مش تطابق:
+      // الصف بيفضل من غير drive_file_id، والتحذير بيطلع — التصحيح في السجل مش في الفهرس.
+      if (used.has(cand.drive_file_id)) {
+        console.error(`assets_index: تحذير — «${r.canonical}» بيطابق بالاسم ملف درايف مأخوذ بالفعل (${cand.drive_path}) — سيبته من غير drive_file_id`);
+        continue;
+      }
+      hit = cand; match = 'name'; break;
     }
   }
   const status = String(r.status || '').toUpperCase() || 'UNKNOWN';
@@ -95,6 +103,9 @@ for (const r of reg) {
   };
   const dup = seen.has(entry.key);
   if (dup) console.error(`assets_index: تحذير — مفتاح مكرر ${entry.key} (${r.canonical})`);
+  if (hit && match === 'md5' && used.has(hit.drive_file_id)) {
+    console.error(`assets_index: تحذير — md5 مكرر بيشاور على نفس ملف درايف (${r.canonical})`);
+  }
   seen.add(entry.key);
   assets.push(entry);
 }
