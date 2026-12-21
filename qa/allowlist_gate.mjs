@@ -2,7 +2,9 @@
 // بوابة الكليبات — مفيش رندر بكليب مش مسموح.
 //   node qa/allowlist_gate.mjs --clips <list.txt|manifest.json>
 // المدخل: مسار كليب أو md5 في كل سطر، أو مانيفست فيه shots[].file/image/md5.
-// **الحكم الوحيد: Library/clips/registry.csv.** ALLOW بيعدّي · BLOCK و VOID و ARCHIVE مرفوضين.
+// **الحكم من الفهرس: Library/assets.index.json** (مولَّد من السجل + ليستة درايف بـ qa/assets_index.mjs).
+// ALLOW / ALLOW_PERMISSION بيعدّوا (والأساس بيتقال) · BLOCK و VOID و ARCHIVE مرفوضين · **unindexed** = الملف مش في أي مصدر.
+// السجل بيتقرا كمان، بس لفحص السجل نفسه (frame_judged + المصدر) — مش للحكم على الرندر.
 // allow-list.csv مش input للبوابة خلاص (كان بيغلب السجل — ERR-P-23). لو اتحتاج كـcache، يتولّد من السجل.
 // المقارنة على md5 + المسار + الـaliases (الحالة الأسوأ بتحكم — ERR-P-20).
 //
@@ -15,6 +17,7 @@ const args = process.argv.slice(2);
 const arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const clipsArg = arg('--clips');
 const regPath = arg('--registry', 'Library/clips/registry.csv');
+const idxPath = arg('--index', 'Library/assets.index.json');
 if (!clipsArg) { console.error('usage: node qa/allowlist_gate.mjs --clips <list.txt|manifest.json>'); process.exit(2); }
 
 const parseCsv = (p) => {
@@ -29,7 +32,14 @@ const parseCsv = (p) => {
 };
 const norm = (s) => s.replace(/\\/g, '/').replace(/^\.\//, '').trim();
 
-const reg = parseCsv(regPath);
+const reg = fs.existsSync(regPath) ? parseCsv(regPath) : [];
+
+// الفهرس هو مصدر الحكم. مفيش فولباك صامت على السجل — مصدرين للحقيقة = غلطة مضمونة.
+if (!fs.existsSync(idxPath)) {
+  console.error(`allowlist_gate: الفهرس مش موجود (${idxPath}) — شغّل node qa/assets_index.mjs. الفهرس بيتولّد في CI مع كل تعديل على السجل.`);
+  process.exit(2);
+}
+const index = JSON.parse(fs.readFileSync(idxPath, 'utf8'));
 
 // المصدر: عمود source_url لو موجود، وإلا يتقرأ من reason (توافق رجعي مع السجل القديم).
 // القاعدة (٢١ ديسمبر ٢٠٢٦): كل لقطة لازم رابط مصدر وتاريخ تحميل قابلين للفلترة.
@@ -41,9 +51,24 @@ const REJECT = new Set(['BLOCK', 'VOID', 'ARCHIVE']);
 const ALLOW_STATUS = new Set(['ALLOW', 'ALLOW_PERMISSION']);
 const byMd5 = new Map();
 const byName = new Map();
-for (const r of reg) {
-  if (r.md5) byMd5.set(r.md5.toLowerCase(), r);
-  for (const n of [r.canonical, ...(r.aliases || '').split('|')].filter(Boolean)) byName.set(norm(n), r);
+for (const a of index.assets || []) {
+  const row = {
+    status: a.status,
+    reason: a.registry_row ? `صف السجل: ${a.registry_row}` : (a.drive_path ? `درايف: ${a.drive_path}` : ''),
+    basis: a.basis || '',
+    resolution: a.resolution || '',
+    source_url: '',
+    downloaded_at: '',
+    date: '',
+    canonical: a.registry_row || (a.drive_path ? norm(a.drive_path) : ''),
+  };
+  if (a.md5) byMd5.set(String(a.md5).toLowerCase(), row);
+  const names = [a.registry_row, ...(a.aliases || [])].filter(Boolean);
+  if (a.drive_path) names.push(norm(a.drive_path));
+  for (const n of names) {
+    const k = norm(n);
+    if (k && !byName.has(k)) byName.set(k, row);
+  }
 }
 
 // قاعدة اسلام ٢٠ ديسمبر ٢٠٢٦: أي كليب جديد — الاسم مش دليل على المحتوى.
@@ -87,7 +112,7 @@ for (const c of clips) {
   const r = (c.md5 && byMd5.get(c.md5)) || (c.name && byName.get(c.name));
   if (!r) {
     blocked++;
-    console.error(`BLOCK ${label} — unindexed: الكليب مش في registry.csv (ومفيش له صف موصول) — يتفحص ويتسجل الأول (ERR-P-20)`);
+    console.error(`BLOCK ${label} — unindexed: الكليب مش في الفهرس (لا صف في السجل ولا في ليستة درايف) — **مش مرفوض، لكنه غير موصول**: يتفحص ويتسجل الأول (ERR-P-20)`);
     continue;
   }
   const status = String(r.status || '').toUpperCase();
