@@ -208,6 +208,45 @@ PAGE_RULES = [
     ('zad/library.html', r'(العدد الحالي: )([٠-٩]+)( بند ساري)', 2, 'items'),
 ]
 
+AUDIT_RULES = [
+    # أشكال «إجمالي» بس — أي رقم فيها مكتوب بإيد لازم يطلع من counts.md.
+    # أعداد المجموعات الجزئية («المجموعة فيها ٢٢ بند») مش إجمالي، فمش بتتفحص هنا.
+    (r'<b>([\u0660-\u0669]{2,5})</b><span>بند بوابة ساري', 'items'),
+    (r'<b>([\u0660-\u0669]{2,5})</b><span>خطأ', 'errs'),
+    (r'بوابة الفحص[^\u0660-\u0669]{0,30}\(([\u0660-\u0669]{2,5})', 'items'),
+    (r'بنود بوابة المكتبة[^\u0660-\u0669]{0,30}([\u0660-\u0669]{2,5})', 'items'),
+    (r'العدد الحالي:\s*([\u0660-\u0669]{2,5})\s*بند ساري', 'items'),
+    (r'الأخطاء المسجلة[^\u0660-\u0669]{0,40}([\u0660-\u0669]{2,5})', 'errs'),
+    (r'سجل الأخطاء[^\u0660-\u0669]{0,20}\(([\u0660-\u0669]{2,5})', 'errs'),
+]
+
+
+def audit_pages(root, items, errs):
+    """يفحص كل صفحات الموقع: أي رقم عدّاد مكتوب بإيد لازم يتطابق مع counts.md."""
+    root = _Path(root)
+    want = {'items': _ar(items), 'errs': _ar(errs)}
+    bad, seen = [], 0
+    for f in sorted(list(root.rglob('*.html')) + list(root.rglob('*.md'))):
+        if '.git' in f.parts:
+            continue
+        try:
+            txt = f.read_text(encoding='utf-8')
+        except Exception:
+            continue
+        for pat, key in AUDIT_RULES:
+            for m in _re.finditer(pat, txt):
+                seen += 1
+                if m.group(1) != want[key]:
+                    bad.append(f'{f.relative_to(root)}: {key} = {m.group(1)} (الصح {want[key]})')
+    if bad:
+        print('audit_pages: FAIL — أرقام في الصفحات مش من العدّاد:')
+        for b in sorted(set(bad)):
+            print('  ' + b)
+        return False
+    print(f'audit_pages: ok — {seen} رقم، كلهم من العدّاد')
+    return True
+
+
 def sync_pages(root, items, errs, check=False):
     """يكتب أرقام العدّاد في الصفحتين المكتوبتين بإيد. check=True: يفشل لو مش مطابق."""
     root = _Path(root)
@@ -241,8 +280,11 @@ if __name__ == '__main__':
         root = _Path(__file__).resolve().parents[2]
         items, decs, errs, sfx = read_counts(root)
         d = sync_pages(pages_root, items, errs, check=check)
+        audited = audit_pages(pages_root, items, errs)
         if check and d:
             print('sync_pages: FAIL — الصفحات فيها أرقام مش من counts.md')
+            _sys.exit(1)
+        if not audited:
             _sys.exit(1)
         print(f'sync_pages: ok — {items} بند · {errs} خطأ')
         _sys.exit(0)
