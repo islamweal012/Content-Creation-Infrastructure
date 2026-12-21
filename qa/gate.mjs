@@ -563,7 +563,7 @@ function runItem(file, args, name) {
   const lines = (r.out || '').split('\n').filter(Boolean);
   // لو فيه سطر FAIL اطبعه (مش آخر سطر PASS في سكربت بيرجع أكتر من شرط)
   const last = lines.find((l) => l.startsWith('FAIL')) || lines.slice(-1)[0] || '';
-  if (r.code === 3) skip(name, last.slice(0, 300) || 'NOT_APPLICABLE — المدخلات مش موجودة');
+  if (r.code === 3) { if (/كابشن|توقيت|ترانسكريبت|word_timing/i.test(name)) add(false, name, 'FAIL — مدخلات ناقصة: بند كابشن/توقيت إجباري، مفيش SKIP (قرار ٤١٦)'); else skip(name, last.slice(0, 300) || 'NOT_APPLICABLE — المدخلات مش موجودة'); }
   else add(r.code === 0, name, last.slice(0, 300));
 }
 // بداية كارت النهاية — باج ٢٠ ديسمبر ٢٠٢٦: كان بيفترض dur-6 ثابت ومش بيقرا --endcard-start،
@@ -597,12 +597,12 @@ endcardT = cardStart;
   add(r.code === 0, 'أزرار المنصات: فئة اللون + مستطيل الزرار (ERR-V-41/44/46/47)', r.out.split('\n').slice(-2).join(' · ').slice(0, 300)); }
 // ERR-V-43 — الأرقام العربية-الهندية (لو فيه كابشن)
 { const capFiles = (arg('--caption') || '').split(',').filter(Boolean);
-  if (!capFiles.length) skip('الأرقام العربية-الهندية (ERR-V-43)', 'NOT_APPLICABLE — مفيش كابشن ملف مرفوع');
+  if (!capFiles.length) add(false, 'الأرقام العربية-الهندية (ERR-V-43)', 'FAIL — مدخلات ناقصة (--caption): البند إجباري (قرار ٤١٦)');
   else { const r = runScript('digits.mjs', ['--file', capFiles[0]]);
     add(r.code === 0, 'الأرقام العربية-الهندية مع استثناء التواريخ (ERR-V-43)', r.out.split('\n').slice(-1)[0].slice(0, 200)); } }
 // ERR-A-26 — التفريغ (إلزامي لو فيه سكريبت وتفريغ)
 { const sc = arg('--script'), tr = arg('--transcript');
-  if (!sc || !tr) skip('تفريغ الصوت مقابل النص (ERR-A-26)', 'NOT_APPLICABLE — مفيش --script/--transcript');
+  if (!sc || !tr) add(false, 'تفريغ الصوت مقابل النص (ERR-A-26)', 'FAIL — مدخلات ناقصة (--script/--transcript): البند إجباري (قرار ٤١٦)');
   else { const r = runScript('transcript_check.mjs', ['--script', sc, '--transcript', tr]);
     add(r.code === 0, 'تفريغ الصوت مقابل النص (ERR-A-26)', r.out.split('\n').slice(-1)[0].slice(0, 200)); } }
 // قرار ٣١٤ — الهوك الخاطف
@@ -615,7 +615,7 @@ endcardT = cardStart;
   const r = runScript('safe_area.mjs', ['--video', video, '--frame', String(fr)]);
   const msg = r.out.split('\n').slice(-1)[0].slice(0, 200);
   // exit 3 = «مش منطبق» (مفيش كابشن في الإطار) — مش فشل ومش PASS كاذب
-  if (r.code === 3) skip('المنطقة الآمنة: آخر بيكسل كابشن ≤ ١٦٣٢ (قرار ٢٦٢)', msg);
+  if (r.code === 3) add(false, 'المنطقة الآمنة: آخر بيكسل كابشن ≤ ١٦٣٢ (قرار ٢٦٢)', 'FAIL — مدخلات ناقصة: بند كابشن إجباري (قرار ٤١٦) — ' + msg);
   else add(r.code === 0, 'المنطقة الآمنة: آخر بيكسل كابشن ≤ ١٦٣٢ (قرار ٢٦٢)', msg); }
 
 
@@ -632,7 +632,7 @@ endcardT = cardStart;
   runItem('cuts.mjs', _a, 'النقلات وأطول شوت ثابت — المتكلم معفى (قراري ٣٢٩ و٣٦٨)'); }
 runItem('coldopen.mjs', ['--video', video, '--silence', String((arg('--silence') ?? '-40'))], 'كولد أوبن: صفر صمت عند 0.000 (٣٢٥/٣٣١/٣٤٨)');
 { const cc = arg('--caption-config');
-  if (!cc) skip('RTL + الكلمة الذهبية على كل سطر (قرار ٣٣٢)', 'NOT_APPLICABLE — مفيش --caption-config');
+  if (!cc) add(false, 'RTL + الكلمة الذهبية على كل سطر (قرار ٣٣٢)', 'FAIL — مدخلات ناقصة (--caption-config): البند إجباري (قرار ٤١٦)');
   else runItem('rtl_gold.mjs', ['--config', cc], 'RTL + الكلمة الذهبية على كل سطر (قرار ٣٣٢)'); }
 { const src = arg('--source');
   if (!src) skip('تغطية الترجمة المحروقة والواترمارك ١٠٠٪ (قرار ٣٤٨)', 'NOT_APPLICABLE — مفيش --source');
@@ -652,7 +652,7 @@ runItem('workflow_check.mjs', [], 'شرط أمني على workflows فيها أ�
   if (!mode) skip('وضع القالب (قرار ٣٣٤)', 'NOT_APPLICABLE — مفيش --mode (calm-luxury | sermon-cinema)');
   else add(okMode, 'وضع القالب (قرار ٣٣٤)', okMode ? `الوضع ${mode}` : `«${mode}» مش وضع معتمد — المسموح: calm-luxury | sermon-cinema`); }
 { const wd = arg('--caption-words');
-  if (!wd) skip('كلمة-كلمة Word-by-Word (قرار ٣٣٥)', 'NOT_APPLICABLE — مفيش --caption-words');
+  if (!wd) add(false, 'كلمة-كلمة Word-by-Word (قرار ٣٣٥)', 'FAIL — مدخلات ناقصة (--caption-words): بند توقيت إجباري (قرار ٤١٦)');
   else runItem('wordfade.mjs', ['--video', video, '--words', String(wd), '--from', String((arg('--wordfade-from') ?? '3')), '--to', String((arg('--wordfade-to') ?? '8'))], 'كلمة-كلمة Word-by-Word (قرار ٣٣٥)'); }
 runItem('gold_sweep.mjs', ['--video', video, '--from', String((arg('--gold-from') ?? '3')), '--to', String((arg('--gold-to') ?? '8'))], 'Underline Sweep على الكلمة الذهبية (قرار ٣٣٦)');
 
@@ -667,7 +667,7 @@ runItem('gold_sweep.mjs', ['--video', video, '--from', String((arg('--gold-from'
     if (scr) a56.push('--script', String(scr));
     runItem('caption_match.mjs', a56, 'تطابق الكابشن مع الصوت المنطوق (بند ٥٦)');
   } else {
-    skip('تطابق الكابشن مع الصوت المنطوق (بند ٥٦)', 'NOT_APPLICABLE — المدخل مفيهوش --transcript/--captions');
+    add(false, 'تطابق الكابشن مع الصوت المنطوق (بند ٥٦)', 'FAIL — مدخلات ناقصة (--transcript/--captions): البند إجباري، مفيش SKIP (قرار ٤١٦)');
   }
 }
 runItem('defocus_stab.mjs', ['--video', video, '--window', String((arg('--window') ?? '20'))], 'Defocus Snap وثبات الكاميرا (قرار ٣٣٨)');
@@ -879,10 +879,13 @@ function assTime(s) {
   }
 }
 
-let fails = 0;
+let fails = 0, skips = 0, passes = 0;
 for (const r of rows) {
   if (!r.ok) fails++;
+  else if (r.skip) skips++;
+  else if (!r.warn) passes++;
   console.log(`${r.warn ? 'WARN' : r.skip ? 'SKIP' : r.ok ? 'PASS' : 'FAIL'} ${r.name} ${r.val}`);
 }
-console.log(fails ? `\n${fails} بند فاشل من ${rows.length} — التسليم متوقف` : `\nكل البنود عدّت (${rows.length})`);
+console.log(`\nإحصاء: ${passes} PASS · ${fails} FAIL · ${skips} SKIP · ${rows.length} بند (قرار ٤١٦: أي SKIP في بند إجباري = مفيش PASS)`);
+console.log(fails ? `\n${fails} بند فاشل من ${rows.length} — التسليم متوقف` : (skips ? `\nPASS مشروط — ${skips} بند SKIP، مش PASS كامل` : `\nكل البنود عدّت (${rows.length})`));
 process.exit(fails ? 1 : 0);
