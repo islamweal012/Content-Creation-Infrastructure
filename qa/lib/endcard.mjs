@@ -221,7 +221,7 @@ export function loadConfig(video, explicit = null) {
             if (filled.length) { cfg._buttons_src = tsrc; cfg._buttons_filled = filled; }
           }
         }
-      } catch (e) { /* مش حرج — البوابة بتكمل بإعداد الحلقة زي ما هو */ }
+      } catch (e) { console.error('⚠ القالب مش مقروء — الاعتماد على إعداد الحلقة وحده'); }
       return {config: cfg, src: c};
     }
     catch (e) { console.error(`WARN  ملف الإعداد ${c} مش JSON صالح — اتجاهل`); }
