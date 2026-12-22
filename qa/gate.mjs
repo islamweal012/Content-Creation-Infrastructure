@@ -43,6 +43,19 @@ const add = (ok, name, val) => { rows.push({ ok, name, val }); };
 const warn = (name, val) => { rows.push({ ok: true, warn: true, name, val }); };
 // SKIP = الفحص اتعمل وعرفنا إنه مش ممكن/مش منطبق — مش فشل ومش PASS كاذب (ERR-V-45/48)
 const skip = (name, val) => { rows.push({ ok: true, skip: true, name, val }); };
+// N/A = البند مش منطبق على المسار ده خالص — مش PASS ومش SKIP (قرار ٣٨٦ — مسار PIL)
+const na = (name, val) => { rows.push({ ok: true, na: true, name, val }); };
+// ── قرار ٣٨٦ (مسار PIL): نوع رسم الكابشن — إعلان صريح. ممنوع الاستنتاج من غياب --ass
+// (لو استنتجنا من الغياب، باني بينسى --ass في فيديو ASS هيعدّي في صمت — وده اللي قرار ٤١٦ اتكتب عشانه)
+const captionRenderer = (() => {
+  const d = arg('--caption-renderer');
+  if (d !== null) return String(d).trim().toLowerCase();
+  const lp = arg('--layers');
+  if (lp && fs.existsSync(lp)) {
+    try { const L = JSON.parse(fs.readFileSync(lp, 'utf8')); const v = L && L.captions && L.captions.renderer; if (v) return String(v).trim().toLowerCase(); } catch {}
+  }
+  return '';
+})();
 
 function ffprobe(file) {
   const out = execFileSync('ffprobe', ['-v', 'error', '-print_format', 'json',
@@ -701,14 +714,19 @@ runItem('band_edge.mjs', ['--video', video, '--frame', String((arg('--safe-frame
   else runItem('registry_gate.mjs', ['--clips', cl], 'سلامة الـB-roll: كل لقطة ALLOW بمراجع (قرار ٣٦٥)'); }
 runItem('card_check.mjs', ['--video', video, '--frame', '0'], 'كارت الشيخ من الفريم ٠ وصفر تداخل مع اللوجو (قرار ٣٦٥)');
 runItem('registry_sources.mjs', ['--registry', (arg('--registry') ?? 'Library/clips/registry.csv')], 'كل لقطة جديدة برابط مصدرها وتاريخ تحميلها (قرار ٣٦٩)');
-{ const as = arg('--ass');
+{ const asF = arg('--ass');
   const B55 = 'مسار ASS متعدد الألوان (بند ٥٥)';
-  if (!as) add(false, B55, 'FAIL — مدخلات ناقصة (--ass): البند إجباري (قرار ٤١٦)');
-  else if (!fs.existsSync(as)) add(false, B55, 'FAIL — ملف ASS مش موجود: ' + as);
+  // قرار ٣٨٦ (مسار PIL): الإعلان الصريح — pil يخلي بند ٥٥ و caption_order مش منطبقين، وغير كده الافتراضي الآمن (FAIL)
+  if (!captionRenderer) warn('نوع رسم الكابشن (قرار ٣٨٦ — مسار PIL)', 'مفيش إعلان (--caption-renderer pil|ass أو layers.json captions.renderer) — الافتراضي مسار ASS: بند ٥٥ و caption_order إجباريين');
+  else if (captionRenderer !== 'pil' && captionRenderer !== 'ass') add(false, 'نوع رسم الكابشن (قرار ٣٨٦ — مسار PIL)', 'FAIL — قيمة غير معروفة: ' + captionRenderer + ' (المسموح pil أو ass فقط)');
+  else add(true, 'نوع رسم الكابشن (قرار ٣٨٦ — مسار PIL)', captionRenderer === 'pil' ? 'PIL — بند ٥٥ و caption_order مش منطبقين · قرار ٤٠٥ من --captions' : 'ASS — بند ٥٥ و caption_order إجباريين');
+  if (captionRenderer === 'pil') na(B55, 'NOT_APPLICABLE — الكابشن مرسوم PIL، مفيش مسار ASS (قرار ٣٨٦ — مسار PIL)');
+  else if (!asF) add(false, B55, 'FAIL — مدخلات ناقصة (--ass): البند إجباري (قرار ٤١٦)');
+  else if (!fs.existsSync(asF)) add(false, B55, 'FAIL — ملف ASS مش موجود: ' + asF);
   else {
     try {
       let multi = 0, total = 0;
-      for (const l of fs.readFileSync(as, 'utf8').split('\n')) {
+      for (const l of fs.readFileSync(asF, 'utf8').split('\n')) {
         if (!l.startsWith('Dialogue:')) continue;
         const pp = l.slice(9).split(',');
         if (pp.length < 10) continue;
@@ -722,7 +740,8 @@ runItem('registry_sources.mjs', ['--registry', (arg('--registry') ?? 'Library/cl
       add(multi === 0, B55, multi === 0 ? total + ' سطر، مفيش سطر متعدد الألوان' : multi + ' سطر من ' + total + ' فيه أكتر من لون — ممنوع مسار ASS، الرسم بـPIL');
     } catch (e) { add(false, B55, 'خطأ قراءة ASS: ' + e.message.slice(0, 60)); }
   }
-  runItem('caption_order.mjs', ['--video', video, '--ass', String(as ?? ''), ...(arg('--band') ? ['--band', String(arg('--band'))] : [])], 'ترتيب كلمات السطر متعدد الألوان (فخ libass)'); }
+  if (captionRenderer === 'pil') na('ترتيب كلمات السطر متعدد الألوان (فخ libass)', 'NOT_APPLICABLE — مسار PIL، مفيش ASS نص السطر (قرار ٣٨٦ — مسار PIL)');
+  else runItem('caption_order.mjs', ['--video', video, '--ass', String(asF ?? ''), ...(arg('--band') ? ['--band', String(arg('--band'))] : [])], 'ترتيب كلمات السطر متعدد الألوان (فخ libass)'); }
 
 // ── قرار ٤٠٤: بوابة الصوت — التلات طبقات من <master>.layers.json (الباني بيكتبه جنب الماستر)
 function sha256File(f) { return createHash('sha256').update(fs.readFileSync(f)).digest('hex'); }
@@ -805,29 +824,51 @@ function assTime(s) {
   if (!m) return NaN;
   return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
 }
+function assSpans(file) {
+  const out = [];
+  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
+    if (!line.startsWith('Dialogue:')) continue;
+    const p = line.slice(9).split(',');
+    if (p.length < 10) continue;
+    const st = assTime(p[1]), en = assTime(p[2]);
+    const text = p.slice(9).join(',').replace(/\{[^}]*\}/g, '').trim();
+    if (!text || !isFinite(st) || !isFinite(en)) continue;
+    out.push({ start: st, end: en });
+  }
+  return out;
+}
+// SRT/VTT — مسار PIL: سطر الكابشن = cue، ومدته حدود السطر
+function cueSpans(file) {
+  const out = [];
+  const t = (s) => { const m = String(s).trim().match(/^(\d+):(\d{1,2}):(\d{1,2})[.,](\d{1,3})$/); return m ? Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) + Number(m[4].padEnd(3, '0')) / 1000 : NaN; };
+  for (const line of fs.readFileSync(file, 'utf8').replace(/\r/g, '').split('\n')) {
+    const m = line.match(/(\d{1,2}:\d{2}:\d{2}[.,]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[.,]\d{1,3})/);
+    if (!m) continue;
+    const st = t(m[1]), en = t(m[2]);
+    if (isFinite(st) && isFinite(en) && en > st) out.push({ start: st, end: en });
+  }
+  return out;
+}
 {
-  const asF = arg('--ass'), trF = arg('--transcript');
+  const asF = arg('--ass'), trF = arg('--transcript'), capF = arg('--captions');
   const BAND = 'سطر كابشن فيه كلام مقطعين (قرار ٤٠٥)';
-  if (!asF || !trF) skip(BAND, 'NOT_APPLICABLE — محتاج --ass و--transcript');
-  else if (!fs.existsSync(asF) || !fs.existsSync(trF)) add(false, BAND, 'ملف ناقص: ' + (!fs.existsSync(asF) ? asF : trF));
+  // قرار ٣٨٦ (مسار PIL): البند إجباري في المسارين — اللي بيتغير هو مصدر حدود السطر، مش القاعدة
+  const src = captionRenderer === 'pil' ? capF : asF;
+  const srcLabel = captionRenderer === 'pil' ? '--captions' : '--ass';
+  if (!src || !trF) {
+    if (captionRenderer === 'pil') add(false, BAND, 'FAIL — مدخلات ناقصة (' + srcLabel + '/--transcript): البند إجباري في مسار PIL (قرار ٣٨٦ — مسار PIL)');
+    else skip(BAND, 'NOT_APPLICABLE — محتاج --ass و--transcript');
+  }
+  else if (!fs.existsSync(src) || !fs.existsSync(trF)) add(false, BAND, 'ملف ناقص: ' + (!fs.existsSync(src) ? src : trF));
   else {
     try {
       const T = JSON.parse(fs.readFileSync(trF, 'utf8'));
       const segs = (T.segments || []).map((s) => ({ start: Number(s.start), end: Number(s.end) })).filter((s) => s.end > s.start);
       const bounds = segs.slice(1).map((s) => s.start);
+      const spans = captionRenderer === 'pil' ? cueSpans(src) : assSpans(src);
       const bad = [];
-      let linesN = 0;
-      for (const line of fs.readFileSync(asF, 'utf8').split('\n')) {
-        if (!line.startsWith('Dialogue:')) continue;
-        const p = line.slice(9).split(',');
-        if (p.length < 10) continue;
-        const st = assTime(p[1]), en = assTime(p[2]);
-        const text = p.slice(9).join(',').replace(/\{[^}]*\}/g, '').trim();
-        if (!text || !isFinite(st) || !isFinite(en)) continue;
-        linesN++;
-        for (const b of bounds) if (b > st + 0.05 && b < en - 0.05) { bad.push(st.toFixed(2) + '→' + en.toFixed(2) + ' عند ' + b.toFixed(2)); break; }
-      }
-      add(!bad.length, BAND, bad.length ? bad.slice(0, 4).join(' · ') : linesN + ' سطر · ' + bounds.length + ' حد مقطع، مفيش سطر شايل حد');
+      for (const sp of spans) for (const b of bounds) if (b > sp.start + 0.05 && b < sp.end - 0.05) { bad.push(sp.start.toFixed(2) + '→' + sp.end.toFixed(2) + ' عند ' + b.toFixed(2)); break; }
+      add(!bad.length, BAND, bad.length ? bad.slice(0, 4).join(' · ') : spans.length + ' سطر · ' + bounds.length + ' حد مقطع، مفيش سطر شايل حد' + (captionRenderer === 'pil' ? ' (من ' + srcLabel + ')' : ''));
     } catch (e) { add(false, BAND, 'خطأ: ' + e.message.slice(0, 80)); }
   }
 }
@@ -914,14 +955,23 @@ function assTime(s) {
   const bandTop4 = Math.round(h4 * 0.70), bandBot4 = Math.round(h4 * 0.75);
   const scanTop = 0, scanBot = h4;
   const scanH = scanBot - scanTop;
+  // قرار ٤١٧ — إصلاح عزل الحبر: البند بيقيس حبر الكابشن، مش أي صف ساطع.
+  // الحيطة الفاتحة ورا الشيخ باند ساطع مصمت (شرائح عريضة)، والكابشن حروف (شرائح رفيعة كتير).
+  // فالصف يتحسب كابشن لو فيه ≥ ٤ شرائح ساطعة عرضها ٢–٤٠px، والساطع فيه بين ٦ بيكسل و٦٠٪ من العرض.
+  // الفرق بين الفريمات مايتستخدمش: الباند بيتحرك مع الكادر (اتأكد من عينات الماستر الحقيقي).
+  const STROKE_MIN = 2, STROKE_MAX = 40, NARROW_MIN = 4;
   let capMin = Infinity, capMax = -Infinity, any = false;
   for (const p5 of [0.2, 0.35, 0.5, 0.65, 0.8]) {
     try {
       const b4 = grayFrame(video, p5 * dur, w4, scanH, scanTop, scanH);
       for (let y = 0; y < scanH; y++) {
-        let ink = 0;
-        for (let x = 0; x < w4; x++) if (b4[y * w4 + x] > 200) ink++;
-        if (ink > 2 && ink < w4 * 0.6) { any = true; const abs = scanTop + y; if (abs < capMin) capMin = abs; if (abs > capMax) capMax = abs; }
+        let ink = 0, narrow = 0, run = 0;
+        for (let x = 0; x < w4; x++) {
+          if (b4[y * w4 + x] > 200) { ink++; run++; }
+          else { if (run >= STROKE_MIN && run <= STROKE_MAX) narrow++; run = 0; }
+        }
+        if (run >= STROKE_MIN && run <= STROKE_MAX) narrow++;
+        if (ink > 5 && ink < w4 * 0.6 && narrow >= NARROW_MIN) { any = true; const abs = scanTop + y; if (abs < capMin) capMin = abs; if (abs > capMax) capMax = abs; }
       }
     } catch {}
   }
@@ -935,13 +985,14 @@ function assTime(s) {
   }
 }
 
-let fails = 0, skips = 0, passes = 0;
+let fails = 0, skips = 0, passes = 0, nas = 0;
 for (const r of rows) {
   if (!r.ok) fails++;
+  else if (r.na) nas++;
   else if (r.skip) skips++;
   else if (!r.warn) passes++;
-  console.log(`${r.warn ? 'WARN' : r.skip ? 'SKIP' : r.ok ? 'PASS' : 'FAIL'} ${r.name} ${r.val}`);
+  console.log(`${r.na ? 'N/A' : r.warn ? 'WARN' : r.skip ? 'SKIP' : r.ok ? 'PASS' : 'FAIL'} ${r.name} ${r.val}`);
 }
-console.log(`\nإحصاء: ${passes} PASS · ${fails} FAIL · ${skips} SKIP · ${rows.length} بند (قرار ٤١٦: أي SKIP في بند إجباري = مفيش PASS)`);
+console.log(`\nإحصاء: ${passes} PASS · ${fails} FAIL · ${skips} SKIP · ${nas} N/A · ${rows.length} بند (قرار ٤١٦: أي SKIP في بند إجباري = مفيش PASS · مسار PIL: N/A = مش منطبق على المسار)`);
 console.log(fails ? `\n${fails} بند فاشل من ${rows.length} — التسليم متوقف` : (skips ? `\nPASS مشروط — ${skips} بند SKIP، مش PASS كامل` : `\nكل البنود عدّت (${rows.length})`));
 process.exit(fails ? 1 : 0);
