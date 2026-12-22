@@ -15,8 +15,20 @@ const cuts = [...out.matchAll(/pts_time:([0-9.]+)/g)].map((m) => Number(m[1])).f
 const bounds = [0, ...cuts, dur];
 const shots = bounds.slice(1).map((t, i) => ({ from: bounds[i], to: t, len: t - bounds[i] }));
 // قرار ٣٦٨: شوت المتكلم معفى — الإعفاء بنطاق محدد، مش تنازل عام
+// قرار ٤١٨-د: --exempt يقبل أكتر من نطاق (سلسلة شوتات الشيخ)، والإعفاء بالتقاطع مش بالاحتواء
 const spF = arg('--speaker-from'), spT = arg('--speaker-to');
-const inSpeaker = (a, b) => spF !== null && spT !== null && a >= Number(spF) - 0.5 && b <= Number(spT) + 0.5;
+const exemptRanges = [];
+if (spF !== null && spT !== null) exemptRanges.push([Number(spF), Number(spT)]);
+for (const piece of String(arg('--exempt', '') || '').split(',')) {
+  const m = piece.match(/^(-?[0-9.]+)-(-?[0-9.]+)$/);
+  if (m) exemptRanges.push([Number(m[1]), Number(m[2])]);
+}
+// الإعفاء مش بالتقاطع: لازم أغلب الشوت (≥ ٥٠٪ من مدته) جوه نطاق المتكلم — عشان B-roll طويل
+// فريماته بتلامس حد شوت الشيخ مايتعفاش (ملاحظة اسلام ٢٢ ديسمبر ٢٠٢٦)
+const inSpeaker = (a, b) => exemptRanges.some(([f, t]) => {
+  const ov = Math.min(b, t) - Math.max(a, f);
+  return ov > 0 && ov >= 0.5 * (b - a);
+});
 const judged = shots.filter((x) => !inSpeaker(x.from, x.to));
 const exempted = shots.filter((x) => inSpeaker(x.from, x.to));
 const longest = judged.length ? Math.max(...judged.map((x) => x.len)) : 0;

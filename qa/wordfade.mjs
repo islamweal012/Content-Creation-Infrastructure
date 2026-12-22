@@ -22,10 +22,10 @@ const sig = [];
 for (let f = 0; f < fs; f++) {
   const off = f * W * H * BPP;
   let mask = '';
-  for (let y = top; y <= bottom; y += 8) {
+  for (let y = top; y <= bottom; y += 4) {
     let c = 0;
-    for (let x = 0; x < W; x += 4) if (raw[off + (y*W + x)*BPP] > 225) c++;
-    mask += c > 6 ? '1' : '0';
+    for (let x = 0; x < W; x += 2) if (raw[off + (y*W + x)*BPP] > 225) c++;
+    mask += c > 2 ? '1' : '0';
   }
   sig.push(mask);
 }
@@ -34,7 +34,7 @@ let prev = null;
 for (const s of sig) {
   if (prev === null) { if (s.includes('1')) plates.push(s); prev = s; continue; }
   const diff = [...s].reduce((a, c, i) => a + (c !== prev[i] ? 1 : 0), 0);
-  if (diff >= Math.max(2, Math.floor(s.length * 0.03))) plates.push(s);
+  if (diff >= Math.max(2, Math.round(s.length * 0.01))) plates.push(s);
   prev = s;
 }
 if (!plates.length) { console.log('مش منطبق  — مفيش حبر كابشن في المقطع'); process.exit(3); }

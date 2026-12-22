@@ -197,9 +197,9 @@ if (caps.length) {
       add(false, `الكابشن (${c.split('/').pop()})`, `الملف مش بتاع الحلقة «${epName}» — الفحص اترفض (ممنوع استخدام أقرب ملف)`);
       continue;
     }
-    if (c0.srt) skip(`هاشتاجات (${c.split('/').pop()})`, 'الترجمة المنطوقة مالهاش هاشتاجات — الهاشتاجات بتتفحص على ملف الكابشن');
-    else { const tags = (t.match(/#[^\s#]+/g) || []).length;
-      add(tags === 3, `هاشتاجات (${c.split('/').pop()})`, String(tags)); }
+    // قرار ٤١٨-ج: الهاشتاجات بتاعة وصف النشر، مش الكابشن المحروق — بتتفحص على --description بس
+    if (!c0.srt) { const tags = (t.match(/#[^\s#]+/g) || []).length;
+      if (tags > 0) add(false, `هاشتاجات (${c.split('/').pop()})`, tags + ' هاشتاج جوه ملف الكابشن — الهاشتاجات مكانها وصف النشر (--description)'); }
     // ERR-V-43: الأرقام العربي-هندي كانت بتفوت (regex لاتيني بس) + لازم التواريخ تستثنى
     const MONTHS = /(يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر|محرم|صفر|ربيع|جمادى|رجب|شعبان|رمضان|شوال|ذو\s?القعدة|ذو\s?الحجة)/;
     const isDate = (str, i, m) => {
@@ -231,6 +231,12 @@ if (caps.length) {
 } else {
   skip('الكابشن', 'مفيش ملف كابشن — SKIP مسجّل (مش FAIL): الهاشتاجات وأرقام الحديث مش متفحوصة');
 }
+// قرار ٤١٨-ج: الهاشتاجات بتتفحص على وصف النشر — مش على الكابشن المحروق
+{ const df = arg('--description');
+  if (!df) add(false, 'هاشتاجات وصف النشر (ERR-V-52)', 'FAIL — مدخلات ناقصة (--description): الهاشتاجات مكانها وصف النشر مش الكابشن المحروق');
+  else if (!fs.existsSync(df)) add(false, 'هاشتاجات وصف النشر (ERR-V-52)', 'ملف مش موجود: ' + df);
+  else { const dt = fs.readFileSync(df, 'utf8'); const tg = (dt.match(/#[^\s#]+/g) || []).length;
+    add(tg === 3, 'هاشتاجات وصف النشر (ERR-V-52)', tg + ' هاشتاج في ' + df.split('/').pop()); } }
 
 
 // ---------- أدوات مساعدة للفحوص التلاتة ----------
@@ -641,7 +647,16 @@ endcardT = cardStart;
 // قرار ٣٢٩ — النقلات والشوت الثابت · ٣٣٢ — RTL والكلمة الذهبية · ٣٣٧/٣٥٠ — ﷺ · ٣٤٨ — التغطية · كولد أوبن
 { const _a = ['--video', video, '--max-shot', String((arg('--max-shot') ?? '7'))];
   const sf = arg('--speaker-from'), st = arg('--speaker-to');
-  if (sf !== null && st !== null) _a.push('--speaker-from', String(sf), '--speaker-to', String(st));
+  const ex = [];
+  if (sf !== null && st !== null) ex.push([Number(sf), Number(st)]);
+  // قرار ٤١٨-د: إعفاء شوتات الشيخ مربوط بنوع الفيديو — مش إعفاء عام.
+  // لازم --video-type sheikh صريح، وإلا مفيش إعفاء تلقائي خالص.
+  const vtype = String(arg('--video-type') ?? '').toLowerCase();
+  const _lp = arg('--layers');
+  if (vtype === 'sheikh' && _lp && fs.existsSync(_lp)) {
+    try { const L = JSON.parse(fs.readFileSync(_lp, 'utf8')); for (const sp of (L.sheikh_spans || [])) ex.push([Number(sp[0]), Number(sp[1])]); } catch {}
+  }
+  if (ex.length) _a.push('--exempt', ex.map((e) => e[0].toFixed(2) + '-' + e[1].toFixed(2)).join(','));
   runItem('cuts.mjs', _a, 'النقلات وأطول شوت ثابت — المتكلم معفى (قراري ٣٢٩ و٣٦٨)'); }
 runItem('coldopen.mjs', ['--video', video, '--silence', String((arg('--silence') ?? '-40'))], 'كولد أوبن: صفر صمت عند 0.000 (٣٢٥/٣٣١/٣٤٨)');
 { const cc = arg('--caption-config');
@@ -706,7 +721,15 @@ runItem('band_edge.mjs', ['--video', video, '--frame', String((arg('--safe-frame
   const missing = ['reviewer', 'at', 'sha'].filter((k) => !parts[k]);
   if (!vr) add(false, 'مراجعة بصرية مسجّلة على كل ثانية (قرار ٣٦٣)', 'مفيش --visual-review — التسليم مرفوض حتى لو كل البنود خضرا');
   else if (missing.length) add(false, 'مراجعة بصرية مسجّلة على كل ثانية (قرار ٣٦٣)', `ناقص: ${missing.join(' · ')} — الصيغة: reviewer=<اسم>; at=<وقت>; sha=<بصمة>`);
-  else add(true, 'مراجعة بصرية مسجّلة على كل ثانية (قرار ٣٦٣)', `${parts.reviewer} · ${parts.at} · sha ${String(parts.sha).slice(0, 12)}`); }
+  else {
+    // قرار ٤١٨-هـ: sha لازم يطابق بصمة الماستر اللي بتتقاس — مش أي بصمة
+    let vidSha = '';
+    try { vidSha = sha256File(video); } catch {}
+    const given = String(parts.sha).toLowerCase();
+    const match = vidSha && (vidSha === given || vidSha.startsWith(given) && given.length >= 12);
+    add(!!match, 'مراجعة بصرية مسجّلة على كل ثانية (قرار ٣٦٣)',
+      `${parts.reviewer} · ${parts.at} · sha ${given.slice(0, 12)}` + (match ? ' = بصمة الماستر' : ` ≠ بصمة الماستر ${vidSha.slice(0, 12)} — المراجعة مش على النسخة اللي بتتقاس`));
+  } }
 
 // قرار ٣٦٥ — سلامة الـB-roll بشرية + كارت الشيخ
 { const cl = arg('--clips');
@@ -852,18 +875,31 @@ function cueSpans(file) {
 {
   const asF = arg('--ass'), trF = arg('--transcript'), capF = arg('--captions');
   const BAND = 'سطر كابشن فيه كلام مقطعين (قرار ٤٠٥)';
+  // قرار ٤١٨-ز: حدود المقاطع من --segments (أو manifest) — ممنوع استنتاجها من ASR
+  const segF = arg('--segments');
   // قرار ٣٨٦ (مسار PIL): البند إجباري في المسارين — اللي بيتغير هو مصدر حدود السطر، مش القاعدة
   const src = captionRenderer === 'pil' ? capF : asF;
   const srcLabel = captionRenderer === 'pil' ? '--captions' : '--ass';
-  if (!src || !trF) {
+  if (captionRenderer === 'pil' && !segF) {
+    add(false, BAND, 'FAIL — مدخلات ناقصة (--segments): حدود المقاطع من الـmanifest مش من الـASR (قرار ٤١٨-ز)');
+  } else if (!src || !trF) {
     if (captionRenderer === 'pil') add(false, BAND, 'FAIL — مدخلات ناقصة (' + srcLabel + '/--transcript): البند إجباري في مسار PIL (قرار ٣٨٦ — مسار PIL)');
     else skip(BAND, 'NOT_APPLICABLE — محتاج --ass و--transcript');
   }
   else if (!fs.existsSync(src) || !fs.existsSync(trF)) add(false, BAND, 'ملف ناقص: ' + (!fs.existsSync(src) ? src : trF));
   else {
     try {
-      const T = JSON.parse(fs.readFileSync(trF, 'utf8'));
-      const segs = (T.segments || []).map((s) => ({ start: Number(s.start), end: Number(s.end) })).filter((s) => s.end > s.start);
+      // حدود المقاطع: --segments لو موجود، وإلا (مسار ASS القديم) من التفريغ
+      let segs;
+      if (segF && fs.existsSync(segF)) {
+        const SJ = JSON.parse(fs.readFileSync(segF, 'utf8'));
+        const arr = Array.isArray(SJ) ? SJ : (SJ.segments || []);
+        segs = arr.map((s) => Array.isArray(s) ? { start: Number(s[0]), end: Number(s[1]) } : { start: Number(s.start), end: Number(s.end) });
+      } else {
+        const T = JSON.parse(fs.readFileSync(trF, 'utf8'));
+        segs = (T.segments || []).map((s) => ({ start: Number(s.start), end: Number(s.end) }));
+      }
+      segs = segs.filter((s) => s.end > s.start);
       const bounds = segs.slice(1).map((s) => s.start);
       const spans = captionRenderer === 'pil' ? cueSpans(src) : assSpans(src);
       const bad = [];
@@ -953,7 +989,8 @@ function cueSpans(file) {
   })();
   const logoTop = logo[1] * (h4 / 1920), logoBot = (logo[1] + logo[3]) * (h4 / 1920);
   const bandTop4 = Math.round(h4 * 0.70), bandBot4 = Math.round(h4 * 0.75);
-  const scanTop = 0, scanBot = h4;
+  // قرار ٤١٨-ب: البحث محصور في نطاق y بتاع الكابشن — وش الشيخ والنضارة والياقة فوقه
+  const scanTop = Math.round(h4 * 0.65), scanBot = Math.round(h4 * 0.80);
   const scanH = scanBot - scanTop;
   // قرار ٤١٧ — إصلاح عزل الحبر: البند بيقيس حبر الكابشن، مش أي صف ساطع.
   // الحيطة الفاتحة ورا الشيخ باند ساطع مصمت (شرائح عريضة)، والكابشن حروف (شرائح رفيعة كتير).
@@ -975,7 +1012,7 @@ function cueSpans(file) {
       }
     } catch {}
   }
-  if (!any) add(false, BAND, 'FAIL — مفيش حبر كابشن في عينات الفحص، فمش قادر أثبت الموضع (قرار ٤١٧)');
+  if (!any) add(false, BAND, 'FAIL — مفيش حبر كابشن في نطاق ٦٥–٨٠٪ من الارتفاع، فمش قادر أثبت الموضع (قرار ٤١٧)');
   else {
     const overlap = capMin <= logoBot && capMax >= logoTop;
     const inBand = capMin >= bandTop4 - Math.round(h4 * 0.005) && capMax <= bandBot4 + Math.round(h4 * 0.005);
