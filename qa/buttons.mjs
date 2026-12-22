@@ -108,7 +108,16 @@ if (!rect) {
   process.exit(1);
 }
 
-const W = 1080;
+// قرار ٤٢٠ (٢٢ ديسمبر ٢٠٢٦): المقاس كان مثبت ١٠٨٠ — أي معاينة 720p كانت بتتقاس بإحداثيات غلط
+// (طلعت #NaNNaNNaN و«مالقاش أحمر» على s3x_review 720×1280). المقاس بقى من الفيديو نفسه.
+const _probe = execFileSync('ffprobe', ['-v','error','-select_streams','v:0','-show_entries','stream=width,height','-of','csv=p=0', video]).toString().trim().split(',');
+const W = Number(_probe[0]) || 1080, H = Number(_probe[1]) || 1920;
+// مستطيل الزرار من الإعداد بيتحسب على كانفس الإعداد — لو الفيديو مقاسه مختلف بيتحجّم.
+if (rectSrc.startsWith('endcard config')) {
+  const _cv = config.canvas || {};
+  const _sx = W / (Number(_cv.w || _cv.width) || 1080), _sy = H / (Number(_cv.h || _cv.height) || 1920);
+  if (_sx !== 1 || _sy !== 1) { rect = [Math.round(rect[0]*_sx), Math.round(rect[1]*_sy), Math.round(rect[2]*_sx), Math.round(rect[3]*_sy)]; rectSrc += ` · محجّم ×${_sx.toFixed(2)}/${_sy.toFixed(2)}`; }
+}
 const rate = 4;
 // الزرار اللي ليه إطار (تيك توك): المتوسط من مستطيل متقلّص ٦px جوه —
 // الإطار الأبيض جزء من المواصفة، فلو دخل في المتوسط بيطلّع FAIL كاذب (باج اتلقط على m12_tt)
@@ -163,7 +172,7 @@ const samples = [];
 // ٢١ ديسمبر ٢٠٢٦: نافذة العيّنات كانت بتقف عند dur-0.05 — جوّه الـfade-out، فآخر عيّنة رمادي معتّم مش #505050.
 // النافذة بقت ٣ ث من بداية الكارت وبحد أقصى dur-0.5.
 // قرار ٤٢٠: لو الزر ثابت، لازم العيّنات تغطي لآخر فريم — مش ٣ ث بس.
-const sampleEnd = STATIC_BTN ? Math.max(start + 3.0, dur - 0.2) : Math.min(start + 3.0, dur - 0.5);
+const sampleEnd = Math.min(dur - 0.5, STATIC_BTN ? Math.max(start + 3.0, dur - 0.5) : start + 3.0);
 for (let t = start + 0.2; t < sampleEnd; t += 1 / rate) samples.push({t, c: sampleAt(t)});
 
 // هضبة مستقرة (ERR-V-41): أطول سلسلة متتالية فرقها ≤١٢ — مش أي عيّنة جوّه التلاشي
