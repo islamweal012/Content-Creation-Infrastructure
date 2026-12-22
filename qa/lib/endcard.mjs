@@ -199,6 +199,29 @@ export function loadConfig(video, explicit = null) {
         const {templates, default_template, ...root} = cfg;
         cfg = {...root, ...branch, _template: pick.name, _template_src: pick.src};
       }
+      // قرار ٤٢٠: بلوك `buttons` مصدره القالب (Library/endcard.json). إعداد الحلقة ممكن ميكونش فيه
+      // بلوك buttons خالص، فالحلقة تفشل على قرار اسلام من غير سبب. القالب بيملأ اللي ناقص **بس**:
+      // أي بلوك أو حقل صريح في إعداد الحلقة بيكسب على القالب.
+      try {
+        const tplPath = path.join(REPO, 'Library', 'endcard.json');
+        if (fs.existsSync(tplPath) && path.resolve(tplPath) !== path.resolve(c)) {
+          const T = JSON.parse(fs.readFileSync(tplPath, 'utf8'));
+          let tbtn = null, tsrc = null;
+          if (T.templates) {
+            const pick = detectTemplate(video, T);
+            const tt = T.templates[pick.name] || T.templates[T.default_template] || {};
+            tbtn = tt.buttons || null; tsrc = 'template:' + pick.name;
+          } else if (T.buttons) { tbtn = T.buttons; tsrc = 'template:root'; }
+          if (tbtn) {
+            cfg.buttons = cfg.buttons || {};
+            const filled = [];
+            for (const [plat, blk] of Object.entries(tbtn)) {
+              if (cfg.buttons[plat] === undefined) { cfg.buttons[plat] = blk; filled.push(plat); }
+            }
+            if (filled.length) { cfg._buttons_src = tsrc; cfg._buttons_filled = filled; }
+          }
+        }
+      } catch (e) { console.error('⚠ القالب مش مقروء — الاعتماد على إعداد الحلقة وحده'); }
       return {config: cfg, src: c};
     }
     catch (e) { console.error(`WARN  ملف الإعداد ${c} مش JSON صالح — اتجاهل`); }
