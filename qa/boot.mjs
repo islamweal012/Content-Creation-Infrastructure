@@ -96,10 +96,14 @@ const tsPath = path.join(ROOT, 'Library/tools-status.json');
 let tools = [];
 try { const j = JSON.parse(fs.readFileSync(tsPath, 'utf8')); tools = j.tools || []; console.log('آخر فحص للجدول: ' + (j.checked_at || '?')); }
 catch { console.log('!! Library/tools-status.json مش موجود أو مش صالح'); }
+// الحالة تتحسب «متحققة» لو بدأت بـشغال / معتمد / مقيس — والجدول فيه صيغ حالة متعددة،
+// والاعتماد على «شغال» بالحرف كان بيصنّف أدوات معتمدة ومقيسة كإنها مش مسجلة.
+// الحالة الأصلية بتتطبع بنصها جانب الاسم — الرمز لوحده مش معلومة.
+const isVerified = (st) => /^(شغال|معتمد|مقيس)/.test(String(st || '').trim());
 for (const t of tools) {
-  console.log(`  ${t.status === 'شغال' ? '✓' : '?'} ${t.name}: ${t.status} · ${t.access || ''} · آخر فحص: ${t.last_checked || 'مفيش'}`);
+  console.log(`  ${isVerified(t.status) ? '✓' : '?'} ${t.name}: ${t.status} · ${t.access || ''} · آخر فحص: ${t.last_checked || 'مفيش'}`);
 }
-const unverified = tools.filter((t) => t.status !== 'شغال').map((t) => t.name);
+const unverified = tools.filter((t) => !isVerified(t.status)).map((t) => t.name);
 if (unverified.length) console.log('  ⚠ غير متحقق: ' + unverified.join(' · '));
 
 // (ج) حالة الحلقات + بصمات
