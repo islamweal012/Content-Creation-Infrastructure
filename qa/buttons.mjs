@@ -212,7 +212,14 @@ const rows = [
        lastSample ? `${fmt(lastSample.c)} @${lastSample.t.toFixed(2)}s (آخر عيّنة) · المرجع ${_btnRef.before || '—'} · الحالة المضغوطة: N/A` : 'مفيش عيّنة']
     : [`٢) الحالة المضغوطة رمادي محايد`, !!lastGrey && greyStable,
        lastGrey ? `${fmt(lastGrey.c)} @${lastGrey.t.toFixed(2)}s · هضبة ${greyRun.len} عيّنة · المرجع من القالب ${_btnRef.after || '—'}` : 'مالقاش رمادي محايد'],
-  ['٣) مستطيل الزرار لبند النيون', true, `x ${rect[0]}–${rect[0]+rect[2]} · y ${rect[1]}–${rect[1]+rect[3]} (ERR-V-44) · المصدر: ${rectSrc}`],
+  ['٣) مستطيل الزرار لبند النيون',
+   // قرار main ٢٢ ديسمبر ٢٠٢٦: مستطيل الزرار بيتقاس من الفريم. القالب اللي مستطيله مش مقيس
+   // ما يعدّيش بـconfig — لازم --button-rect، والتقرير يقول «غير مقيس» مش PASS كاذب.
+   !(config.button_rect_unverified && !String(rectSrc).startsWith('--button-rect')),
+   `x ${rect[0]}–${rect[0]+rect[2]} · y ${rect[1]}–${rect[1]+rect[3]} (ERR-V-44) · `
+   + (String(rectSrc).startsWith('--button-rect')
+      ? 'مستطيل الزرار غير مقيس — مُمرَّر يدويًا (--button-rect)'
+      : (config.button_rect_unverified ? 'مستطيل الزرار غير مقيس واتمرّر من الإعداد — مرفوض، مرّر --button-rect' : `المصدر: ${rectSrc}`))],
 ];
 // تيك توك: الزرار أسود فمحتاج إطار أبيض يتحقق.
 // العيّنة **للداخل** (rect+d) — الحلقات اللي كانت بره الزرار كانت بتقع في الخلفية الغامقة فطلع FAIL كدب.
