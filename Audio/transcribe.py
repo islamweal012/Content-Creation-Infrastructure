@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""تفريغ صوتي وكتابة ترجمة SRT باستخدام faster-whisper.
+"""⚠ أداة طوارئ — مش المسار الرسمي.
+
+المسار الرسمي للتفريغ هو **Groq** (`qa/transcribe_groq.mjs` · `qa/caption_sync.py`).
+الملف ده faster-whisper محلي، وبيشتغل **بس** لما Groq يكون واقع، ولازم تفعّله بنفسك
+بـ`--emergency` عشان مفيش حد يستخدمه بالغلط (قرار اسلام ٢٢ ديسمبر ٢٠٢٦).
 
 أمثلة:
     python Audio/transcribe.py --audio out/voice.mp3 --out out/captions.srt
@@ -36,7 +40,14 @@ def main() -> int:
     ap.add_argument("--device", default="cpu", help="cpu أو cuda")
     ap.add_argument("--compute-type", default="int8", help="int8 للـ CPU، float16 للـ GPU")
     ap.add_argument("--language", default="ar")
+    ap.add_argument("--emergency", action="store_true",
+                    help="لازم تفعّلها — بتقر إن Groq واقع وإن ده احتياطي طارئ")
     args = ap.parse_args()
+    if not args.emergency:
+        print("مرفوض: ده احتياطي طارئ مش المسار الرسمي.\n"
+              "المسار الرسمي: node qa/transcribe_groq.mjs --audio <file> --out <json>\n"
+              "لو Groq واقع فعلًا: زوّد --emergency.", file=sys.stderr)
+        return 2
 
     audio = Path(args.audio)
     if not audio.exists():
