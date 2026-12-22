@@ -212,8 +212,11 @@ def main():
         m = re.match(r'^\|\s*([٠-٩]+)\s*\|', r)
         if m:
             _all.append((_num(m.group(1)), r))
-    recent_rows = [r for _, r in _all[-12:]]
-    _range = f'({_ar(_all[-12][0])}–{_ar(_all[-1][0])})' if len(_all) >= 12 else ''
+    # ترتيب تنازليًا بالرقم — ترتيب الصفوف في السجل تاريخي، فآخر صف مش بالضرورة أعلى رقم
+    # (قرار ٤٢٣ دخل في نص الملف فمكانش بيبان كآخر قرار على الصفحة)
+    _all.sort(key=lambda t: t[0], reverse=True)
+    recent_rows = [r for _, r in _all[:12]]
+    _range = f'({_ar(_all[11][0])}–{_ar(_all[0][0])})' if len(_all) >= 12 else ''
 
     library = HEAD.format(title='المكتبة — بوابة الفحص وسجل القرارات')
     library += '<h1>مكتبة القناة</h1>\n' + nums_block(items, decs, errs, sfx, exp=experiment_items(root))
