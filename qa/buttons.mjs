@@ -22,6 +22,8 @@ if (arg('--selftest') !== null) {
     ['إنستجرام #E1306C', [225,48,108], 'instagram', true],
     ['المضغوط #505050', [80,80,80], 'youtube', false],
     ['إنستجرام #FF1700 (أحمر يوتيوب)', [255,23,0], 'instagram', false],
+    ['ثابت: آخر عيّنة أحمر يوتيوب (قرار ٤٢٠)', [255,23,0], 'youtube', true],
+    ['ثابت: آخر عيّنة رمادي #5A5959 (مرفوض)', [90,89,89], 'youtube', false],
   ];
   let bad = 0;
   for (const [name, c, plat, want] of cases) {
@@ -138,6 +140,8 @@ const hexToRgb = (h) => { const s = String(h || '').replace('#',''); return s.le
 const _btnRef = (config.buttons && config.buttons[platform]) || {};
 const refBefore = hexToRgb(_btnRef.before);
 const refAfter = hexToRgb(_btnRef.after);
+// قرار ٤٢٠ (٢٢ ديسمبر ٢٠٢٦): الزر ثابت بلون المنصة لآخر فريم — الحالة الرمادية مش مطلوبة على المنصة دي.
+const STATIC_BTN = String(_btnRef.state_policy || '') === 'static_before';
 // إعداد القالب لازم يوافق المعنى — قالب بيقول أحمر لمنصة تانية = إعداد غلط مش فيديو غلط
 if (refBefore && !cls.px(refBefore[0], refBefore[1], refBefore[2])) {
   console.error(`FAIL  إعداد القالب مخالف للمعنى — buttons.${platform}.before ${_btnRef.before} مش فئة «${cls.label}»`);
@@ -158,7 +162,8 @@ const isGrey = (c) => {
 const samples = [];
 // ٢١ ديسمبر ٢٠٢٦: نافذة العيّنات كانت بتقف عند dur-0.05 — جوّه الـfade-out، فآخر عيّنة رمادي معتّم مش #505050.
 // النافذة بقت ٣ ث من بداية الكارت وبحد أقصى dur-0.5.
-const sampleEnd = Math.min(start + 3.0, dur - 0.5);
+// قرار ٤٢٠: لو الزر ثابت، لازم العيّنات تغطي لآخر فريم — مش ٣ ث بس.
+const sampleEnd = STATIC_BTN ? Math.max(start + 3.0, dur - 0.2) : Math.min(start + 3.0, dur - 0.5);
 for (let t = start + 0.2; t < sampleEnd; t += 1 / rate) samples.push({t, c: sampleAt(t)});
 
 // هضبة مستقرة (ERR-V-41): أطول سلسلة متتالية فرقها ≤١٢ — مش أي عيّنة جوّه التلاشي
@@ -178,6 +183,9 @@ const longestRun = (pred, pool = samples) => {
   return {len: best.len, sample: pool[Math.floor((best.from + best.to) / 2)], fromT: pool[best.from].t, toT: pool[best.to].t};
 };
 
+// قرار ٤٢٠: الزر الثابت لازم يكون لون المنصة في آخر عيّنة كمان
+function staticButtonOk(last, isBaseFn) { return !!last && isBaseFn(last.c); }
+const lastSample = samples.length ? samples[samples.length - 1] : null;
 const redRun = longestRun(isBase);
 // الحالة الرمادية معناها «بعد الضغط» — البحث عنها يبدأ بعد آخر عيّنة حمراء، مش أي رمادي في الكادر
 const greyRun = redRun ? longestRun(isGrey, samples.filter((s) => s.t > redRun.toT)) : null;
@@ -190,8 +198,11 @@ const fmt = (c) => `#${c.slice(0,3).map((v) => Math.round(v).toString(16).padSta
 const rows = [
   [`١) زرار ${spec.label} قبل الضغط (نسخة: ${platform} · المصدر: ${platformSrc})`, !!firstRed && redStable,
     firstRed ? `${fmt(firstRed.c)} @${firstRed.t.toFixed(2)}s · هضبة ${redRun.len} عيّنة · المرجع من القالب ${_btnRef.before || '—'}` : `مالقاش فئة «${cls.label}»`],
-  [`٢) الحالة المضغوطة رمادي محايد`, !!lastGrey && greyStable,
-    lastGrey ? `${fmt(lastGrey.c)} @${lastGrey.t.toFixed(2)}s · هضبة ${greyRun.len} عيّنة · المرجع من القالب ${_btnRef.after || '—'}` : 'مالقاش رمادي محايد'],
+  STATIC_BTN
+    ? [`٢) الزر ثابت لآخر فريم (قرار ٤٢٠) — الحالة الرمادية مش مطلوبة`, staticButtonOk(lastSample, isBase),
+       lastSample ? `${fmt(lastSample.c)} @${lastSample.t.toFixed(2)}s (آخر عيّنة) · المرجع ${_btnRef.before || '—'} · الحالة المضغوطة: N/A` : 'مفيش عيّنة']
+    : [`٢) الحالة المضغوطة رمادي محايد`, !!lastGrey && greyStable,
+       lastGrey ? `${fmt(lastGrey.c)} @${lastGrey.t.toFixed(2)}s · هضبة ${greyRun.len} عيّنة · المرجع من القالب ${_btnRef.after || '—'}` : 'مالقاش رمادي محايد'],
   ['٣) مستطيل الزرار لبند النيون', true, `x ${rect[0]}–${rect[0]+rect[2]} · y ${rect[1]}–${rect[1]+rect[3]} (ERR-V-44) · المصدر: ${rectSrc}`],
 ];
 // تيك توك: الزرار أسود فمحتاج إطار أبيض يتحقق.
