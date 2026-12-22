@@ -99,7 +99,9 @@ catch { console.log('!! Library/tools-status.json مش موجود أو مش صا
 // الحالة تتحسب «متحققة» لو بدأت بـشغال / معتمد / مقيس — والجدول فيه صيغ حالة متعددة،
 // والاعتماد على «شغال» بالحرف كان بيصنّف أدوات معتمدة ومقيسة كإنها مش مسجلة.
 // الحالة الأصلية بتتطبع بنصها جانب الاسم — الرمز لوحده مش معلومة.
-const isVerified = (st) => /^(شغال|معتمد|مقيس)/.test(String(st || '').trim());
+const isVerified = (st) => { const v = String(st || '').trim();
+  // «شغال» لازم تكون لوحدها — أي وصف بعدها (جزئي · بحجب متقطع · …) = تحذير مش اعتماد
+  return v === 'شغال' || /^(معتمد|مقيس)/.test(v); };
 for (const t of tools) {
   console.log(`  ${isVerified(t.status) ? '✓' : '?'} ${t.name}: ${t.status} · ${t.access || ''} · آخر فحص: ${t.last_checked || 'مفيش'}`);
 }
