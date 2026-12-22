@@ -3616,15 +3616,34 @@
       "decision_ref": "",
       "frames_checked": "",
       "status": "active"
+    },
+    {
+      "rule_id": "ERR-T-31",
+      "group": "النص والكابشن",
+      "title": "تقسيم الكيوبات بتوزيع عدد الحروف بدل word_timestamps من Groq — توقيت تقديري",
+      "pattern": {
+        "kind": "transcript_diff",
+        "target": "caption_cube_timing",
+        "require": "كل كلمة في الكيوب ليها بداية ونهاية من Groq word_timestamps؛ غيابها = ValueError صريح مش تقدير. والتوزيع بالحروف مسموح في وضع اختبار صريح بس (flag مقفول افتراضيًا)"
+      },
+      "severity": "BLOCK",
+      "source": "قرار ٤٣٥ (٢٢ ديسمبر ٢٠٢٦، نص اسلام عبر main — رسالة 221484990) · الحالة المسجلة: «رجب ١» `build_ep01_map.py` وزّع الوقت بالحروف → ٤٥ كايدة من ٥٣ خارج الـ٠٫٥ ث (ERR-T-27)",
+      "date": "٢٢ ديسمبر ٢٠٢٦",
+      "example": "«رجب ١»: توزيع حروف بدون snap → زحف لحد ٦٫٦٤ ث · بعد `caption_sync.py`: ٤٩ كايدة ≤٠٫٠٢ ث",
+      "check": "بند بوابة لسه مش مضاف — سكريبتات QA مجمدة لحد موافقة اسلام. لحد ساعتها الفحص يدوي: كود تقسيم الكيوبات لازم ياخد word_timestamps ويرمي ValueError عند غيابها.",
+      "family": "caption_specific",
+      "decision_ref": "قرار ٤٣٥ · ERR-T-27",
+      "frames_checked": "",
+      "status": "active"
     }
   ],
   "family_notes": {
     "assumes_one_shape": "البوابة بتفشل لما الفيديو يخرج عن الشكل اللي البند اتبنى عليه: منطقة عيّنة ثابتة (V-41 · V-44)، نافذة لون ثابتة (V-46)، مجموعة مرجع فيها نسخ غير منشورة (V-45)، أرقام بنطاق واحد (V-43). القاعدة: كل بند يقول هو بيفترض إيه، ويفشل بوضوح لما الافتراض ما ينطبقش — مش يطلّع FAIL كاذب ولا PASS كاذب."
   },
   "counts": {
-    "total": 201,
+    "total": 202,
     "by_severity": {
-      "BLOCK": 177,
+      "BLOCK": 178,
       "VOID": 12,
       "ARCHIVE": 12
     }
