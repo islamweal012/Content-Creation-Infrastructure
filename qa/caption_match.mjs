@@ -4,12 +4,14 @@
 // القاعدة: النص اللي على الشاشة لازم يكون نفس اللي بيتقال — كلمة بكلمة. «دعيث» ≠ «دعيت».
 // مفيش «قريب كفاية»: أي كلمة مختلفة = FAIL (exit 1). مفيش تفريغ = NOT_APPLICABLE (exit 3) بسبب مكتوب.
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 
 const args = process.argv.slice(2);
 const arg = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
 const TR = arg('--transcript');
 const CAP = arg('--captions');
 const SCRIPT = arg('--script');
+const CORR = arg('--corrections');
 
 if (!CAP) { console.error('usage: node qa/caption_match.mjs --transcript <file> --captions <file> [--script <file>]'); process.exit(2); }
 if (!TR || !fs.existsSync(TR)) {
@@ -89,6 +91,49 @@ if (scriptTokens) {
   scriptDiff = [...new Set(scriptTokens)].filter((t) => t.length > 1 && !trSet.has(t));
 }
 
+// قرار ٤١٩: ملف تصحيحات معتمدة — مربوط ببصمة السكريبت وبصمة التفريغ، ومفيش استثناء عام
+let corrApplied = [], corrProblems = [], corrSha = '';
+if (CORR) {
+  if (!fs.existsSync(CORR)) corrProblems.push('ملف التصحيحات مش موجود: ' + CORR);
+  else {
+    const rawC = fs.readFileSync(CORR, 'utf8');
+    corrSha = createHash('sha256').update(rawC).digest('hex');
+    let C = null;
+    try { C = JSON.parse(rawC); } catch (e) { corrProblems.push('JSON غير صالح: ' + e.message.slice(0, 60)); }
+    if (C) {
+      if (!C.approved_by || !C.approved_at) corrProblems.push('الملف نفسه مش معتمد (approved_by/approved_at ناقص)');
+      const scriptText = SCRIPT && fs.existsSync(SCRIPT) ? fs.readFileSync(SCRIPT, 'utf8') : fs.readFileSync(CAP, 'utf8');
+      const scriptSha = createHash('sha256').update(scriptText).digest('hex');
+      const refSha = createHash('sha256').update(fs.readFileSync(TR)).digest('hex');
+      if (String(C.script_sha256 || '').toLowerCase() !== scriptSha) corrProblems.push('script_sha256 مش مطابق لنص الكابشن المعتمد');
+      if (String(C.reference_sha256 || '').toLowerCase() !== refSha) corrProblems.push('reference_sha256 مش مطابق للتفريغ المرجعي');
+      const entries = Array.isArray(C.entries) ? C.entries : [];
+      if (!entries.length) corrProblems.push('الملف مفيهوش entries');
+      for (const e of entries) {
+        const nm = e && (e.rendered || e.reference) ? String(e.rendered || e.reference) : '?';
+        if (!e || !e.rendered || !e.reference) { corrProblems.push('مدخل ناقص (rendered/reference)'); continue; }
+        if (!e.reason) corrProblems.push('«' + nm + '» من غير reason');
+        if (!e.approved_by || !e.approved_at) corrProblems.push('«' + nm + '» مش معتمد (approved_by/approved_at ناقص)');
+        // الطرفين لازم يكونوا موجودين فعلًا في الفرق — ممنوع استثناء كلمة مش خلاف
+        const hitR = diffs.findIndex((d) => d.indexOf('«' + e.rendered + '»') >= 0);
+        const hitF = diffs.findIndex((d) => d.indexOf('«' + e.reference + '»') >= 0);
+        if (hitR < 0 || hitF < 0) corrProblems.push('«' + nm + '» مش موجودة في الفرق الفعلي (الطرفين لازم يكونوا في الفرق)');
+        else corrApplied.push({ d: diffs[hitR], d2: diffs[hitF], e });
+      }
+      if (corrApplied.length) {
+        const drop = new Set();
+        for (const x of corrApplied) { drop.add(x.d); drop.add(x.d2); }
+        for (let i2 = diffs.length - 1; i2 >= 0; i2--) if (drop.has(diffs[i2])) diffs.splice(i2, 1);
+      }
+    }
+  }
+  if (corrProblems.length) {
+    console.error(`caption_match: FAIL — ملف التصحيحات مرفوض (${corrProblems.length}) · بصمة الملف ${corrSha.slice(0, 12) || '—'}`);
+    for (const c of corrProblems.slice(0, 20)) console.error('  - ' + c);
+    process.exit(1);
+  }
+}
+
 // قرار ٤١٨-و: الـASR مش حكم نهائي — فرق تحت العتبة = PASS بملاحظة، والفرق نفسه بيتعرض للمراجعة البشرية
 const tol = Math.max(1, Math.round(trTokens.length * 0.02));
 const show = (arr, n2) => arr.slice(0, n2).map((w) => `«${w}»`).join(' · ');
@@ -105,6 +150,14 @@ if (diffs.length || scriptDiff.length) {
   for (const d of diffs.slice(0, 40)) console.log('  - ' + d);
   if (diffs.length > 40) console.log(`  … و${diffs.length - 40} كمان`);
   if (scriptDiff.length) console.log('  سكريبت: ' + show(scriptDiff, 20));
+  if (corrApplied.length) {
+    console.log(`caption_match: استثناءات معتمدة — ${corrApplied.length} كلمة · بصمة ملف التصحيحات ${corrSha}`);
+    for (const x of corrApplied) console.log(`  - «${x.e.rendered}» ↔ «${x.e.reference}» · ${x.e.reason} · ${x.e.approved_by} ${x.e.approved_at}`);
+  }
   process.exit(0);
+}
+if (corrApplied.length) {
+  console.log(`caption_match: استثناءات معتمدة — ${corrApplied.length} كلمة · بصمة ملف التصحيحات ${corrSha}`);
+  for (const x of corrApplied) console.log(`  - «${x.e.rendered}» ↔ «${x.e.reference}» · ${x.e.reason} · ${x.e.approved_by} ${x.e.approved_at}`);
 }
 console.log(`caption_match: ok — ${capTokens.length} كلمة مطابقة للصوت كلمة-بكلمة${scriptTokens ? ' والسكريبت متسق مع الصوت' : ''}`);
