@@ -101,6 +101,52 @@ try {
   add(mx <= 20, 'fade (أقصى قيمة في آخر فريم)', String(mx));
 } catch (e) { add(false, 'fade', 'خطأ: ' + e.message); }
 
+// ٣-ب) endcard-button: لون الزر **جوّه الكارت** مش في آخر فريم (قرار ٤٢٠ — نص اسلام: زر يوتيوب أحمر لآخر فريم)
+//     آخر فريم أسود أصلاً بسبب الـfade (قرار ٢٢٠)، فقياس اللون فيه مش بيمسك تحوّل الزر للرمادي «✓ تم الاشتراك».
+//     بنقيس ٣ لحظات: بداية الكارت + نصه + قبل الـfade بـ٠٫٥ ث. المستطيل من إعدادات القالب، متحجّم على مقاس الفريم.
+try {
+  const w = vs.width || 1080, h = vs.height || 1920;
+  let rect = null;
+  try {
+    const _c = loadConfig(video, arg('--endcard-config')).config;
+    const _r = _c.button_rect;
+    const _a = Array.isArray(_r) ? _r : (typeof _r === 'string' ? _r.split(',').map(Number) : null);
+    const _cv = Array.isArray(_c.canvas) ? _c.canvas : [1080, 1920];
+    if (_a && _a.length === 4 && _a.every((v) => Number.isFinite(Number(v)))) {
+      const sx = w / (Number(_cv[0]) || 1080), sy = h / (Number(_cv[1]) || 1920);
+      rect = { x: Math.round(Number(_a[0]) * sx), y: Math.round(Number(_a[1]) * sy), w: Math.round(Number(_a[2]) * sx), h: Math.round(Number(_a[3]) * sy) };
+    }
+  } catch (e) { rect = null; }
+  if (!rect) {
+    add(false, 'endcard-button', 'مدخلات ناقصة: مستطيل الزر مش في إعدادات القالب');
+  } else {
+    const cs = Number(endcardStart) || Math.max(0, dur - 4.0);
+    const times = [cs + 0.2, cs + 2.0, Math.min(cs + 3.0, Math.max(cs + 0.2, dur - 0.6))];
+    const hexAt = (t) => {
+      const rgb = execFileSync('ffmpeg', ['-v', 'error', '-ss', String(t), '-i', video,
+        '-frames:v', '1', '-vf', `scale=${w}:${h},format=rgb24`, '-f', 'rawvideo', '-'],
+        { maxBuffer: 256 * 1024 * 1024 });
+      const rs = [], gs = [], bs = [];
+      for (let y = rect.y; y < Math.min(h, rect.y + rect.h); y++) {
+        for (let x = rect.x; x < Math.min(w, rect.x + rect.w); x++) {
+          const i = (y * w + x) * 3;
+          if (rgb[i] === undefined) continue;
+          rs.push(rgb[i]); gs.push(rgb[i + 1]); bs.push(rgb[i + 2]);
+        }
+      }
+      if (!rs.length) return { hex: '—', red: false };
+      const med = (arr) => { const s2 = arr.slice().sort((a2, b2) => a2 - b2); return s2[Math.floor(s2.length / 2)] || 0; };
+      const mr = med(rs), mg = med(gs), mb = med(bs);
+      return {
+        hex: '#' + [mr, mg, mb].map((v) => v.toString(16).padStart(2, '0').toUpperCase()).join(''),
+        red: mr >= 200 && mg <= 90 && mb <= 90 && (mr - mg) >= 120,
+      };
+    };
+    const got = times.map(hexAt);
+    add(got.every((g) => g.red), 'endcard-button (لون الزر جوّه الكارت)', got.map((g, i) => `${g.hex}@${times[i].toFixed(1)}s`).join(' · ') + ' — لازم #FF1700 أو #F81800');
+  }
+} catch (e) { add(false, 'endcard-button', 'خطأ: ' + e.message.slice(0, 80)); }
+
 // ٤) الجهارة
 try {
   const r = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', video,
