@@ -152,6 +152,13 @@ if (CORR) {
         const drop = new Set();
         for (const x of corrApplied) { drop.add(x.d); drop.add(x.d2); }
         for (let i2 = diffs.length - 1; i2 >= 0; i2--) if (drop.has(diffs[i2])) diffs.splice(i2, 1);
+        // إصلاح باچ تحت قرار ٣٨٣ (٢٢ ديسمبر ٢٠٢٦): التصحيح المعتمد كان بيتشال من diffs ويفضل في scriptDiff،
+        // فالكلمة المعتمدة تفضل «مش منطوقة» وتفشل للأبد. الفلتر بيشيل كلمات التصحيح من scriptDiff كمان.
+        const okWords = new Set();
+        for (const x of corrApplied) for (const w of [x.e.rendered, x.e.reference]) {
+          for (const t of norm(String(w || '')).split(' ').filter(Boolean)) okWords.add(t);
+        }
+        scriptDiff = scriptDiff.filter((t) => !okWords.has(t));
       }
     }
   }
