@@ -64,8 +64,12 @@ MIN_BILLED_SEC = 10.0          # أي طلب أقل من ١٠ ث بيتحسب ١
 PROMPT_MAX_BYTES = 880         # Groq بيرفض أي prompt أطول من ٨٩٦ بايت UTF-8 (invalid_prompt)
 SUPPORTED_EXT = {".flac", ".mp3", ".mp4", ".mpeg", ".mpga", ".m4a", ".ogg", ".wav", ".webm"}
 
-# حدود المعدل المعلنة في الدوكس (base limits — الحد الفعلي للحساب في هيدرز x-ratelimit-*)
-DOC_RATE_LIMITS = {"RPM": 10, "RPD": 100, "ASH": 1800, "ASD": 7200}
+# سقوف الباقة المجانية الرسمية (تحديث ١٤ ديسمبر ٢٠٢٦ — قرار اسلام ٢٢ ديسمبر):
+#   ساعتان صوت/يوم (ASD 7200) · ٣٠ دقيقة صوت/ساعة (ASH 1800) · ١٠٠ طلب/يوم (RPD 100) · ١٠ طلبات/دقيقة (RPM 10)
+# الأداة بتتحقق منها **قبل** ما تبعت الطلب، وبترفض لو الطلب هيكسر سقف — مش بتحاول وتفشل.
+CAPS = {"ASD": 7200, "ASH": 1800, "RPD": 100, "RPM": 10}
+DOC_RATE_LIMITS = {"RPM": CAPS["RPM"], "RPD": CAPS["RPD"],
+                   "ASH": CAPS["ASH"], "ASD": CAPS["ASD"]}
 
 # ------------------------------------------------------------------ تطبيع عربي
 # نفس تطبيع qa/transcript_check.mjs + qa/python/caption.py: اختلاف إملاء الـASR
@@ -155,15 +159,97 @@ def parse_srt(path):
     return cues
 
 
-def write_srt(path, cues):
+def write_srt(path, cues, comments=False):
+    """نص الكايدة زي ما هو. علامة «# يحتاج تسميع» **مش** بتتكتب في الـSRT افتراضيًا —
+    بتتكتب في ملف JSON جانبه، عشان مستحيل توصل للرندر (قرار ٢٢ ديسمبر)."""
     out = []
     for i, c in enumerate(cues, 1):
         body = c["text"]
-        if c.get("needs_ear"):
+        if comments and c.get("needs_ear"):
             body += "\n# يحتاج تسميع"
         out.append("%d\n%s --> %s\n%s\n" % (i, srt_time(c["new_start"]),
                                             srt_time(c["new_end"]), body))
     open(path, "w", encoding="utf-8").write("\n".join(out))
+
+
+# ------------------------------------------------------------------ كاش وسقوف
+def audio_sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def words_cache(cache_dir, sha, model, lang):
+    return os.path.join(cache_dir, "words-%s-%s-%s.json" % (sha[:32], model, lang))
+
+
+class Usage:
+    """عدّاد محلي لاستهلاك Groq — بيحمي سقوف الباقة قبل ما الطلب يتبعت."""
+
+    def __init__(self, path):
+        self.path = path
+        self.d = {}
+        if os.path.exists(path):
+            try:
+                self.d = json.load(open(path, encoding="utf-8"))
+            except Exception:
+                self.d = {}
+
+    def _roll(self):
+        now = time.localtime()
+        day, hour, minute = (time.strftime("%Y-%m-%d", now),
+                             time.strftime("%Y-%m-%dT%H", now),
+                             time.strftime("%Y-%m-%dT%H:%M", now))
+        if self.d.get("day") != day:
+            self.d = {"day": day, "day_requests": 0, "day_audio": 0.0,
+                      "hour": hour, "hour_audio": 0.0,
+                      "minute": minute, "minute_requests": 0}
+        if self.d.get("hour") != hour:
+            self.d["hour"], self.d["hour_audio"] = hour, 0.0
+        if self.d.get("minute") != minute:
+            self.d["minute"], self.d["minute_requests"] = minute, 0
+        return now
+
+    def check(self, seconds, log=print):
+        """يرفض (SystemExit) لو الطلب هيكسر سقف يومي/ساعة · وبيبطّئ لو سقف الدقيقة."""
+        now = self._roll()
+        billed = max(MIN_BILLED_SEC, seconds)
+        bad = []
+        if self.d["day_requests"] + 1 > CAPS["RPD"]:
+            bad.append("RPD %d/%d طلب في اليوم" % (self.d["day_requests"], CAPS["RPD"]))
+        if self.d["day_audio"] + billed > CAPS["ASD"]:
+            bad.append("ASD %.0f/%.0f ث صوت في اليوم" % (self.d["day_audio"], CAPS["ASD"]))
+        if self.d["hour_audio"] + billed > CAPS["ASH"]:
+            bad.append("ASH %.0f/%.0f ث صوت في الساعة" % (self.d["hour_audio"], CAPS["ASH"]))
+        if bad:
+            raise SystemExit("مرفوض قبل الطلب — هيكسر سقف الباقة المجانية: "
+                             + " · ".join(bad) + "\n(مفيش طلب اتبعت لـGroq)")
+        if self.d["minute_requests"] + 1 > CAPS["RPM"]:
+            wait = 61 - now.tm_sec
+            log("سقف الدقيقة (%d/%d) — هستنى %d ث" % (self.d["minute_requests"], CAPS["RPM"], wait))
+            time.sleep(wait)
+            return self.check(seconds, log)
+        return True
+
+    def record(self, seconds):
+        self._roll()
+        billed = max(MIN_BILLED_SEC, seconds)
+        self.d["day_requests"] += 1
+        self.d["minute_requests"] += 1
+        self.d["day_audio"] += billed
+        self.d["hour_audio"] += billed
+        d = os.path.dirname(self.path)
+        if d:
+            os.makedirs(d, exist_ok=True)
+        json.dump(self.d, open(self.path, "w", encoding="utf-8"), ensure_ascii=False)
+
+    def summary(self):
+        self._roll()
+        return ("اليوم: %d/%d طلب · %.0f/%.0f ث صوت · الساعة: %.0f/%.0f ث"
+                % (self.d["day_requests"], CAPS["RPD"], self.d["day_audio"], CAPS["ASD"],
+                   self.d["hour_audio"], CAPS["ASH"]))
 
 
 # ------------------------------------------------------------------ الصوت
@@ -617,7 +703,7 @@ def print_table(rows):
     print("─" * 108)
 
 
-def print_limits(hdrs, billed, model, requests, cached=0):
+def print_limits(hdrs, billed, model, requests, cached=0, usage=None):
     rate = COST_PER_HOUR.get(model, COST_PER_HOUR[DEFAULT_MODEL])
     print()
     print("التكلفة والحدود")
@@ -628,8 +714,10 @@ def print_limits(hdrs, billed, model, requests, cached=0):
           % (requests, cached, MIN_BILLED_SEC))
     print("  حدود الرفع: ٢٥ ميجا (free tier) · ١٠٠ ميجا (dev tier) · الأنواع: %s"
           % " ".join(sorted(SUPPORTED_EXT)))
-    print("  حدود المعدل المعلنة (whisper-large-v3): %s — دي base limits في الدوكس،"
-          % " · ".join("%s %s" % (k, v) for k, v in DOC_RATE_LIMITS.items()))
+    print("  سقوف الباقة المجانية (تحديث ١٤ ديسمبر ٢٠٢٦): ساعتان صوت/يوم · ٣٠ دقيقة صوت/ساعة"
+          " · ١٠٠ طلب/يوم · ١٠ طلبات/دقيقة")
+    if usage is not None:
+        print("  استهلاكنا المسجّل: %s" % usage.summary())
     print("  والحد الفعلي لحسابنا في الهيدرز دي:")
     got = False
     for h in ("x-ratelimit-limit-requests", "x-ratelimit-remaining-requests",
@@ -706,6 +794,8 @@ def main():
                     help="إصلاح الكايدات ضعيفة التطابق بنافذة ضيقة (افتراضي: مقفول)")
     ap.add_argument("--no-repair", dest="repair", action="store_false")
     ap.add_argument("--max-repairs", type=int, default=10)
+    ap.add_argument("--srt-comments", action="store_true", default=False,
+                    help="اكتب «# يحتاج تسميع» جوه الـSRT (افتراضي: لأ — بتروح لملف JSON جانبه)")
     ap.add_argument("--ear-move", type=float, default=2.0,
                     help="أي كايدة الأداة حرّكتها أكتر من كده بتتعلم «# يحتاج تسميع»")
     ap.add_argument("--cache-dir", help="مكان كاش رد Groq (افتراضي: جانب الصوت)")
@@ -740,6 +830,7 @@ def main():
     workdir = tempfile.mkdtemp(prefix="capseq-")
     stats = {"requests": 0, "cached": 0, "billed": 0.0}
     hdrs = {}
+    usage = Usage(os.path.join(cache_dir, "usage.json"))
 
     def trim(txt):
         while len(txt.encode("utf-8")) > PROMPT_MAX_BYTES:
@@ -773,8 +864,10 @@ def main():
             log("Groq: برفع %.1f ميجا · %.0f ث%s"
                 % (os.path.getsize(path) / 1e6, seg_dur,
                    "" if not prompt else " · بإرشاد %d حرف" % len(prompt)))
+            usage.check(seg_dur, log)
             _, data, hdrs = transcribe(path, key, a.model, a.lang, prompt, log=log)
             stats["requests"] += 1
+            usage.record(seg_dur)
             os.makedirs(cache_dir, exist_ok=True)
             json.dump(data, open(ck, "w", encoding="utf-8"), ensure_ascii=False)
         stats["billed"] += max(MIN_BILLED_SEC, float(data.get("duration") or seg_dur))
@@ -790,21 +883,38 @@ def main():
         return out
 
     try:
-        segs, dur = prep_audio(a.audio, workdir, log, a.chunk_sec)
-        words, total = [], 0.0
-        prev_end = None
-        for path, off, seg_dur in segs:
-            data = ask(path, off, prompt_for(off, off + seg_dur), seg_dur)
-            w = words_from(data, off)
-            if prev_end is not None and off < prev_end:
-                # منطقة التراكب بين النافذتين — بناخدها من النافذة اللي فاتت بس
-                cut = off + (prev_end - off) / 2.0
-                w = [x for x in w if x["start"] >= cut]
-            words += w
-            total += seg_dur
-            prev_end = max(prev_end or 0.0, off + seg_dur)
-        words.sort(key=lambda w: w["start"])
-        log("كلمات من الموديل: %d · مدة الصوت %.2f ث · نوافذ %d" % (len(words), total, len(segs)))
+        # كاش ببصمة الصوت: نفس الملف مايتفرغش مرتين — المفتاح sha256 للصوت الأصلي
+        sha = audio_sha(a.audio)
+        wcache = words_cache(cache_dir, sha, a.model, a.lang)
+        dur = probe_duration(a.audio)
+        segs = []
+        if not a.no_cache and os.path.exists(wcache):
+            blob = json.load(open(wcache, encoding="utf-8"))
+            words = blob["words"]
+            total = blob.get("audio_seconds", dur)
+            log("كاش الصوت: sha %s… (%d كلمة محفوظة) — صفر طلبات لـGroq"
+                % (sha[:12], len(words)))
+        else:
+            segs, dur = prep_audio(a.audio, workdir, log, a.chunk_sec)
+            words, total = [], 0.0
+            prev_end = None
+            for path, off, seg_dur in segs:
+                data = ask(path, off, prompt_for(off, off + seg_dur), seg_dur)
+                w = words_from(data, off)
+                if prev_end is not None and off < prev_end:
+                    # منطقة التراكب بين النافذتين — بناخدها من النافذة اللي فاتت بس
+                    cut = off + (prev_end - off) / 2.0
+                    w = [x for x in w if x["start"] >= cut]
+                words += w
+                total += seg_dur
+                prev_end = max(prev_end or 0.0, off + seg_dur)
+            words.sort(key=lambda w: w["start"])
+            log("كلمات من الموديل: %d · مدة الصوت %.2f ث · نوافذ %d"
+                % (len(words), total, len(segs)))
+            os.makedirs(cache_dir, exist_ok=True)
+            json.dump({"audio": a.audio, "sha256": sha, "model": a.model, "lang": a.lang,
+                       "audio_seconds": round(total, 3), "words": words},
+                      open(wcache, "w", encoding="utf-8"), ensure_ascii=False)
         if not words:
             raise SystemExit("الموديل رجّع صفر كلمات — مفيش صوت مفهوم أو الملف فاضي")
 
@@ -852,7 +962,17 @@ def main():
             c["needs_ear"] = abs(c["new_start"] - c["start"]) > a.ear_move
         ear = [c["index"] for c in cues if c["needs_ear"]]
         out = a.out or (os.path.splitext(a.srt)[0] + ".sync.srt")
-        write_srt(out, cues)
+        write_srt(out, cues, comments=a.srt_comments)
+        review_path = None
+        if ear:
+            review_path = os.path.splitext(out)[0] + ".review.json"
+            json.dump({"needs_ear": ear,
+                       "rule": "أي كايدة الأداة حرّكتها > %.1f ث تتسمع بالودن" % a.ear_move,
+                       "cues": [{"index": c["index"], "text": c["text"],
+                                 "was": [round(c["start"], 3), round(c["end"], 3)],
+                                 "now": [round(c["new_start"], 3), round(c["new_end"], 3)]}
+                                for c in cues if c["needs_ear"]]},
+                      open(review_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
         fails = [r for r in rows if r["status"] == "FAIL"]
         unver = [r for r in rows if r["status"] == "UNVERIFIED"]
@@ -879,10 +999,11 @@ def main():
             if ear:
                 print("تحتاج تسميع بالودن (الأداة حرّكتها > %.1f ث): %s"
                       % (a.ear_move, " · ".join("#%d" % i for i in ear)))
-                print("  (معلمة بـ`# يحتاج تسميع` في الـSRT — شيل السطر قبل الرندر)")
+                print("  (في %s — مش في الـSRT، عشان مستحيل توصل للرندر)" % review_path)
             print()
             print("الحكم: %s" % verdict)
-            print_limits(hdrs, stats["billed"], a.model, stats["requests"], stats["cached"])
+            print_limits(hdrs, stats["billed"], a.model, stats["requests"],
+                         stats["cached"], usage)
 
         if a.json:
             json.dump({
