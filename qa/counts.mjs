@@ -39,9 +39,11 @@ const errs = ledger.rows.length;
   if (a.includes('--scan')) {
     const { execSync: ex } = await import('node:child_process');
     // ملفات تاريخية مسموح إنها تحمل رقم لحظتها — مش عدّاد حالي. أي ملف جديد برّه القائمة = فشل.
-    const HIST = new Set(['Library/v14.md', 'Library/v14-decisions.md', 'Library/plan.md', 'Library/production-master-blueprint.md', 'Library/decisions-log.md']);
+    const HIST = new Set(['Library/v14.md', 'Library/v14-decisions.md', 'Library/v15.md', 'Library/plan.md', 'Library/production-master-blueprint.md', 'Library/decisions-log.md']);
     const files = ex("git ls-files '*.md' '*.html'", { stdio: ['ignore', 'pipe', 'ignore'] }).toString().split('\n').filter(Boolean);
-    const re = /([0-9\u0660-\u0669]+)\s*بند ساري/g;
+    // ٢٢ ديسمبر ٢٠٢٦: النمط كان «N بند ساري» بس، فعدّى «٢١٥ بند في ٩ مجموعات» في production-rules
+    // (وصف حالي لعدّاد قديم). بقى يغطي الصيغ الوصفية كمان: «N بند ساري» · «N بند في N مجموعات» · «N بند بنصهم».
+    const re = /([0-9\u0660-\u0669]+)\s*بند(?:\s*ساري|\s*في\s*[0-9\u0660-\u0669]+\s*مجموعات|\s*بنصهم)/g;
     const ar2 = (v) => Number(String(v).replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)));
     const bad = [];
     let ok = 0;
@@ -51,6 +53,8 @@ const errs = ledger.rows.length;
       for (const m of txt.matchAll(re)) {
         const n = ar2(m[1]);
         if (HIST.has(f)) { ok++; continue; }
+        // اقتباس بين «» = نص قديم منقول (زي «كان فيه ١٠٤ بند في ٩ مجموعات» في سرد إصلاح) — مش ادّعاء حالي
+        if (txt.slice(Math.max(0, m.index - 1), m.index) === '«' && txt.slice(m.index + m[0].length, m.index + m[0].length + 1) === '»') { ok++; continue; }
         if (n === items) { ok++; continue; }
         bad.push(`${f}: «${n} بند ساري» — الصح ${items}`);
       }

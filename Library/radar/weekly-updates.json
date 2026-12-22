@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "id": "weekly-updates",
+  "purpose": "رادار التحديثات الأسبوعي — كل أداة، أمر فحص إصدارها، آخر فحص، آخر إصدار، وحكم «يتحدّث ولا لأ». الأرقام تتكتب من فحص فعلي بس، وأي حقل ما اتفحصش = «غير متحقق».",
+  "location_note": "الملف ده بيبدأ في Library/radar/ وهينتقل لـ studio/radar/ بعد ما فرع studio/v1 يتدمج — مكان واحد بس، مش الاتنين.",
+  "run_policy": "مفيش أي تشغيل تلقائي. الفحص أسبوعي بأمر صريح من الوكلاء، وكل سطر هنا لازم يكون له دليل من نفس الجلسة.",
+  "checked_at": "2026-12-22T14:22:56+02:00",
+  "checked_by": "task agent — تشغيل تجريبي في /tmp (اتمسح بعد القياس)",
+  "tools": [
+    {
+      "name": "Agent Reach",
+      "repo": "https://github.com/Panniantong/Agent-Reach",
+      "license": "MIT",
+      "install": "git commit aa2aaa6 داخل venv معزول — ممنوع PyPI",
+      "channels_enabled": [
+        "web",
+        "github (public API)"
+      ],
+      "channels_closed": [
+        "youtube — بيطلب كوكيز (read/subtitle: PLATFORM_BLOCKED)",
+        "v2ex — متشال",
+        "bilibili — متشال"
+      ],
+      "check_command": "agent-reach update --check",
+      "check_command_note": "الأمر check-update مش موجود في 1.6.3 — الفحص الفعلي هو update --check",
+      "update_command": "agent-reach update",
+      "what_the_check_touches": "طلب واحد على api.github.com/repos/Panniantong/Agent-Reach/releases/latest — مفيش أي اتصال بـ agent-reach.ai",
+      "installed_version": "1.6.3",
+      "installed_source_commit": "aa2aaa64a20200087d14527c0c9c08c230847227",
+      "installed_wheel_sha256": "41479c337b8e5536bce79390ef505f2c0dfaf4b45caec398865a7318313010f2",
+      "last_checked": "2026-12-22T14:22:56+02:00",
+      "latest_version": "1.6.3",
+      "last_check_result": "current=1.6.3 · latest=1.6.3 · update_available=false · ذروة الرام 28.2 ميجا · 400 مللي",
+      "update_decision": "لا تحديث — المركّب هو الأحدث",
+      "disk_measured": "venv 33–37 ميجا + حالة 84 كيلو (مقاس ٢٢ ديسمبر ٢٠٢٦)",
+      "peak_ram_measured": "setup 113.7 ميجا · doctor 26.1 · web search 28.4 · github read 29.8 · update --check 28.2",
+      "security_clause": "تُستخدم للقراءة والبحث في المحتوى العام المفتوح فقط — توثيق أدوات، أخبار، تحديثات منصات. ممنوع نهائيًا تمرير أي روابط درايف أو مفاتيح أو إيميلات أو سكريبتات غير منشورة أو بيانات خاصة للقناة عبرها.",
+      "decision": "٤٢٢",
+      "decision_basis": "قرار ٢٧٩ — الرقم ٤٢٢ من وكيل المكتبة عبر main، ٢٢ ديسمبر ٢٠٢٦ ٢:٣٣ م"
+    }
+  ]
+}
