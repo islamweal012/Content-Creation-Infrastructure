@@ -2882,15 +2882,15 @@
       "pattern": {
         "kind": "bbox",
         "target": "caption_region",
-        "require": "no opaque/translucent panel behind the caption text (decision 233) AND the spoken word filled #C9A227 (decision 216)"
+        "require": "no opaque/translucent panel behind the caption text (decision 327 — بيلغي ٢٣٣) AND the spoken word filled #E8C15A (decision 327 · 216)"
       },
       "severity": "BLOCK",
-      "source": "Library/checklist.md#28 (قرار ٢٣٣ · ٢١٦) + spec-zad-style-v1.md سطر ٩٢/١٠٥",
+      "source": "Library/checklist.md#28 (قرار ٣٢٧ — بيلغي ٢٣٣) + spec-zad-style-v1.md سطر ٩٢/١٠٥",
       "date": "١٩ ديسمبر ٢٠٢٦",
-      "example": "الكابشن المعتمد: أبيض Cairo Bold ~٧٨px + Stroke + Drop Shadow، والكلمة المنطوقة ذهبي #C9A227، من غير أي بوكس خلف النص",
-      "check": "python qa/python/caption_style.py <frame|video> — يكشف بوكس معتم خلف النص ونسبة الذهبي #C9A227 في نطاق الكابشن (معايرة البوكس لسه محتاجة ضبط: بوكس صناعي = ٠٫٩٠، مشهد ليلي نضيف = ٠٫٤٤–٠٫٥٣)",
+      "example": "الكابشن المعتمد: Cairo Black ٧٨ أبيض #FFFFFF + Stroke ٤–٥px + ظل ناعم، والكلمة المنطوقة ذهبي #E8C15A، من غير أي بوكس خلف النص (قرار ٣٢٧ يلغي ٢٣٣)",
+      "check": "python qa/python/caption_style.py <frame|video> — يكشف بوكس معتم خلف النص ونسبة الذهبي #E8C15A في نطاق الكابشن",
       "family": "caption_specific",
-      "decision_ref": "قرار ٢٣٣ · ٢١٦",
+      "decision_ref": "قرار ٣٢٧ · ٢١٦ (٢٣٣ ملغي)",
       "frames_checked": null,
       "status": "active"
     },
