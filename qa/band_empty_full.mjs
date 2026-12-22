@@ -14,10 +14,10 @@ const args = ['-v','error'];
 if (from !== null) args.push('-ss', String(from));
 args.push('-i', video);
 if (from !== null && to !== null) args.push('-t', String(Number(to) - Number(from)));
-args.push('-vf', `scale=${W}:${H},format=gray`, '-f', 'rawvideo', '-');
+args.push('-vf', `scale=${W}:${H},format=rgb24`, '-f', 'rawvideo', '-');
 const t0 = Date.now();
 const p = spawn('ffmpeg', args, {stdio: ['ignore','pipe','pipe']});
-const FRAME = W * H;
+const FRAME = W * H * 3; // rgb24 — عشان الذهبي يتحسب حبر زي الأبيض
 let buf = Buffer.alloc(0), frames = 0, empties = [], lastT = 0, fps = 0, err = '';
 p.stderr.on('data', (d) => { err += d.toString(); });
 p.stdout.on('data', (chunk) => {
@@ -26,15 +26,19 @@ p.stdout.on('data', (chunk) => {
     const f = buf.subarray(0, FRAME);
     buf = buf.subarray(FRAME);
     frames++;
+    // قرار ٣٦٣ (إصلاح ٢٢ ديسمبر): الحبر = بكسلات النص في الفريم المرندَر — أبيض أو ذهبي.
+    // قبل كده كان بيعدّ الأبيض بس، فالكيو اللي كلمته الوحيدة ذهبية كان بيتحسب «باند فاضي».
     let ink = 0;
     for (let y = y0; y <= y1; y++) {
-      let bright = 0, runs = 0, maxRun = 0, cur = 0, sum = 0;
+      let count = 0;
       for (let x = 0; x < W; x++) {
-        const v = f[y*W+x]; sum += v;
-        if (v > 225) { bright++; cur++; if (cur > maxRun) maxRun = cur; } else { if (cur) { runs++; cur = 0; } }
+        const o = (y*W + x) * 3;
+        const r = f[o], g = f[o+1], b = f[o+2];
+        const white = r > 205 && g > 205 && b > 205;
+        const gold = r > 195 && g > 135 && g < 220 && b < 150 && (r - b) > 70;
+        if (white || gold) count++;
       }
-      if (cur) runs++;
-      if (bright >= 2 && bright <= W*0.5 && (sum/W) < 210 && runs >= 2 && maxRun <= 40) ink++;
+      if (count >= 3) ink++;
     }
     if (ink < 1) empties.push(frames);
   }
