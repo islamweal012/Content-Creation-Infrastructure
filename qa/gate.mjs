@@ -898,6 +898,43 @@ function assTime(s) {
   }
 }
 
+// ── قرار ٤١٧: موضع الكابشن ٧٠–٧٥٪ من الارتفاع، ومنع أي تراكب مع منطقة اللوجو
+{
+  const BAND = 'موضع الكابشن ٧٠–٧٥٪ ومنع التراكب مع اللوجو (قرار ٤١٧)';
+  const w4 = vs.width || 1080, h4 = vs.height || 1920;
+  const logo = (() => {
+    try {
+      const c = JSON.parse(fs.readFileSync('Library/endcard.json', 'utf8'));
+      const tpl = (c.templates && (c.templates[c.default_template] || Object.values(c.templates)[0])) || {};
+      const r = tpl.logo_rect;
+      return Array.isArray(r) && r.length === 4 ? r : [460, 59, 160, 150];
+    } catch { return [460, 59, 160, 150]; }
+  })();
+  const logoTop = logo[1] * (h4 / 1920), logoBot = (logo[1] + logo[3]) * (h4 / 1920);
+  const bandTop4 = Math.round(h4 * 0.70), bandBot4 = Math.round(h4 * 0.75);
+  const scanTop = 0, scanBot = h4;
+  const scanH = scanBot - scanTop;
+  let capMin = Infinity, capMax = -Infinity, any = false;
+  for (const p5 of [0.2, 0.35, 0.5, 0.65, 0.8]) {
+    try {
+      const b4 = grayFrame(video, p5 * dur, w4, scanH, scanTop, scanH);
+      for (let y = 0; y < scanH; y++) {
+        let ink = 0;
+        for (let x = 0; x < w4; x++) if (b4[y * w4 + x] > 200) ink++;
+        if (ink > 2 && ink < w4 * 0.6) { any = true; const abs = scanTop + y; if (abs < capMin) capMin = abs; if (abs > capMax) capMax = abs; }
+      }
+    } catch {}
+  }
+  if (!any) add(false, BAND, 'FAIL — مفيش حبر كابشن في عينات الفحص، فمش قادر أثبت الموضع (قرار ٤١٧)');
+  else {
+    const overlap = capMin <= logoBot && capMax >= logoTop;
+    const inBand = capMin >= bandTop4 - Math.round(h4 * 0.005) && capMax <= bandBot4 + Math.round(h4 * 0.005);
+    add(!overlap && inBand, BAND,
+      'حبر الكابشن ' + capMin + '–' + capMax + 'px · النطاق المطلوب ' + bandTop4 + '–' + bandBot4 + ' (٧٠–٧٥٪) · اللوجو ' + Math.round(logoTop) + '–' + Math.round(logoBot)
+      + (overlap ? ' · تراكب مع اللوجو' : '') + (inBand ? '' : ' · بره النطاق'));
+  }
+}
+
 let fails = 0, skips = 0, passes = 0;
 for (const r of rows) {
   if (!r.ok) fails++;
