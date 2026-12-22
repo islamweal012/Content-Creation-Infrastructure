@@ -749,5 +749,136 @@
     ],
     "priority": "مفيش فتح ولا تثبيت لأي أداة دلوقتي — التركيز على شورت ٤. الحظر الكامل على النشر والجدولة مستمر، وإنستجرام وفيسبوك مقفولين.",
     "open_conflict": "⚠️ قرار ٤٤٨ بيجمّد Remotion و Remotion Skills (#78، #79) — تعارض مع قرار ٢٤٥ (١٩ ديسمبر ٢٠٢٦ «انتقل لروموشن»). الحسم عند اسلام، سؤال مفتوح."
+  },
+  "unclassified_pending_questions": {
+    "status": "pending-confirmation",
+    "since": "2026-12-23T01:56:00+02:00",
+    "decision": "٤٤٨",
+    "rule": "الأدوات دي ما اتسمّتش بالاسم ولا بالرقم في تصنيف اسلام، وما دخلتش تحت وصف عام قاله (نطاق #30–#38 · «كل أدوات الـ3D والـCGI»). متحسبتش في أي طبقة، ومفيش تخمين على أساس الشكل أو الشبه. تتسأل في رسالة واحدة، ومفيش فتح ولا تثبيت لأي واحدة منهم لحد الرد.",
+    "count": 30,
+    "tools": [
+      {
+        "n": 1,
+        "name": "Cutlass"
+      },
+      {
+        "n": 3,
+        "name": "Active Speaker"
+      },
+      {
+        "n": 5,
+        "name": "CocoCut"
+      },
+      {
+        "n": 8,
+        "name": "Storyboard"
+      },
+      {
+        "n": 9,
+        "name": "Camera Lock"
+      },
+      {
+        "n": 12,
+        "name": "Risha"
+      },
+      {
+        "n": 16,
+        "name": "Lip Sync Check"
+      },
+      {
+        "n": 17,
+        "name": "Google Flow"
+      },
+      {
+        "n": 20,
+        "name": "Muse Video 2"
+      },
+      {
+        "n": 39,
+        "name": "Visual Muse"
+      },
+      {
+        "n": 40,
+        "name": "Code-Driven MV"
+      },
+      {
+        "n": 41,
+        "name": "AI Film Studio"
+      },
+      {
+        "n": 42,
+        "name": "LearnMuse"
+      },
+      {
+        "n": 49,
+        "name": "Generative Director"
+      },
+      {
+        "n": 57,
+        "name": "Image Gen"
+      },
+      {
+        "n": 58,
+        "name": "Browser"
+      },
+      {
+        "n": 59,
+        "name": "Memory"
+      },
+      {
+        "n": 60,
+        "name": "Cron Jobs"
+      },
+      {
+        "n": 61,
+        "name": "RustXNG"
+      },
+      {
+        "n": 63,
+        "name": "Egyptian Arabic TTS"
+      },
+      {
+        "n": 67,
+        "name": "grove-deep-research"
+      },
+      {
+        "n": 69,
+        "name": "imozuru_digging"
+      },
+      {
+        "n": 71,
+        "name": "MotionInDesign / Shotreel"
+      },
+      {
+        "n": 75,
+        "name": "Instinct"
+      },
+      {
+        "n": 76,
+        "name": "Superpowers"
+      },
+      {
+        "n": 77,
+        "name": "HyperFrames"
+      },
+      {
+        "n": 80,
+        "name": "video-use"
+      },
+      {
+        "n": 82,
+        "name": "huashu-motion"
+      },
+      {
+        "n": 89,
+        "name": "EffectCraft"
+      },
+      {
+        "n": 90,
+        "name": "Motion Design Skill"
+      }
+    ],
+    "borderline_note": "سبعة منهم شكلهم توليد فيديو/دبلجة بس مش متسمّين ولا داخلين وصف عام — مسجلين «غير مصنّف»، مش مرفوضين: #17 Google Flow · #20 Muse Video 2 · #41 AI Film Studio · #49 Generative Director · #80 video-use · #82 huashu-motion · #90 Motion Design Skill.",
+    "cross_ref": "الجدول الكامل ٩٥ صف اتسلّم لـmain ٢٣ ديسمبر ٢٠٢٦ (PDF + XLSX) — الـ٦٥ المصنّفين في `classification` فوق."
   }
 }
