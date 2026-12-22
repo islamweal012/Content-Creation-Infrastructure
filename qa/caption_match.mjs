@@ -12,6 +12,7 @@ const TR = arg('--transcript');
 const CAP = arg('--captions');
 const SCRIPT = arg('--script');
 const CORR = arg('--corrections');
+const AUDIO = arg('--audio');
 
 if (!CAP) { console.error('usage: node qa/caption_match.mjs --transcript <file> --captions <file> [--script <file>]'); process.exit(2); }
 if (!TR || !fs.existsSync(TR)) {
@@ -57,6 +58,33 @@ const rollingStream = (lines) => {
   }
   return out;
 };
+
+// قرار ٢٢ ديسمبر ٢٠٢٦: مرجع بند ٥٦ بقى تفريغ Groq whisper-large-v3 مربوط ببصمة الصوت،
+// مش تفريغ faster-whisper المحلي. تفريغ من غير بصمة صوت مطابقة = مرجع لاغي.
+{
+  let T = null;
+  try { T = JSON.parse(fs.readFileSync(TR, 'utf8')); } catch { T = null; }
+  const problems = [];
+  if (!T) problems.push('التفريغ مش JSON بالشكل المعتمد (لازم مخرجات qa/transcribe_groq.mjs)');
+  else {
+    if (String(T.provider || '') !== 'groq') problems.push('المصدر «' + (T.provider || '؟') + '» — لازم groq (faster-whisper المحلي بقى احتياطي مش مرجع)');
+    if (String(T.model || '') !== 'whisper-large-v3') problems.push('الموديل «' + (T.model || '؟') + '» — لازم whisper-large-v3');
+    if (!T.audio_sha256) problems.push('التفريغ مش مربوط ببصمة صوت (audio_sha256 ناقص)');
+    else if (AUDIO) {
+      if (!fs.existsSync(AUDIO)) problems.push('ملف الصوت مش موجود: ' + AUDIO);
+      else {
+        const asha = createHash('sha256').update(fs.readFileSync(AUDIO)).digest('hex');
+        if (String(T.audio_sha256).toLowerCase() !== asha) problems.push('بصمة الصوت مش مطابقة للتفريغ: ' + asha.slice(0, 12) + ' ≠ ' + String(T.audio_sha256).slice(0, 12));
+      }
+    }
+  }
+  if (problems.length) {
+    console.error(`caption_match: FAIL — مرجع بند ٥٦ مرفوض (${problems.length})`);
+    for (const x of problems.slice(0, 6)) console.error('  - ' + x);
+    process.exit(1);
+  }
+  console.log(`caption_match: المرجع groq/${T.model} · بصمة الصوت ${String(T.audio_sha256).slice(0, 12)}`);
+}
 
 const trTokens = norm(readTranscript(TR)).split(' ').filter(Boolean);
 const capTokens = rollingStream(readCaptionLines(CAP));

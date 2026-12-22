@@ -681,7 +681,22 @@ runItem('workflow_check.mjs', [], 'شرط أمني على workflows فيها أ�
   else add(okMode, 'وضع القالب (قرار ٣٣٤)', okMode ? `الوضع ${mode}` : `«${mode}» مش وضع معتمد — المسموح: calm-luxury | sermon-cinema`); }
 { const wd = arg('--caption-words');
   if (!wd) add(false, 'كلمة-كلمة Word-by-Word (قرار ٣٣٥)', 'FAIL — مدخلات ناقصة (--caption-words): بند توقيت إجباري (قرار ٤١٦)');
-  else runItem('wordfade.mjs', ['--video', video, '--words', String(wd), '--from', String((arg('--wordfade-from') ?? '3')), '--to', String((arg('--wordfade-to') ?? '8'))], 'كلمة-كلمة Word-by-Word (قرار ٣٣٥)'); }
+  else {
+    // قرار ٢٢ ديسمبر ٢٠٢٦: النافذة مش ٣–٨ ث بس — الكابشن بيكمل بعدها.
+    // بنقيس نافذتين (٣–٨ و٨–١٣) وبناخد الأفضل، والتقرير بيوري الاتنين.
+    const wf = Number(arg('--wordfade-from') ?? '3'), wt = Number(arg('--wordfade-to') ?? '8');
+    const wins = [[wf, wt]];
+    if (dur > wt + 1) wins.push([wt, Math.min(dur - 0.2, wt + 5)]);
+    const res = [];
+    for (const [a, b] of wins) {
+      const r = runScript('wordfade.mjs', ['--video', video, '--words', String(wd), '--from', String(a), '--to', String(b)]);
+      const last = (r.out || '').split('\n').filter(Boolean).slice(-1)[0] || '';
+      res.push({ a, b, code: r.code, last });
+    }
+    const ok = res.some((x) => x.code === 0);
+    add(ok, 'كلمة-كلمة Word-by-Word (قرار ٣٣٥)',
+      res.map((x) => x.a + '–' + x.b + 's: ' + (x.code === 0 ? 'PASS' : 'FAIL') + ' (' + x.last.replace(/^(PASS|FAIL)\s+/, '').slice(0, 90) + ')').join(' · '));
+  } }
 runItem('gold_sweep.mjs', ['--video', video, '--from', String((arg('--gold-from') ?? '3')), '--to', String((arg('--gold-to') ?? '8'))], 'Underline Sweep على الكلمة الذهبية (قرار ٣٣٦)');
 
 // بند ٥٦ (٢١ ديسمبر ٢٠٢٦): نص الكابشن لازم يطابق الصوت المنطوق كلمة-بكلمة.
@@ -695,6 +710,9 @@ runItem('gold_sweep.mjs', ['--video', video, '--from', String((arg('--gold-from'
     if (scr) a56.push('--script', String(scr));
     const cf = arg('--corrections');
     if (cf) a56.push('--corrections', String(cf));
+    // قرار ٢٢ ديسمبر: المرجع تفريغ Groq whisper-large-v3 مربوط ببصمة الصوت
+    const au56 = arg('--audio');
+    if (au56) a56.push('--audio', String(au56));
     runItem('caption_match.mjs', a56, 'تطابق الكابشن مع الصوت المنطوق (بند ٥٦)');
   } else {
     add(false, 'تطابق الكابشن مع الصوت المنطوق (بند ٥٦)', 'FAIL — مدخلات ناقصة (--transcript/--captions): البند إجباري، مفيش SKIP (قرار ٤١٦)');
@@ -999,10 +1017,21 @@ function cueSpans(file) {
   // فالصف يتحسب كابشن لو فيه ≥ ٤ شرائح ساطعة عرضها ٢–٤٠px، والساطع فيه بين ٦ بيكسل و٦٠٪ من العرض.
   // الفرق بين الفريمات مايتستخدمش: الباند بيتحرك مع الكادر (اتأكد من عينات الماستر الحقيقي).
   const STROKE_MIN = 2, STROKE_MAX = 40, NARROW_MIN = 4;
-  let capMin = Infinity, capMax = -Infinity, any = false;
-  for (const p5 of [0.2, 0.35, 0.5, 0.65, 0.8]) {
+  // قرار ٢٢ ديسمبر ٢٠٢٦ (باند الهوك): أول ٨ ث الباند ٦٥–٧٧٪، وبعدها ٧٠–٧٥٪.
+  const HOOK_SEC = 8;
+  const bandFor = (t) => (t < HOOK_SEC
+    ? [Math.round(h4 * 0.65), Math.round(h4 * 0.77), '٦٥–٧٧٪ (هوك)']
+    : [Math.round(h4 * 0.70), Math.round(h4 * 0.75), '٧٠–٧٥٪']);
+  // عينات الهوك كانت ناقصة خالص (مفيش ولا فريم في أول ٨ ث) — قرار ٢٢ ديسمبر
+  const hookSamples = [1, 3, 5, 7].filter((t) => t < dur - 0.2);
+  const pctSamples = [0.2, 0.35, 0.5, 0.65, 0.8].map((p5) => p5 * dur).filter((t) => t >= HOOK_SEC || dur <= HOOK_SEC);
+  const samples = [...hookSamples, ...pctSamples];
+  const measured = [];
+  let any = false;
+  for (const t of samples) {
+    let sMin = Infinity, sMax = -Infinity;
     try {
-      const b4 = grayFrame(video, p5 * dur, w4, scanH, scanTop, scanH);
+      const b4 = grayFrame(video, t, w4, scanH, scanTop, scanH);
       for (let y = 0; y < scanH; y++) {
         let ink = 0, narrow = 0, run = 0;
         for (let x = 0; x < w4; x++) {
@@ -1010,17 +1039,26 @@ function cueSpans(file) {
           else { if (run >= STROKE_MIN && run <= STROKE_MAX) narrow++; run = 0; }
         }
         if (run >= STROKE_MIN && run <= STROKE_MAX) narrow++;
-        if (ink > 5 && ink < w4 * 0.6 && narrow >= NARROW_MIN) { any = true; const abs = scanTop + y; if (abs < capMin) capMin = abs; if (abs > capMax) capMax = abs; }
+        if (ink > 5 && ink < w4 * 0.6 && narrow >= NARROW_MIN) { const abs = scanTop + y; if (abs < sMin) sMin = abs; if (abs > sMax) sMax = abs; }
       }
     } catch {}
+    if (sMin === Infinity) { measured.push({ t, none: true }); continue; }
+    any = true;
+    const [b0, b1, lbl] = bandFor(t);
+    const tol = Math.round(h4 * 0.005);
+    const overlap = sMin <= logoBot && sMax >= logoTop;
+    const inBand = sMin >= b0 - tol && sMax <= b1 + tol;
+    measured.push({ t, sMin, sMax, b0, b1, lbl, overlap, inBand });
   }
-  if (!any) add(false, BAND, 'FAIL — مفيش حبر كابشن في نطاق ٦٥–٨٠٪ من الارتفاع، فمش قادر أثبت الموضع (قرار ٤١٧)');
+  if (!any) add(false, BAND, 'FAIL — مفيش حبر كابشن في أي عينة (هوك ' + hookSamples.length + ' + ' + pctSamples.length + ')، فمش قادر أثبت الموضع (قرار ٤١٧)');
   else {
-    const overlap = capMin <= logoBot && capMax >= logoTop;
-    const inBand = capMin >= bandTop4 - Math.round(h4 * 0.005) && capMax <= bandBot4 + Math.round(h4 * 0.005);
-    add(!overlap && inBand, BAND,
-      'حبر الكابشن ' + capMin + '–' + capMax + 'px · النطاق المطلوب ' + bandTop4 + '–' + bandBot4 + ' (٧٠–٧٥٪) · اللوجو ' + Math.round(logoTop) + '–' + Math.round(logoBot)
-      + (overlap ? ' · تراكب مع اللوجو' : '') + (inBand ? '' : ' · بره النطاق'));
+    const bad = measured.filter((m) => !m.none && (!m.inBand || m.overlap));
+    const hookSeen = measured.filter((m) => !m.none && hookSamples.includes(m.t)).length;
+    const brief = [...measured].sort((x, y) => x.t - y.t).map((m) => m.none
+      ? m.t.toFixed(1) + 's: مفيش حبر'
+      : m.t.toFixed(1) + 's: ' + m.sMin + '–' + m.sMax + ' [' + m.lbl + ']' + (m.overlap ? ' تراكب' : '') + (m.inBand ? '' : ' بره')).join(' · ');
+    add(!bad.length, BAND,
+      brief + ' · اللوجو ' + Math.round(logoTop) + '–' + Math.round(logoBot) + ' · عينات هوك ' + hookSeen + '/' + hookSamples.length);
   }
 }
 
