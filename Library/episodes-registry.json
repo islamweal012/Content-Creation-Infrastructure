@@ -7,63 +7,96 @@
    "name": "رجب — الذنب في الأشهر الحرم",
    "project_status": "مشروع جزئي — الباني موجود، الأرشيف ناقص",
    "evidence": "`build_final.py` + `build_name.py` في ريبو zad · ماستر منشور مسجل في episodes-status.md",
-   "missing": "تايم لاين · لقطات أصلية قبل الحرق · مانيفست"
+   "missing": "تايم لاين · لقطات أصلية قبل الحرق · مانيفست",
+   "name_source": "Library/episodes-status.md (قسم «رجب — الذنب في الأشهر الحرم») + ريبو zad (build_final.py · build_name.py)"
   },
   {
    "id": "ayam-bid",
    "name": "الأيام البيض",
    "project_status": "مشروع جزئي — الباني موجود، الأرشيف ناقص",
    "evidence": "ماستر منشور ببصمة SHA-256 في episodes-status.md · نفس الباني",
-   "missing": "تايم لاين · لقطات أصلية قبل الحرق · مانيفست"
+   "missing": "تايم لاين · لقطات أصلية قبل الحرق · مانيفست",
+   "name_source": "Library/episodes-status.md (قسم «الأيام البيض» — ماستر v4 ببصمة SHA-256)"
   },
   {
    "id": "raas-alsana",
    "name": "رأس السنة",
    "project_status": "مشروع جزئي — بريف فقط",
    "evidence": "`Library/projects/raas-alsana-brief.md` · `seo/episodes.json` id=v17f",
-   "missing": "سكربت · تايم لاين · لقطات · مانيفست"
+   "missing": "سكربت · تايم لاين · لقطات · مانيفست",
+   "name_source": "Library/projects/raas-alsana-brief.md + seo/episodes.json (id=v17f)"
   },
   {
    "id": "bataqa",
    "name": "البطاقة",
    "project_status": "مشروع جزئي — نصوص فقط",
    "evidence": "`seo/episodes.json` id=v2f",
-   "missing": "سكربت · تايم لاين · لقطات · مانيفست"
+   "missing": "سكربت · تايم لاين · لقطات · مانيفست",
+   "name_source": "seo/episodes.json (id=v2f)"
   },
   {
    "id": "shaban-8",
    "name": "شعبان ٨",
    "project_status": "مفقود ✗ — غير قابلة للتصحيح",
    "evidence": "ذكر في `Library/assets.index.json` بس",
-   "missing": "كل عناصر المشروع"
+   "missing": "كل عناصر المشروع",
+   "name_source": "Library/assets.index.json"
   },
   {
    "id": "diwan",
    "name": "ديوان",
    "project_status": "مفقود ✗ — غير قابلة للتصحيح",
    "evidence": "ذكر متفرق في المكتبة بس",
-   "missing": "كل عناصر المشروع"
+   "missing": "كل عناصر المشروع",
+   "name_source": "ذكر متفرق في المكتبة (checklist-04 · decisions-log · endcard-spec)"
   },
   {
    "id": "sohba",
    "name": "الصحبة",
    "project_status": "مفقود ✗ — غير قابلة للتصحيح",
    "evidence": "ذكر متفرق في المكتبة بس",
-   "missing": "كل عناصر المشروع"
+   "missing": "كل عناصر المشروع",
+   "name_source": "ذكر متفرق في المكتبة (checklist-02 · checklist-04 · checklist-06)"
   },
   {
    "id": "khalwa",
    "name": "الخلوة",
    "project_status": "مفقود ✗ — غير قابلة للتصحيح",
    "evidence": "ذكر متفرق في المكتبة بس",
-   "missing": "كل عناصر المشروع"
+   "missing": "كل عناصر المشروع",
+   "name_source": "ذكر متفرق في المكتبة (checklist-03 · checklist-10 · decisions/log-181-240)"
   },
   {
    "id": "azkar8",
    "name": "أذكار بعد الصلاة (azkar8)",
    "project_status": "مفقود ✗ — غير قابلة للتصحيح — **دي اللي كشفت الثقب**",
    "evidence": "بناها وكيل مؤقت ١٧ ديسمبر · الساندبوكس راح",
-   "missing": "كل عناصر المشروع"
+   "missing": "كل عناصر المشروع",
+   "name_source": "CLAUDE.md + checklist-01 · checklist-02 — ومفيش أي أثر لمشروع البناء"
+  },
+  {
+   "id": "unnamed-10",
+   "name": "غير موثق",
+   "name_source": "—",
+   "project_status": "غير موثق — الاسم مش في المكتبة",
+   "evidence": "إسلام ذكر ١٢ حلقة؛ المكتبة فيها ٩ أسماء بس",
+   "missing": "الاسم + كل عناصر المشروع"
+  },
+  {
+   "id": "unnamed-11",
+   "name": "غير موثق",
+   "name_source": "—",
+   "project_status": "غير موثق — الاسم مش في المكتبة",
+   "evidence": "إسلام ذكر ١٢ حلقة؛ المكتبة فيها ٩ أسماء بس",
+   "missing": "الاسم + كل عناصر المشروع"
+  },
+  {
+   "id": "unnamed-12",
+   "name": "غير موثق",
+   "name_source": "—",
+   "project_status": "غير موثق — الاسم مش في المكتبة",
+   "evidence": "إسلام ذكر ١٢ حلقة؛ المكتبة فيها ٩ أسماء بس",
+   "missing": "الاسم + كل عناصر المشروع"
   }
  ],
  "archive_required": [
@@ -76,10 +109,10 @@
  ],
  "summary": {
   "total_declared": 12,
-  "named_here": 9,
-  "unnamed": 3,
+  "named_in_library": 9,
+  "undocumented": 3,
   "cannot_be_corrected": 5,
   "partial": 4,
-  "note": "إسلام ذكر ١٢ حلقة؛ التسعة اللي فوق هي اللي ليها أثر في المكتبة — 5 مشروع مفقود (غير قابلة للتصحيح) و4 مشروع جزئي. التلاتة الباقية محتاجة قايمة من إسلام — مش هخمّن أسماء."
+  "note": "٩ أسماء ليها أثر في المكتبة (كل اسم ومصدره في name_source) · ٣ غير موثقين — إسلام قال مش هيبعت أسماءهم ومش عايز تخمين، فمسجلين كـ«غير موثق» بدل ما يفضلوا ناقصين."
  }
 }
