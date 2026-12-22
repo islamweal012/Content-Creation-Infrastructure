@@ -1,0 +1,194 @@
+{
+  "schema_version": "1.0",
+  "id": "studio-audio-rack",
+  "status": "مسودة للمراجعة — مش متكومتة",
+  "updated": "2026-12-22",
+  "master": {
+    "target_lufs": -14.0,
+    "true_peak_max_dbtp": -1.5,
+    "loudness_range_lu": 11,
+    "sample_rate": 48000,
+    "channels": 2,
+    "applies_to": [
+      "T1-SHEIKH",
+      "T2-STORY",
+      "T3-AYAH"
+    ],
+    "chain": [
+      "highpass=f=85",
+      "equalizer=f=250:t=q:w=1.2:g=-2",
+      "equalizer=f=3200:t=q:w=1.4:g=1.5",
+      "deesser",
+      "acompressor=threshold=0.125:ratio=3:attack=8:release=180",
+      "alimiter=limit=0.84",
+      "loudnorm=I=-14:TP=-1.5:LRA=11 (تمريرتين: قياس ثم تنفيذ)"
+    ],
+    "measured": "الممر كامل على ١٠ ثواني صوت = ٠.٥ ثانية · الناتج -13.9 إلى -14.0 LUFS",
+    "reference_impl": "lab/mix.py (موجود في الريبو) — نفس الهدف -14 LUFS / -1 dBTP"
+  },
+  "templates": {
+    "T1-SHEIKH": {
+      "layers": [
+        {
+          "id": "speech_clean",
+          "source": "صوت الشيخ + الراوي",
+          "target_lufs": -16.0,
+          "role": "في المقدمة دايمًا"
+        },
+        {
+          "id": "nasheed_human",
+          "target_lufs": -38.0,
+          "source_rule": "نشيد بشري واحد بس — بدون موسيقى ولا آلات (Aswati أو ملفات اسلام المعتمدة)",
+          "duck": {
+            "engine": "ffmpeg sidechaincompress",
+            "graph": "[nas][speech]sidechaincompress=threshold=0.05:ratio=8:attack=15:release=350",
+            "measured": "الفيلترجراف متجرب وشغال على ١٠ ثواني = ٠.١ ثانية",
+            "behavior": "بيتكتّم تحت الكلام وبيرجع في السكوت"
+          },
+          "verse_ducking": "يتكتم عند الآيات (لو فيه آية مكتوبة في الكابشن)",
+          "card_fade": {
+            "fade_start": "قبل الكارت بـ٠.٥ ثانية",
+            "fade_seconds": 2.5,
+            "silent_by": "أول ثانيتين من الكارت",
+            "curve": "تدرّج ناعم (equal-power) مش قطع مفاجئ — زي v16",
+            "end_state": "سكوت تام لحد آخر فريم"
+          },
+          "rotation": "ممنوع نفس النشيد يتكرر قبل ما الباقي يتستخدم"
+        },
+        {
+          "id": "sfx_numbered",
+          "ref": "sfx_table"
+        }
+      ]
+    },
+    "T2-STORY": {
+      "layers": [
+        {
+          "id": "speech_clean",
+          "target_lufs": -16.0
+        },
+        {
+          "id": "nasheed_human",
+          "target_lufs": -38.0,
+          "duck": "نفس T1-SHEIKH",
+          "card_fade": "نفس T1-SHEIKH (فيد ٢.٥ ث ينتهي بسكوت تام في أول ثانيتين من الكارت)"
+        },
+        {
+          "id": "sfx_numbered",
+          "ref": "sfx_table"
+        }
+      ]
+    },
+    "T3-AYAH": {
+      "layers": [
+        {
+          "id": "recitation_clean",
+          "target_lufs": -16.0,
+          "note": "تلاوة صافية — مفيش نشيد ولا موسيقى نهائي"
+        }
+      ],
+      "sfx_exception": {
+        "id": "SFX-NOTIFY",
+        "where": "ثانية التشويق فقط — مرة واحدة في الفيديو",
+        "gain_db": -12,
+        "why": "استثناء مؤثر خفيف واحد بطلب اسلام؛ أي مؤثر تاني = BLOCK"
+      }
+    }
+  },
+  "sfx_table": {
+    "rule": "كل مؤثر مرقّم وملفّه من lab/sfx (CC0 موثّق في lab/sfx/LICENSES.md). ممنوع أي مؤثر من مصدر تاني.",
+    "gain_reference": "الـdB نسبة للـgain بعد تطبيع قمة الملف على -3 dBFS",
+    "items": [
+      {
+        "id": "SFX-WHOOSH",
+        "file": "lab/sfx/whoosh/fs-264777-swoosh.ogg",
+        "measured_source": {
+          "lufs": -24.0,
+          "true_peak_dbfs": 0.1
+        },
+        "pre_trim_db": -3.1,
+        "gain_db": -7,
+        "result_peak_dbfs": -10.0,
+        "when": "القطعات وانتقالات المشاهد",
+        "note": "الملف بيقفل على 0.1 dBFS — لازم trim قبل أي استخدام"
+      },
+      {
+        "id": "SFX-TICK",
+        "file": "lab/sfx/tick/fs384187.ogg",
+        "measured_source": {
+          "true_peak_dbfs": -3.0
+        },
+        "gain_db": -14,
+        "result_peak_dbfs": -17.0,
+        "when": "العدّادات أو ظهور الكروت/الأسطر الرئيسية بس — مش على كل كلمة في الكابشن (قرار اسلام ٢٢ ديسمبر)",
+        "status": "معتمد كخط أساس — بشرط اختبار الأذن في كليب ١٠ ثواني في studio/lab/ قبل التثبيت"
+      },
+      {
+        "id": "SFX-NOTIFY",
+        "file": "lab/sfx/ding/*.ogg (يُختار واحد ويتثبت)",
+        "measured_source": "يُقاس قبل التثبيت",
+        "gain_db": -12,
+        "when": "T3-AYAH: ثانية التشويق · T1/T2: إشعار واجهة لو ظهرت",
+        "status": "معتمد كخط أساس −١٢ dB — بشرط اختبار الأذن قبل التثبيت"
+      },
+      {
+        "id": "SFX-AMBIENT",
+        "file": "lab/sfx/ambience/fs-329533-room-tone-in-an-apartment-livi.ogg",
+        "measured_source": {
+          "lufs": -34.9,
+          "true_peak_dbfs": -10.5
+        },
+        "gain_db": -3.1,
+        "target_lufs": -38.0,
+        "when": "خلفية مشهد — يتكتم أوتوماتيك تحت الكلام بنفس الـducking",
+        "status": "معتمد كخط أساس −٣٨ LUFS — بشرط اختبار الأذن قبل التثبيت"
+      }
+    ],
+    "banned": [
+      "أي مؤثر بفلاش صوتي حاد",
+      "ضحك مرعب",
+      "موسيقى أو آلات في أي طبقة"
+    ]
+  },
+  "tooling": {
+    "in_use": "ffmpeg بس (موجود ومقاس) + lab/mix.py",
+    "pedalboard": {
+      "verdict": "مش محتاجينه",
+      "measured": "الممر كامل على ١٠ ثواني = ٣١ مللي · ٤١ ميجا رام · ويل ٥ ميجا",
+      "license": "GPL-3.0",
+      "why_skip": "ffmpeg بيعمل نفس السلسلة في ٠.٥ ثانية لكل ١٠ ثواني، ومن غير أي التزام ترخيص. GPL-3 مش مشكلة في ريبو خاص، لكن بتبقى مشكلة لو الريبو اتحوّل عام أو الكود اتوزّع"
+    },
+    "ffmpeg-normalize": {
+      "verdict": "مش محتاجينه",
+      "measured": "ويل ١ ميجا + ٨ حزم صغيرة (٢ ميجا)",
+      "license": "MIT",
+      "why_skip": "غلاف حوالين loudnorm، وإحنا بنستخدم loudnorm بتمريرتين مباشرة"
+    },
+    "groq_whisper": {
+      "verdict": "متأكد وشغال — المفتاح موجود في الخزنة باسم GROQ_API_KEY",
+      "measured": "٣٠ ثانية تلاوة عربية: استجابة ٠.٣٩ ثانية · ٢٦ كلمة بتوقيت بداية/نهاية · أول كلمة 0.44s وآخر كلمة 28.8s",
+      "free_tier": "٢٥ ميجا حد أقصى للملف · أقل مدة محسوبة ١٠ ثواني · حدود audio-seconds لكل ساعة/يوم حسب الحساب",
+      "models": {
+        "whisper-large-v3": "0.111 دولار/ساعة",
+        "whisper-large-v3-turbo": "0.04 دولار/ساعة"
+      },
+      "episode_cost": "حلقة ٦٠ ثانية على turbo ≈ ٠.٠٠٠٧ دولار — أقل من قرش، وقابل للصفر في الباقة المجانية",
+      "output_note": "النص بيرجع من غير تشكيل — التشكيل بيتضاف من نص السكربت المعتمد، والتوقيت بيتاخد من الـAPI"
+    },
+    "decisions": {
+      "mastering": "ffmpeg مباشرة — pedalboard وffmpeg-normalize ملغيين نهائيًا (قرار اسلام ٢٢ ديسمبر)",
+      "timing": "Groq word timestamps مباشرة — مفيش forced alignment محلي ولا torch (قرار اسلام ٢٢ ديسمبر)",
+      "ear_test_required": "كل الأرقام الصوتية تتسمع في كليب ١٠ ثواني جوه studio/lab/ قبل التثبيت النهائي"
+    }
+  },
+  "qc": {
+    "measure": "ffmpeg -af ebur128=peak=true (أو loudnorm print_format=json)",
+    "gates": [
+      "الماستر -14.0 ±0.3 LUFS",
+      "True peak ≤ -1.5 dBTP",
+      "النشيد مش مسموع بوضوح تحت الكلام (يُقاس: فرق ≥ 20 LU بين الكلام والنشيد وقت الكلام)",
+      "سكوت تام في أول ثانيتين من الكارت",
+      "مفيش طبقتين بيتكلموا في نفس الوقت (راوي/شيخ/تلاوة)"
+    ]
+  }
+}

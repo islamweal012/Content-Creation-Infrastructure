@@ -1,0 +1,63 @@
+{
+ "_purpose": "سجل قياس كل فيديو جديد عند T+24 ساعة. ٤ أرقام بس لكل فيديو، من YouTube Studio. القرار: اسلام ٢٢ ديسمبر ٢٠٢٦، ١٢:٠٣ م.",
+ "_protocol": {
+  "window": "T+24 ساعة من لحظة النشر (مش من التحميل)",
+  "source": "YouTube Studio → رؤى تحليلية → الفيديو → تبويب «التفاعل» و«الوصول إلى الجمهور»",
+  "fields": {
+   "views": "المشاهدات — عدد صحيح",
+   "avg_view_percentage": "نسبة المشاهدة = متوسط مدة المشاهدة ÷ مدة الفيديو (الاتنين من ستوديو)",
+   "traffic_sources": "مصدر الزيارات — أهم مصدرين بنسبهم",
+   "stayed_to_watch": "المستخدمون الذين استمروا في المشاهدة (Stayed to watch) %"
+  },
+  "missing_rule": "أي رقم مش مقروء من ستوديو يتكتب «مفيش وصول» — ممنوع صفر وممنوع تخمين.",
+  "sample_rule": "أقل من ٥٠ مشاهدة عند T+24 = العينة صغيرة، الرقم يتسجل بس مش يتحوّل لحكم."
+ },
+ "_cadence_decision": "٣ فيديوهات في الأسبوع (كل ٤٨–٧٢ ساعة) بدل اليومي — قرار اسلام ٢٢ ديسمبر ٢٠٢٦. بيلغي وتيرة قرار ٢٩٥.",
+ "_title_rule": "كل عنوان ووصف على أعلى كلمة بحث من vidIQ، وأول سطر في الوصف يكرر نفس الصيغة.",
+ "_length_rule": "المدة تحت الدقيقة قدر الإمكان، زي خط الأساس.",
+ "_baseline_reference": {
+  "period": "٥–٧ ديسمبر ٢٠٢٦",
+  "note": "الأساس اللي بنقارن بيه: خلاصة Shorts ٨٢–٩٦٪ من الزيارات · نسبة المشاهدة ٥٦–١٨٩٪ · متوسط الاستمرار ~٨٠٪.",
+  "videos": [
+   {
+    "video_id": "IMHyynBc7V4",
+    "views": 1000,
+    "avg_view_percentage": 100,
+    "traffic_sources": {
+     "shorts_feed": 96,
+     "youtube_search": 2
+    }
+   },
+   {
+    "video_id": "YTNExkYVMdE",
+    "views": 254,
+    "avg_view_percentage": 56,
+    "traffic_sources": {
+     "shorts_feed": 94,
+     "youtube_search": 3
+    }
+   },
+   {
+    "video_id": "59mkfFW3rl0",
+    "views": 141,
+    "avg_view_percentage": 68,
+    "traffic_sources": {
+     "shorts_feed": 82,
+     "youtube_search": 12
+    }
+   },
+   {
+    "video_id": "67m6ppKMI5w",
+    "views": 103,
+    "avg_view_percentage": 189,
+    "traffic_sources": {
+     "shorts_feed": 89,
+     "youtube_search": 6
+    }
+   }
+  ]
+ },
+ "_unavailable": "«نسبة اللي فضلوا للآخر» (completion rate) مش متاحة من ستوديو — بيرجّع «بيانات الاحتفاظ بالجمهور غير جاهزة، تستغرق لحد يومين». البند المسجّل بدلها هو Stayed to watch.",
+ "_built_at": "٢٢ ديسمبر ٢٠٢٦، ١٢:٠٥ — مدير قناة يوتيوب",
+ "videos": []
+}
