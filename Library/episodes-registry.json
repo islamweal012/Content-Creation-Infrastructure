@@ -1,5 +1,85 @@
 {
  "version": 1,
- "rule": "قرار ٣٨١ — تقرير الفحص مربوط ببصمة المدخلات المستهلكة بس (الفيديو · الصوت · الكابشن · الإعداد)",
- "episodes": []
+ "rule": "قرار ٣٨١ — تقرير الفحص مربوط ببصمة المدخلات المستهلكة بس · **قرار ٤٣٣ — الحلقة اللي مشروعها مش مؤرشف = غير قابلة للتصحيح ومينفعش تتسلّم**",
+ "episodes": [
+  {
+   "id": "rajab",
+   "name": "رجب — الذنب في الأشهر الحرم",
+   "project_status": "مشروع جزئي — الباني موجود، الأرشيف ناقص",
+   "evidence": "`build_final.py` + `build_name.py` في ريبو zad · ماستر منشور مسجل في episodes-status.md",
+   "missing": "تايم لاين · لقطات أصلية قبل الحرق · مانيفست"
+  },
+  {
+   "id": "ayam-bid",
+   "name": "الأيام البيض",
+   "project_status": "مشروع جزئي — الباني موجود، الأرشيف ناقص",
+   "evidence": "ماستر منشور ببصمة SHA-256 في episodes-status.md · نفس الباني",
+   "missing": "تايم لاين · لقطات أصلية قبل الحرق · مانيفست"
+  },
+  {
+   "id": "raas-alsana",
+   "name": "رأس السنة",
+   "project_status": "مشروع جزئي — بريف فقط",
+   "evidence": "`Library/projects/raas-alsana-brief.md` · `seo/episodes.json` id=v17f",
+   "missing": "سكربت · تايم لاين · لقطات · مانيفست"
+  },
+  {
+   "id": "bataqa",
+   "name": "البطاقة",
+   "project_status": "مشروع جزئي — نصوص فقط",
+   "evidence": "`seo/episodes.json` id=v2f",
+   "missing": "سكربت · تايم لاين · لقطات · مانيفست"
+  },
+  {
+   "id": "shaban-8",
+   "name": "شعبان ٨",
+   "project_status": "مفقود ✗ — غير قابلة للتصحيح",
+   "evidence": "ذكر في `Library/assets.index.json` بس",
+   "missing": "كل عناصر المشروع"
+  },
+  {
+   "id": "diwan",
+   "name": "ديوان",
+   "project_status": "مفقود ✗ — غير قابلة للتصحيح",
+   "evidence": "ذكر متفرق في المكتبة بس",
+   "missing": "كل عناصر المشروع"
+  },
+  {
+   "id": "sohba",
+   "name": "الصحبة",
+   "project_status": "مفقود ✗ — غير قابلة للتصحيح",
+   "evidence": "ذكر متفرق في المكتبة بس",
+   "missing": "كل عناصر المشروع"
+  },
+  {
+   "id": "khalwa",
+   "name": "الخلوة",
+   "project_status": "مفقود ✗ — غير قابلة للتصحيح",
+   "evidence": "ذكر متفرق في المكتبة بس",
+   "missing": "كل عناصر المشروع"
+  },
+  {
+   "id": "azkar8",
+   "name": "أذكار بعد الصلاة (azkar8)",
+   "project_status": "مفقود ✗ — غير قابلة للتصحيح — **دي اللي كشفت الثقب**",
+   "evidence": "بناها وكيل مؤقت ١٧ ديسمبر · الساندبوكس راح",
+   "missing": "كل عناصر المشروع"
+  }
+ ],
+ "archive_required": [
+  "manifest",
+  "script",
+  "timeline",
+  "raw_shots_before_burn",
+  "timings",
+  "caption_settings"
+ ],
+ "summary": {
+  "total_declared": 12,
+  "named_here": 9,
+  "unnamed": 3,
+  "cannot_be_corrected": 6,
+  "partial": 4,
+  "note": "إسلام ذكر ١٢ حلقة؛ التسعة اللي فوق هي اللي ليها أثر في المكتبة. التلاتة الباقية محتاجة قايمة من إسلام — مش هخمّن أسماء."
+ }
 }
