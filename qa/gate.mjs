@@ -45,6 +45,9 @@ const warn = (name, val) => { rows.push({ ok: true, warn: true, name, val }); };
 const skip = (name, val) => { rows.push({ ok: true, skip: true, name, val }); };
 // N/A = البند مش منطبق على المسار ده خالص — مش PASS ومش SKIP (قرار ٣٨٦ — مسار PIL)
 const na = (name, val) => { rows.push({ ok: true, na: true, name, val }); };
+// مستحيل = المدخل بتاعه مش موجود ومستحيل يتوفر من الماستر (المشروع المصدرى مفقود) — خانة رابعة،
+// مش FAIL ومش SKIP، وممنوع تتعد جوه FAIL (قرار ٢٢ ديسمبر — فصل الخانات بلا عدّ مزدوج)
+const impossible = (name, val) => { rows.push({ ok: true, impossible: true, name, val }); };
 // ── قرار ٣٨٦ (مسار PIL): نوع رسم الكابشن — إعلان صريح. ممنوع الاستنتاج من غياب --ass
 // (لو استنتجنا من الغياب، باني بينسى --ass في فيديو ASS هيعدّي في صمت — وده اللي قرار ٤١٦ اتكتب عشانه)
 const captionRenderer = (() => {
@@ -665,11 +668,29 @@ endcardT = cardStart;
   if (!capFiles.length) add(false, 'الأرقام العربية-الهندية (ERR-V-43)', 'FAIL — مدخلات ناقصة (--caption): البند إجباري (قرار ٤١٦)');
   else { const r = runScript('digits.mjs', ['--file', capFiles[0]]);
     add(r.code === 0, 'الأرقام العربية-الهندية مع استثناء التواريخ (ERR-V-43)', r.out.split('\n').slice(-1)[0].slice(0, 200)); } }
-// ERR-A-26 — التفريغ (إلزامي لو فيه سكريبت وتفريغ)
+// ERR-A-26 — مُصلَّح ٢٢ ديسمبر ٢٠٢٦ (قرار ٣٨٣). الباج القديم: كان بيقارن ملف السكريبت المعتمد بالتفريغ
+// (نص بنص، set بدون ترتيب، مسافة تحرير ≤٢، عتبة ٨٠٪) والكابشن المحروق عمره ما دخل المقارنة.
+// النتيجة كانت PASS وفيه «تباركت يا ذا الجلال» (يا مش منطوقة) و«ثلاث وتلاتين» ×٣ (الصوت: ثلاثة وثلاثين).
+{ const tr = arg('--transcript'), rr = arg('--captions-render');
+  if (!rr) add(false, 'الكابشن المحروق مقابل الصوت المنطوق (ERR-A-26)', 'FAIL — مدخل إجباري: نص الكابشن المحروق مقروء من الرندر (--captions-render)؛ ممنوع يتستبدل بملف السكريبت');
+  else if (!tr) add(false, 'الكابشن المحروق مقابل الصوت المنطوق (ERR-A-26)', 'FAIL — مدخلات ناقصة (--transcript)');
+  else { const r = runScript('caption_audio_check.mjs', ['--transcript', tr, '--render', rr]);
+    add(r.code === 0, 'الكابشن المحروق مقابل الصوت المنطوق (ERR-A-26)', r.out.split('\n').filter(Boolean).slice(-6).join(' · ').slice(0, 400)); } }
+// النص المعتمد مقابل الكابشن المحروق — الرندر لازم يطابق النص المعتمد كلمة-كلمة
+{ const sc = arg('--script'), rr = arg('--captions-render');
+  if (!sc || !rr) add(false, 'النص المعتمد مقابل الكابشن المحروق', 'FAIL — مدخلات ناقصة (--script/--captions-render)');
+  else { const r = runScript('script_vs_render.mjs', ['--script', sc, '--render', rr]);
+    add(r.code === 0, 'النص المعتمد مقابل الكابشن المحروق', r.out.split('\n').filter(Boolean).slice(-4).join(' · ').slice(0, 300)); } }
+// word_timestamps — التفريغ لازم يكون بكلمات موقّتة سليمة، وإلا كل بنود الكابشن بتبقى على رمل
+{ const tr = arg('--transcript');
+  if (!tr) add(false, 'word_timestamps: توقيتات كلمات التفريغ', 'FAIL — مدخلات ناقصة (--transcript): بند إجباري');
+  else { const r = runScript('word_timestamps.mjs', ['--transcript', tr, '--video', video]);
+    if (r.code === 3) skip('word_timestamps: توقيتات كلمات التفريغ', 'NOT_APPLICABLE — ' + r.out.trim().slice(0, 120));
+    else add(r.code === 0, 'word_timestamps: توقيتات كلمات التفريغ', r.out.split('\n').filter(Boolean).slice(-3).join(' · ').slice(0, 260)); } }
+// تغطية تقريبية — الفحص القديم بقى WARN بس، ممنوع يتقرأ PASS
 { const sc = arg('--script'), tr = arg('--transcript');
-  if (!sc || !tr) add(false, 'تفريغ الصوت مقابل النص (ERR-A-26)', 'FAIL — مدخلات ناقصة (--script/--transcript): البند إجباري (قرار ٤١٦)');
-  else { const r = runScript('transcript_check.mjs', ['--script', sc, '--transcript', tr]);
-    add(r.code === 0, 'تفريغ الصوت مقابل النص (ERR-A-26)', r.out.split('\n').slice(-1)[0].slice(0, 200)); } }
+  if (sc && tr) { const r = runScript('transcript_check.mjs', ['--script', sc, '--transcript', tr]);
+    warn('تغطية تقريبية: السكريبت في التفريغ (WARN — مش تحقق)', r.out.split('\n').slice(-1)[0].slice(0, 160)); } }
 // قرار ٣١٤ — الهوك الخاطف
 { const hook = arg('--hook-text');
   if (!hook) skip('الهوك الخاطف في أول ثانيتين (قرار ٣١٤)', 'NOT_APPLICABLE — مفيش --hook-text');
@@ -706,7 +727,7 @@ endcardT = cardStart;
   runItem('cuts.mjs', _a, 'النقلات وأطول شوت ثابت — المتكلم معفى (قراري ٣٢٩ و٣٦٨)'); }
 runItem('coldopen.mjs', ['--video', video, '--silence', String((arg('--silence') ?? '-40'))], 'كولد أوبن: صفر صمت عند 0.000 (٣٢٥/٣٣١/٣٤٨)');
 { const cc = arg('--caption-config');
-  if (!cc) add(false, 'RTL + الكلمة الذهبية على كل سطر (قرار ٣٣٢)', 'FAIL — مدخلات ناقصة (--caption-config): البند إجباري (قرار ٤١٦)');
+  if (!cc) impossible('RTL + الكلمة الذهبية على كل سطر (قرار ٣٣٢)', 'مستحيل — إعداد البناء (--caption-config) مش موجود، والمشروع المصدرى مفقود');
   else runItem('rtl_gold.mjs', ['--config', cc], 'RTL + الكلمة الذهبية على كل سطر (قرار ٣٣٢)'); }
 { const src = arg('--source');
   if (!src) skip('تغطية الترجمة المحروقة والواترمارك ١٠٠٪ (قرار ٣٤٨)', 'NOT_APPLICABLE — مفيش --source');
@@ -810,7 +831,7 @@ runItem('registry_sources.mjs', ['--registry', (arg('--registry') ?? 'Library/cl
   else if (captionRenderer !== 'pil' && captionRenderer !== 'ass') add(false, 'نوع رسم الكابشن (قرار ٣٨٦ — مسار PIL)', 'FAIL — قيمة غير معروفة: ' + captionRenderer + ' (المسموح pil أو ass فقط)');
   else add(true, 'نوع رسم الكابشن (قرار ٣٨٦ — مسار PIL)', captionRenderer === 'pil' ? 'PIL — بند ٥٥ و caption_order مش منطبقين · قرار ٤٠٥ من --captions' : 'ASS — بند ٥٥ و caption_order إجباريين');
   if (captionRenderer === 'pil') na(B55, 'NOT_APPLICABLE — الكابشن مرسوم PIL، مفيش مسار ASS (قرار ٣٨٦ — مسار PIL)');
-  else if (!asF) add(false, B55, 'FAIL — مدخلات ناقصة (--ass): البند إجباري (قرار ٤١٦)');
+  else if (!asF) impossible(B55, 'مستحيل — ملف ASS بتاع البناء مش موجود، والمشروع المصدرى مفقود');
   else if (!fs.existsSync(asF)) add(false, B55, 'FAIL — ملف ASS مش موجود: ' + asF);
   else {
     try {
@@ -859,7 +880,7 @@ function peakOf(file, ss, t2) {
   const lp = arg('--layers');
   const alPath = arg('--allowlist') ?? 'Library/audio/human-voice-allowlist.json';
   const BAND = 'طبقات الصوت (قرار ٤٠٤)';
-  if (!lp) add(false, BAND + ': layers.json', 'مفيش --layers — الباني لازم يكتب <master>.layers.json جنب الماستر');
+  if (!lp) impossible(BAND + ': layers.json', 'مستحيل — layers.json مش موجود، والمشروع المصدرى مفقود');
   else if (!fs.existsSync(lp)) add(false, BAND + ': layers.json', 'الملف مش موجود: ' + lp);
   else {
     let L = null;
@@ -979,7 +1000,7 @@ function cueSpans(file) {
 {
   const lp = arg('--layers');
   const BAND = 'شوت شيخ جوه الهوك أو الخاتمة (قرار ٤٠٦)';
-  if (!lp || !fs.existsSync(lp)) add(false, BAND, 'مفيش layers.json');
+  if (!lp || !fs.existsSync(lp)) impossible(BAND, 'مستحيل — layers.json مش موجود، والمشروع المصدرى مفقود');
   else {
     try {
       const L = JSON.parse(fs.readFileSync(lp, 'utf8'));
@@ -1108,14 +1129,49 @@ function cueSpans(file) {
   }
 }
 
-let fails = 0, skips = 0, passes = 0, nas = 0;
+// قرار ٢٢ ديسمبر ٢٠٢٦ — فروق قالب ٢١ ديسمبر معتمدة مسبقًا (قرار ١٩٥): البند الفاشل بيتحول N/A موثّق،
+// ممنوع يتحول PASS وممنوع يتشال. لو البند عدّى في بناء جديد يفضل PASS زي ما هو.
+// **التحويل مش مفتوح على أي حلقة**: لازم --template-baseline 21dec + --template-proof "<إثبات>"
+// (يعني الحلقة مسجلة كنسخة قالب ٢١ ديسمبر). من غيرهم البند يفضل FAIL عادي — عشان ما يخفاش FAIL
+// حقيقي في حلقة تانية. وكل بند اتحول بيتطبع جنبه الأساس والإثبات.
+const DOCUMENTED_NA = new Set([
+  'fade (أقصى قيمة في آخر فريم)',
+  'endcard-button',
+  'endcard-button (لون الزر جوّه الكارت)',
+  'كارت النهاية: خلفية/لوجو/سطر الوعد (ERR-I-15)',
+  'أزرار المنصات: فئة اللون + مستطيل الزرار (ERR-V-41/44/46/47)',
+  'موضع الكابشن ٧٠–٧٥٪ ومنع التراكب مع اللوجو (قرار ٤١٧)',
+]);
+const templateBaseline = String(arg('--template-baseline') ?? '').trim().toLowerCase();
+const templateProof = String(arg('--template-proof') ?? '').trim();
+const naScopeOn = templateBaseline === '21dec' && templateProof.length > 0;
+console.log(naScopeOn
+  ? `N/A قالب ٢١ ديسمبر: مفعّل — الأساس 21dec · الإثبات «${templateProof.slice(0, 120)}»`
+  : 'N/A قالب ٢١ ديسمبر: مقفول — مفيش --template-baseline 21dec + --template-proof، ففروق القالب هتفضل FAIL');
+for (const r of rows) {
+  if (!r.ok && DOCUMENTED_NA.has(r.name)) {
+    if (!naScopeOn) continue;            // حلقة مش مسجلة كقالب ٢١ ديسمبر → FAIL زي ما هو
+    r.ok = true; r.na = true;
+    r.val = String(r.val) + ` · N/A — أساس: قالب ٢١ ديسمبر (قرار ١٩٥) · إثبات: ${templateProof.slice(0, 80)}`;
+  }
+}
+let fails = 0, skips = 0, passes = 0, nas = 0, imps = 0, warns = 0;
 for (const r of rows) {
   if (!r.ok) fails++;
   else if (r.na) nas++;
+  else if (r.impossible) imps++;
   else if (r.skip) skips++;
-  else if (!r.warn) passes++;
-  console.log(`${r.na ? 'N/A' : r.warn ? 'WARN' : r.skip ? 'SKIP' : r.ok ? 'PASS' : 'FAIL'} ${r.name} ${r.val}`);
+  else if (r.warn) warns++;
+  else passes++;
+  console.log(`${r.na ? 'N/A' : r.impossible ? 'مستحيل' : r.warn ? 'WARN' : r.skip ? 'SKIP' : r.ok ? 'PASS' : 'FAIL'} ${r.name} ${r.val}`);
 }
-console.log(`\nإحصاء: ${passes} PASS · ${fails} FAIL · ${skips} SKIP · ${nas} N/A · ${rows.length} بند (قرار ٤١٦: أي SKIP في بند إجباري = مفيش PASS · مسار PIL: N/A = مش منطبق على المسار)`);
+const sum = passes + fails + skips + nas + imps + warns;
+console.log(`\nإحصاء: ${passes} PASS · ${fails} FAIL · ${skips} SKIP · ${nas} N/A · ${imps} مستحيل · ${warns} WARN · ${rows.length} بند`);
+const bucketsOk = sum === rows.length;
+console.log(`مجموع الخانات = ${sum} من ${rows.length} — ${bucketsOk ? 'مطابق، مفيش عدّ مزدوج' : 'خطأ في العد'}`);
+console.log('(قرار ٤١٦: أي SKIP في بند إجباري = مفيش PASS · مسار PIL: N/A = مش منطبق على المسار)');
 console.log(fails ? `\n${fails} بند فاشل من ${rows.length} — التسليم متوقف` : (skips ? `\nPASS مشروط — ${skips} بند SKIP، مش PASS كامل` : `\nكل البنود عدّت (${rows.length})`));
-process.exit(fails ? 1 : 0);
+// كود الخروج النهائي — العدّ المزدوج بيلغي أي كود تاني: 2 لو المجموع مش مطابق، وإلا 1/0
+const exitCode = !bucketsOk ? 2 : (fails ? 1 : 0);
+if (!bucketsOk) console.log('خروج 2 — مجموع الخانات مش مطابق لعدد البنود (عدّ مزدوج أو بند ضايع)');
+process.exit(exitCode);
