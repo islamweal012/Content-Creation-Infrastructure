@@ -693,6 +693,8 @@ runItem('gold_sweep.mjs', ['--video', video, '--from', String((arg('--gold-from'
   if (tr && cap) {
     const a56 = ['--transcript', String(tr), '--captions', String(cap)];
     if (scr) a56.push('--script', String(scr));
+    const cf = arg('--corrections');
+    if (cf) a56.push('--corrections', String(cf));
     runItem('caption_match.mjs', a56, 'تطابق الكابشن مع الصوت المنطوق (بند ٥٦)');
   } else {
     add(false, 'تطابق الكابشن مع الصوت المنطوق (بند ٥٦)', 'FAIL — مدخلات ناقصة (--transcript/--captions): البند إجباري، مفيش SKIP (قرار ٤١٦)');
