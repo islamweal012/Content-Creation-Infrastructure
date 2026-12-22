@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // توقيتات الكلمات من Groq (قرار ٢٣١ · قرار ٣٥٢) — المصدر الأساسي للتوقيت، مش اليد.
 //   node qa/transcribe_groq.mjs --audio ep.wav --out ep.transcript.json [--srt ep.srt] [--ass ep.ass]
-// الاحتياطي: faster-whisper محلي بس لو Groq تعطل (شبكة/خطأ سيرفر) — --fallback local|none
+// Groq هو المسار الرسمي الوحيد للتفريغ (قرار اسلام ٢٢ ديسمبر).
+// faster-whisper احتياطي طارئ **بس** لو Groq وقع — ومقفول افتراضيًا: لازم --fallback local صريح.
 // المخرجات بتحمل SHA-256 للصوت اللي اتحوّل، عشان أي تفريغ قديم يبقى لاغي لما الصوت يتغير.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -15,7 +16,7 @@ const SRT = arg('--srt');
 const ASS = arg('--ass');
 const MODEL = arg('--model', 'whisper-large-v3');
 const LANG = arg('--language', 'ar');
-const FALLBACK = arg('--fallback', 'local');
+const FALLBACK = arg('--fallback', 'none');   // احتياطي طارئ بس — لازم تفعّله بنفسك
 const MAXW = Number(arg('--max-words', '4'));
 const OFFSET = Number(arg('--offset', '0'));   // زحزحة كل الكابشن دفعة واحدة (مثال: طول الهوك ٢٫٩٢٠)      // قرار ٣٢٧: تقسيم ٢–٤ كلمات
 const KEYFILE = arg('--key-file', `${process.env.HOME}/.vault/groq-api-key-36f4dc/password`);
@@ -80,7 +81,7 @@ try {
   res = await groq();
 } catch (e) {
   if (FALLBACK === 'none') { console.error(`Groq فشل: ${e.message}`); process.exit(4); }
-  console.error(`Groq فشل (${e.message}) — بنروح لـfaster-whisper المحلي`);
+  console.error(`⚠ احتياطي طارئ: Groq فشل (${e.message}) — بنروح لـfaster-whisper المحلي. ده مش المسار الرسمي.`);
   try { res = localWhisper(); } catch (e2) {
     console.error(`faster-whisper مش متاح كمان: ${String(e2.message).split('\n')[0]}`);
     console.error('مفيش تفريغ — caption_match هيطلع NOT_APPLICABLE (exit 3) ومينفعش رندر من غير توقيت.');
