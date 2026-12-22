@@ -702,8 +702,27 @@ runItem('band_edge.mjs', ['--video', video, '--frame', String((arg('--safe-frame
 runItem('card_check.mjs', ['--video', video, '--frame', '0'], 'كارت الشيخ من الفريم ٠ وصفر تداخل مع اللوجو (قرار ٣٦٥)');
 runItem('registry_sources.mjs', ['--registry', (arg('--registry') ?? 'Library/clips/registry.csv')], 'كل لقطة جديدة برابط مصدرها وتاريخ تحميلها (قرار ٣٦٩)');
 { const as = arg('--ass');
-  if (!as) skip('ترتيب كلمات السطر متعدد الألوان (فخ libass)', 'NOT_APPLICABLE — مفيش --ass (مش عارفين نص السطر ولا الكلمة الذهبية)');
-  else runItem('caption_order.mjs', ['--video', video, '--ass', as, ...(arg('--band') ? ['--band', String(arg('--band'))] : [])], 'ترتيب كلمات السطر متعدد الألوان (فخ libass)'); }
+  const B55 = 'مسار ASS متعدد الألوان (بند ٥٥)';
+  if (!as) add(false, B55, 'FAIL — مدخلات ناقصة (--ass): البند إجباري (قرار ٤١٦)');
+  else if (!fs.existsSync(as)) add(false, B55, 'FAIL — ملف ASS مش موجود: ' + as);
+  else {
+    try {
+      let multi = 0, total = 0;
+      for (const l of fs.readFileSync(as, 'utf8').split('\n')) {
+        if (!l.startsWith('Dialogue:')) continue;
+        const pp = l.slice(9).split(',');
+        if (pp.length < 10) continue;
+        total++;
+        const tx = pp.slice(9).join(',');
+        const tg = [...tx.matchAll(/\\(?:1c|c)&H([0-9A-Fa-f]{6})&/g)].map((m) => m[1].toUpperCase());
+        const dis = [...new Set(tg)];
+        const untagged = tx.replace(/\{[^}]*\}/g, '').trim().length > 0;
+        if (dis.length >= 2 || (dis.length === 1 && untagged)) multi++;
+      }
+      add(multi === 0, B55, multi === 0 ? total + ' سطر، مفيش سطر متعدد الألوان' : multi + ' سطر من ' + total + ' فيه أكتر من لون — ممنوع مسار ASS، الرسم بـPIL');
+    } catch (e) { add(false, B55, 'خطأ قراءة ASS: ' + e.message.slice(0, 60)); }
+  }
+  runItem('caption_order.mjs', ['--video', video, '--ass', String(as ?? ''), ...(arg('--band') ? ['--band', String(arg('--band'))] : [])], 'ترتيب كلمات السطر متعدد الألوان (فخ libass)'); }
 
 // ── قرار ٤٠٤: بوابة الصوت — التلات طبقات من <master>.layers.json (الباني بيكتبه جنب الماستر)
 function sha256File(f) { return createHash('sha256').update(fs.readFileSync(f)).digest('hex'); }
