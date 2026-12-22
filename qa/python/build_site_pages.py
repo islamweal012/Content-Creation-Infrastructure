@@ -19,7 +19,11 @@ HEAD = """<!doctype html>
 *{{box-sizing:border-box}}
 html,body{{margin:0;min-height:100%}}
 body{{font-family:'Cairo','Segoe UI',Tahoma,sans-serif;background:#082a1c;background:radial-gradient(120% 80% at 50% 0%,#1b5e3f 0%,#0d3b27 55%,#082a1c 100%) fixed;color:#f6ecc9;display:flex;justify-content:center;padding:32px 16px}}
-main{{width:100%;max-width:820px;text-align:right}}
+main{{width:100%;max-width:820px;min-width:0;text-align:right;overflow-wrap:anywhere}}
+main ol,main ul{{max-width:100%;min-width:0}}
+main p,main li,main td,main th,main blockquote,main code{{overflow-wrap:anywhere}}
+main code{{max-width:100%;white-space:normal}}
+main div[style*="overflow-x:auto"]{{max-width:100%;min-width:0;overflow-x:auto}}
 a{{color:#e6c46b}}
 h1{{font-size:30px;line-height:1.5;margin:0 0 6px;color:#e6c46b}}
 h2{{font-size:22px;margin:34px 0 10px;color:#e6c46b}}
@@ -28,7 +32,9 @@ p,li{{font-size:15px;line-height:1.9;color:#f2e9cf}}
 code{{background:rgba(0,0,0,.35);padding:1px 6px;border-radius:6px;font-size:13px;direction:ltr;display:inline-block;unicode-bidi:isolate}}
 hr{{border:0;border-top:1px solid rgba(217,180,90,.35);margin:26px 0}}
 blockquote{{margin:14px 0;padding:10px 14px;border-right:3px solid #d9b45a;background:rgba(0,0,0,.22);border-radius:8px}}
-table{{border-collapse:collapse;width:100%;font-size:14px}}
+table{{border-collapse:collapse;width:100%;min-width:520px;font-size:14px}}
+main table th:first-child,main table td:first-child{{min-width:72px}}
+main table th:first-child{{white-space:nowrap}}
 th,td{{border:1px solid rgba(217,180,90,.3);padding:8px 10px;text-align:right;vertical-align:top;line-height:1.7}}
 th{{background:rgba(217,180,90,.14);color:#fff6dc}}
 .top{{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:18px;font-size:14px}}
@@ -55,10 +61,51 @@ def esc(s):
 
 def inline(s):
     s = esc(s)
-    s = re.sub(r'`([^`]+)`', r'<code>\1</code>', s)
+    s = re.sub(r'`([^`]+)`', lambda m: '<code>' + m.group(1).replace(r'\|', '|') + '</code>', s)
     s = re.sub(r'\*\*([^*]+)\*\*', r'<strong>\1</strong>', s)
     s = re.sub(r'~~([^~]+)~~', r'<del>\1</del>', s)
     return s
+
+def inline_table(s):
+    """Escape a rendered pipe so it stays cell text, not a delimiter."""
+    return inline(s).replace('|', '&#124;')
+
+
+def split_table_row(line):
+    """Split a Markdown table row without treating pipes inside code spans as separators."""
+    line = line.strip()
+    if line.startswith('|'):
+        line = line[1:]
+    if line.endswith('|'):
+        line = line[:-1]
+    cells, buf, code_ticks = [], [], 0
+    i = 0
+    while i < len(line):
+        if line[i] == '`':
+            j = i
+            while j < len(line) and line[j] == '`':
+                j += 1
+            run = j - i
+            if code_ticks == 0:
+                code_ticks = run
+            elif run == code_ticks:
+                code_ticks = 0
+            buf.append(line[i:j])
+            i = j
+            continue
+        if line[i] == '\\' and i + 1 < len(line) and line[i + 1] == '|' and code_ticks == 0:
+            buf.append('|')
+            i += 2
+            continue
+        if line[i] == '|' and code_ticks == 0:
+            cells.append(''.join(buf).strip())
+            buf = []
+        else:
+            buf.append(line[i])
+        i += 1
+    cells.append(''.join(buf).strip())
+    return cells
+
 
 def md_to_html(md):
     out, i, lines = [], 0, md.split('\n')
@@ -84,16 +131,16 @@ def md_to_html(md):
         if s.startswith('|'):
             rows = []
             while i < len(lines) and lines[i].strip().startswith('|'):
-                rows.append([c.strip() for c in lines[i].strip().strip('|').split('|')]); i += 1
+                rows.append(split_table_row(lines[i])); i += 1
             if rows:
                 sep = len(rows) > 1 and set(''.join(rows[1])) <= set('-: ') and rows[1]
                 head = rows[0] if sep else None
                 body = rows[2:] if sep else rows
                 t = ['<div style="overflow-x:auto"><table>']
                 if head:
-                    t.append('<tr>' + ''.join(f'<th>{inline(c)}</th>' for c in head) + '</tr>')
+                    t.append('<tr>' + ''.join(f'<th>{inline_table(c)}</th>' for c in head) + '</tr>')
                 for r in body:
-                    t.append('<tr>' + ''.join(f'<td>{inline(c)}</td>' for c in r) + '</tr>')
+                    t.append('<tr>' + ''.join(f'<td>{inline_table(c)}</td>' for c in r) + '</tr>')
                 t.append('</table></div>')
                 out.append(''.join(t))
             continue
@@ -172,9 +219,9 @@ def main():
     library += '<h1>مكتبة القناة</h1>\n' + nums_block(items, decs, errs, sfx, exp=experiment_items(root))
     tbl = ['| القرار | النص |', '|---|---|']
     for r in recent_rows:
-        parts = r.split('|')
-        tbl.append('| ' + parts[1].strip() + ' | ' + parts[2].strip() + ' |')
-    library += f'\n<h2>آخر القرارات {_range}</h2>\n' + md_to_html('\n'.join(tbl))
+        parts = split_table_row(r)
+        tbl.append('| ' + parts[0] + ' | ' + parts[1] + ' |')
+    library += '\n<h2>آخر ١٢ قرارًا مسجلًا</h2>\n' + md_to_html('\n'.join(tbl))
     library += '\n<h2>بوابة الفحص</h2>\n' + md_to_html(gate_md)
     library += TAIL
     (out / 'library.html').write_text(library, encoding='utf-8')
