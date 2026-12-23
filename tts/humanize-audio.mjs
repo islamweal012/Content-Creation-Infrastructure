@@ -96,8 +96,25 @@ if (!aStream) { console.error('مفيش مسار صوت في الملف.'); proc
 const dur = Number(probe.format && probe.format.duration ? probe.format.duration : aStream.duration || 0);
 const srcSr = Number(aStream.sample_rate || 0);
 const srcCh = Number(aStream.channels || 1);
+// مفيش افتراض ٤٨٠٠٠ صامت: لو المعدل مش مقروء، بنفشل بصوت عالي بدل ما نعالج بمعدل غلط.
+if (!Number.isFinite(srcSr) || srcSr <= 0) {
+  console.error('معدل عيّنات المدخل مش مقروء من ffprobe — ممنوع نفترض ٤٨٠٠٠ (قرار ٤٤٩/٥).');
+  process.exit(2);
+}
+
+// ── استثناء الجمل القصيرة (٢٤ ديسمبر ٢٠٢٦) ─────────────────────────────
+// بند «أرضية الضوضاء ≤ −62dB» بيقيس أقل نافذة ٥٠ms. الجملة اللي مالها سكتات
+// (سطر قصير متوصل) أقل نافذة فيها هي كلام، فالرقم بيطلع فوق −62 والفحص بيرسب
+// على قياس مش على عيب صوت. القاعدة: جملة ≤ ١٫٥ ث ممعفاة من بند الأرضية بس.
+// أي حاجة أطول من كده بتفضل خاضعة للحد — والاستثناء مبيتقاسش غير على **مدة المخرج** المقاسة.
+const SHORT_MAX = Number(arg('--short-line-max', '1.5'));
 
 const chain = [
+  // ٢٤ ديسمبر ٢٠٢٦ — إعادة العيّنات بقت **أول** السلسلة مش آخرها:
+  // الـde-esser والـequalizer (٢١٠ / ٢٫٨ك) معايَرين على ٤٨ كيلو. لو المدخل ٢٤ كيلو
+  // (وده مخرج tools speak الحقيقي)، كانوا بيشتغلوا على معدل تاني ونتيجتهم بتختلف،
+  // والملف كان بيطلع ٤٨ كيلو برضه — فمفيش فحص كان بيمسك الفرق. ريسامبل الأول = نفس المعالجة لكل معدل.
+  'aresample=' + SR,
   'silenceremove=stop_periods=-1:stop_duration=' + MAX_GAP + ':stop_threshold=' + SIL_THRESH + ':detection=peak',
   'highpass=f=80:poles=2',
   'equalizer=f=210:width_type=q:w=1.0:g=2.5',
@@ -243,9 +260,15 @@ try {
   const okTp = gotTp <= TP + 0.05;
   const okFloor = nfFinal === -Infinity || nfFinal <= TARGET.floorMax;
   const okPause = wsOut.min <= TARGET.floorMax;
+  // استثناء الجمل القصيرة: ≤ ١٫٥ ث ممعفاة من بند الأرضية/الوقفة بس (مش من الجهارة ولا الـTP).
+  // الحد بيتقاس على مدة المخرج المقاسة — أي حاجة أطول بتفضل خاضعة للحد زي ما هي.
+  const shortLine = Number.isFinite(outDur) && outDur <= SHORT_MAX;
+  const floorExempt = shortLine && (!okFloor || !okPause);
+  const okFloorFinal = floorExempt || (okFloor && okPause);
 
   console.log('── humanize-audio ──');
   console.log('الداخل:  ' + IN + ' · ' + dur.toFixed(2) + ' ث');
+  console.log('معدل العيّنات: ' + srcSr + 'Hz → ' + SR + 'Hz' + (srcSr === SR ? ' (نفس المعدل — مفيش إعادة عيّنات)' : ' (إعادة عيّنات أول السلسلة قبل الفلاتر)'));
   console.log('الخارج: ' + final + ' · ' + outDur.toFixed(2) + ' ث · ' + SR + 'Hz');
   console.log('سكتات: كل سكتة أطول من ' + MAX_GAP + ' ث اتقصّرت (نفس سلوك النسخة المعتمدة)');
   console.log('room tone: ' + (NO_ROOM ? 'مقفول — صفر ضوضاء مضافة' : ROOM_DB + 'dB مطلوبة · ' + fmt(bedMeasured) + 'dB مقاسة في الملف النهائي'));
@@ -255,12 +278,13 @@ try {
   console.log('أطول سكوت (تحت −62dB): ' + wsOut.longestGap.toFixed(2) + ' ث');
   console.log((okLufs ? 'PASS' : 'FAIL') + ' الجهارة ' + fmt(gotLufs) + ' LUFS (الهدف ' + LUFS.toFixed(1) + ' ±' + TARGET.lufsTol + ')');
   console.log((okTp ? 'PASS' : 'FAIL') + ' True Peak ' + fmt(gotTp) + ' dBTP (الحد ' + TP.toFixed(1) + ')');
-  console.log((okFloor && okPause ? 'PASS' : 'FAIL') + ' أرضية الضوضاء ≤ ' + TARGET.floorMax + 'dB');
+  console.log((floorExempt ? 'PASS (استثناء جملة قصيرة ≤ ' + SHORT_MAX + 'ث — البند ممعفى، مش متحقق)' : (okFloor && okPause ? 'PASS' : 'FAIL')) + ' أرضية الضوضاء ≤ ' + TARGET.floorMax + 'dB'
+    + (floorExempt ? ' — المخرج ' + outDur.toFixed(2) + ' ث ≤ ' + SHORT_MAX + 'ث · القياس مسجّل للمراجعة: أقل نافذة ' + fmt(wsOut.min, 1) + 'dB · astats ' + fmt(nfFinal, 1) + 'dB' : ''));
   console.log('PASS موسيقى/آلات: صفر — مفيش أي مسار مضاف' + (NO_ROOM ? '' : ' غير room tone المطلوب'));
 
   if (!KEEP) fs.rmSync(tmpDir, { recursive: true, force: true });
   else console.log('مؤقت: ' + tmpDir);
-  process.exit(okLufs && okTp && okFloor && okPause ? 0 : 1);
+  process.exit(okLufs && okTp && okFloorFinal ? 0 : 1);
 } catch (e) {
   console.error('خطأ: ' + e.message);
   process.exit(1);
