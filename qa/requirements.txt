@@ -1,0 +1,6 @@
+# مكتبات اختبارات QA — التثبيت: pip install -r qa/requirements.txt
+# (قرار ٤٥٦ · ٢٤ ديسمبر ٢٠٢٦ — imagehash كان متسطّب في البيئة بس مش مسجّل في أي requirements)
+
+pytest>=8.0
+Pillow>=10.0
+imagehash>=4.3
