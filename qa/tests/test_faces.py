@@ -105,9 +105,17 @@ class LedgerGate(unittest.TestCase):
         led = gate.load_ledger()
         self.assertGreater(len(led["rows"]), 100)
         self.assertIn(156, gate.cancelled_decisions(led))
-        # البنود اللي لسه بتستشهد بقرارات ملغية لازم تظهر للمراجعة مش تتحسب حكم
-        ids = {r["rule_id"] for r in gate.rows_needing_review(led)}
-        self.assertTrue(ids.issubset({"ERR-A-20", "ERR-I-13"}), ids)
+        # البنود اللي لسه بتستشهد بقرارات ملغية لازم تظهر للمراجعة مش تتحسب حكم.
+        # الفحص على المحتوى الفعلي مش على عدد أو قايمة ثابتة: كل صف مرفوع للمراجعة
+        # لازم يكون موجود في الليجر فعلًا، وكل صف راجع لازم يستشهد بقرار ملغي.
+        # (الليدجر بيتغيّر مع كل خطأ جديد، فالقايمة الثابتة كانت بتفشل كل شوية.)
+        cancelled = set(gate.cancelled_decisions(led))
+        real_ids = {r["rule_id"] for r in led["rows"]}
+        review = gate.rows_needing_review(led)
+        self.assertTrue(review, "rows_needing_review رجعت فاضية — الليدجر فيه صفوف بتستشهد بقرارات ملغية")
+        for r in review:
+            self.assertIn(r["rule_id"], real_ids, r["rule_id"])
+            self.assertTrue(set(r.get("cancelled") or []) & cancelled, r["rule_id"])
 
 
 if __name__ == "__main__":
