@@ -94,3 +94,113 @@ def summary(rows):
                               if jo / n > 0.20
                               else ("PASS — جو %d%% مسجّل في المراجعة" % round(100 * jo / n) if jo
                                     else "PASS")))}
+
+
+# ── CLI (٢٤ ديسمبر ٢٠٢٦) — ربط البند بالبوابة ─────────────────────────────
+# الأكواد: 0 = PASS · 4 = WARN · 3 = SKIP (مش منطبق/مدخلات ناقصة/تعذّر الفحص) · 1 = FAIL · 2 = خطأ تشغيل
+# قاعدة صارمة: غياب المدخلات أو المفتاح أو الشبكة = SKIP مسجّل، **مش PASS**.
+import argparse
+import os
+import sys
+
+
+def load_segments(path):
+    """JSON: إما [{start,end,text}] أو manifest فيه مفتاح segments/lines."""
+    d = json.load(open(path, encoding="utf-8"))
+    if isinstance(d, dict):
+        d = d.get("segments") or d.get("lines") or []
+    out = []
+    for s in d:
+        try:
+            st, en = float(s["start"]), float(s["end"])
+            tx = str(s.get("text", "")).strip()
+        except (KeyError, TypeError, ValueError):
+            continue
+        if en > st and tx:
+            out.append({"start": st, "end": en, "text": tx})
+    return out
+
+
+def verdict_code(s):
+    """تحويل أحكام summary() لأربع خانات: PASS=0 · WARN=4 · SKIP=3 · FAIL=1.
+
+    FAIL = لقطة مضادة أو نسبة جو فوق ٢٠٪ (قرار ٧٤).
+    WARN = جو مسجّل تحت الحد أو حكم «غير مؤكد» — البند مش نضيف، بس مش FAIL (قرار ١٠٧).
+    """
+    if not s or not s.get("total"):
+        return 3
+    if s.get("مضاد", 0) > 0:
+        return 1
+    if s.get("نسبة_الجو", 0) > 0.20:
+        return 1
+    if s.get("جو", 0) > 0 or s.get("غير_مؤكد", 0) > 0:
+        return 4
+    return 0
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="الشوت مقابل الكلام — حكم بصري لكل جملة")
+    ap.add_argument("--video", required=True)
+    ap.add_argument("--segments", help="JSON للجمل [{start,end,text}] أو manifest فيه segments")
+    ap.add_argument("--key-file", help="ملف مفتاح جيميني")
+    ap.add_argument("--frame-from", help="فيديو تاني تتاخد منه الفريمات (افتراضي: --video)")
+    ap.add_argument("--batch", type=int, default=6)
+    # الموديل الافتراضي من قايمة الـFree tier المعتمدة في الريبو (qa/python/gemini_cli.py ·
+    # FREE_TIER_MODELS، من صفحة أسعار Gemini API ١٩ ديسمبر ٢٠٢٦) — ونفس الاسم مستخدم في
+    # caption.py وcelebcheck.py وct_run.py وgate_full.py. مفيش مفتاح في الساندبوكس عشان يتأكد
+    # لايف، فالقرار مبني على القايمة المتكومتة؛ التغيير من SHOTSPEECH_MODEL.
+    ap.add_argument("--model", default=os.environ.get("SHOTSPEECH_MODEL", "gemini-3.5-flash-lite"))
+    ap.add_argument("--verdicts", help="أحكام جاهزة للاختبار بدون شبكة (نفس شكل مخرج check)")
+    ap.add_argument("--json-out")
+    a = ap.parse_args(argv)
+
+    if not os.path.exists(a.video):
+        print("SKIP الشوت مقابل الكلام — الفيديو مش موجود: " + a.video)
+        return 3
+
+    rows = None
+    if a.verdicts:
+        if not os.path.exists(a.verdicts):
+            print("SKIP الشوت مقابل الكلام — ملف --verdicts مش موجود — مش PASS")
+            return 3
+        rows = json.load(open(a.verdicts, encoding="utf-8"))
+        if isinstance(rows, dict):
+            rows = rows.get("items", [])
+    else:
+        if not a.segments:
+            print("SKIP الشوت مقابل الكلام — NOT_APPLICABLE: مفيش --segments (حدود الجمل من الـmanifest، قرار ٤١٨-ز) — مش PASS")
+            return 3
+        if not os.path.exists(a.segments):
+            print("SKIP الشوت مقابل الكلام — ملف --segments مش موجود: " + a.segments + " — مش PASS")
+            return 3
+        segs = load_segments(a.segments)
+        if not segs:
+            print("SKIP الشوت مقابل الكلام — --segments فاضي أو مش مقروء — مش PASS")
+            return 3
+        key = a.key_file or os.environ.get("GEMINI_API_KEY_FILE")
+        if not key or not os.path.exists(key):
+            print("SKIP الشوت مقابل الكلام — مفيش مفتاح جيميني (--key-file) — الفحص ماعملش، مش PASS")
+            return 3
+        try:
+            rows = check(a.video, segs, key, model=a.model, batch=a.batch, frame_from=a.frame_from)
+        except Exception as exc:  # شبكة/مفتاح/موديل — مش حكم على المحتوى
+            print("SKIP الشوت مقابل الكلام — الفحص ماقدرش يكمل: " + str(exc)[:200] + " — مش PASS")
+            return 3
+
+    s = summary(rows)
+    code = verdict_code(s)
+    tag = {0: "PASS", 4: "WARN", 3: "SKIP", 1: "FAIL"}[code]
+    if a.json_out:
+        json.dump({"summary": s, "items": rows, "verdict": tag},
+                  open(a.json_out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    for r in rows:
+        if r.get("verdict") in ("مضاد", "غير مؤكد"):
+            print("  %ss «%s» → %s — %s" % (r.get("t"), r.get("text", ""), r.get("verdict"), r.get("why", "")))
+    print("%s الشوت مقابل الكلام — %d جملة · حرفي %d · معنى %d · استعارة %d · جو %d (%d%%) · مضاد %d · غير مؤكد %d"
+          % (tag, s["total"], s["حرفي"], s["معنى"], s["استعارة"], s["جو"],
+             int(round(100 * s["نسبة_الجو"])), s["مضاد"], s["غير_مؤكد"]))
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())
