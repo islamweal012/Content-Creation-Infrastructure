@@ -42,21 +42,11 @@ class FacesAllowed(unittest.TestCase):
         self.assertFalse(ok, "حلق في الودن لازم يترفض")
         self.assertTrue(any("علامة" in r for r in reasons), reasons)
 
-    def test_closeup_woman_warns_pending(self):
-        """قرار ٤٥٦ نسخ بند ١١٤ — النقطتين دول WARN معلّق، مش FAIL ومش إلزام."""
-        a = ann("faces_ok")
-        a["closeup_woman"] = True
-        a["woman_is_subject"] = True
+    def test_closeup_woman_fails(self):
+        a = ann("faces_ok"); a["closeup_woman"] = True
         ok, reasons = gate.check_people(a)
-        self.assertTrue(ok, "مش FAIL — الحكم المفروض يعدّي: %s" % reasons)
-        self.assertEqual(reasons, [])
-        warns = gate.pending_warnings(a)
-        self.assertEqual(len(warns), 2, warns)
-        self.assertTrue(all(gate.PENDING_WARNING in w for w in warns), warns)
-        self.assertTrue(any("كلوز-أب" in w for w in warns), warns)
-
-    def test_pending_warning_absent_when_false(self):
-        self.assertEqual(gate.pending_warnings(ann("faces_ok")), [])
+        self.assertFalse(ok)
+        self.assertTrue(any("كلوز-أب" in r for r in reasons))
 
     def test_modest_clothing_passes(self):
         a = ann("faces_ok"); a["clothing"] = ["modest", "long sleeves"]
