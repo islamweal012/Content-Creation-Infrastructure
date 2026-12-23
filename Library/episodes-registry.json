@@ -1,118 +1,145 @@
 {
- "version": 1,
- "rule": "قرار ٣٨١ — تقرير الفحص مربوط ببصمة المدخلات المستهلكة بس · **قرار ٤٣٣ — الحلقة اللي مشروعها مش مؤرشف = غير قابلة للتصحيح ومينفعش تتسلّم**",
- "episodes": [
-  {
-   "id": "rajab",
-   "name": "رجب — الذنب في الأشهر الحرم",
-   "project_status": "مشروع جزئي — الباني موجود، الأرشيف ناقص",
-   "evidence": "`build_final.py` + `build_name.py` في ريبو zad · ماستر منشور مسجل في episodes-status.md",
-   "missing": "تايم لاين · لقطات أصلية قبل الحرق · مانيفست",
-   "name_source": "Library/episodes-status.md (قسم «رجب — الذنب في الأشهر الحرم») + ريبو zad (build_final.py · build_name.py)"
-  },
-  {
-   "id": "ayam-bid",
-   "name": "الأيام البيض",
-   "project_status": "مشروع جزئي — الباني موجود، الأرشيف ناقص",
-   "evidence": "ماستر منشور ببصمة SHA-256 في episodes-status.md · نفس الباني",
-   "missing": "تايم لاين · لقطات أصلية قبل الحرق · مانيفست",
-   "name_source": "Library/episodes-status.md (قسم «الأيام البيض» — ماستر v4 ببصمة SHA-256)"
-  },
-  {
-   "id": "raas-alsana",
-   "name": "رأس السنة",
-   "project_status": "مشروع جزئي — بريف فقط",
-   "evidence": "`Library/projects/raas-alsana-brief.md` · `seo/episodes.json` id=v17f",
-   "missing": "سكربت · تايم لاين · لقطات · مانيفست",
-   "name_source": "Library/projects/raas-alsana-brief.md + seo/episodes.json (id=v17f)"
-  },
-  {
-   "id": "bataqa",
-   "name": "البطاقة",
-   "project_status": "مشروع جزئي — نصوص فقط",
-   "evidence": "`seo/episodes.json` id=v2f",
-   "missing": "سكربت · تايم لاين · لقطات · مانيفست",
-   "name_source": "seo/episodes.json (id=v2f)"
-  },
-  {
-   "id": "shaban-8",
-   "name": "شعبان ٨",
-   "project_status": "مفقود ✗ — غير قابلة للتصحيح",
-   "evidence": "ذكر في `Library/assets.index.json` بس",
-   "missing": "كل عناصر المشروع",
-   "name_source": "Library/assets.index.json"
-  },
-  {
-   "id": "diwan",
-   "name": "ديوان",
-   "project_status": "مفقود ✗ — غير قابلة للتصحيح",
-   "evidence": "ذكر متفرق في المكتبة بس",
-   "missing": "كل عناصر المشروع",
-   "name_source": "ذكر متفرق في المكتبة (checklist-04 · decisions-log · endcard-spec)"
-  },
-  {
-   "id": "sohba",
-   "name": "الصحبة",
-   "project_status": "مفقود ✗ — غير قابلة للتصحيح",
-   "evidence": "ذكر متفرق في المكتبة بس",
-   "missing": "كل عناصر المشروع",
-   "name_source": "ذكر متفرق في المكتبة (checklist-02 · checklist-04 · checklist-06)"
-  },
-  {
-   "id": "khalwa",
-   "name": "الخلوة",
-   "project_status": "مفقود ✗ — غير قابلة للتصحيح",
-   "evidence": "ذكر متفرق في المكتبة بس",
-   "missing": "كل عناصر المشروع",
-   "name_source": "ذكر متفرق في المكتبة (checklist-03 · checklist-10 · decisions/log-181-240)"
-  },
-  {
-   "id": "azkar8",
-   "name": "أذكار بعد الصلاة (azkar8)",
-   "project_status": "مفقود ✗ — غير قابلة للتصحيح — **دي اللي كشفت الثقب**",
-   "evidence": "بناها وكيل مؤقت ١٧ ديسمبر · الساندبوكس راح",
-   "missing": "كل عناصر المشروع",
-   "name_source": "CLAUDE.md + checklist-01 · checklist-02 — ومفيش أي أثر لمشروع البناء"
-  },
-  {
-   "id": "unnamed-10",
-   "name": "غير موثق",
-   "name_source": "—",
-   "project_status": "غير موثق — الاسم مش في المكتبة",
-   "evidence": "إسلام ذكر ١٢ حلقة؛ المكتبة فيها ٩ أسماء بس",
-   "missing": "الاسم + كل عناصر المشروع"
-  },
-  {
-   "id": "unnamed-11",
-   "name": "غير موثق",
-   "name_source": "—",
-   "project_status": "غير موثق — الاسم مش في المكتبة",
-   "evidence": "إسلام ذكر ١٢ حلقة؛ المكتبة فيها ٩ أسماء بس",
-   "missing": "الاسم + كل عناصر المشروع"
-  },
-  {
-   "id": "unnamed-12",
-   "name": "غير موثق",
-   "name_source": "—",
-   "project_status": "غير موثق — الاسم مش في المكتبة",
-   "evidence": "إسلام ذكر ١٢ حلقة؛ المكتبة فيها ٩ أسماء بس",
-   "missing": "الاسم + كل عناصر المشروع"
+  "version": 1,
+  "rule": "قرار ٣٨١ — تقرير الفحص مربوط ببصمة المدخلات المستهلكة بس · **قرار ٤٣٣ — الحلقة اللي مشروعها مش مؤرشف = غير قابلة للتصحيح ومينفعش تتسلّم**",
+  "episodes": [
+    {
+      "id": "rajab",
+      "name": "رجب — الذنب في الأشهر الحرم",
+      "project_status": "مشروع جزئي — الباني موجود، الأرشيف ناقص",
+      "evidence": "`build_final.py` + `build_name.py` في ريبو zad · ماستر منشور مسجل في episodes-status.md",
+      "missing": "تايم لاين · لقطات أصلية قبل الحرق · مانيفست",
+      "name_source": "Library/episodes-status.md (قسم «رجب — الذنب في الأشهر الحرم») + ريبو zad (build_final.py · build_name.py)"
+    },
+    {
+      "id": "ayam-bid",
+      "name": "الأيام البيض",
+      "project_status": "مشروع جزئي — الباني موجود، الأرشيف ناقص",
+      "evidence": "ماستر منشور ببصمة SHA-256 في episodes-status.md · نفس الباني",
+      "missing": "تايم لاين · لقطات أصلية قبل الحرق · مانيفست",
+      "name_source": "Library/episodes-status.md (قسم «الأيام البيض» — ماستر v4 ببصمة SHA-256)"
+    },
+    {
+      "id": "raas-alsana",
+      "name": "رأس السنة",
+      "project_status": "مشروع جزئي — بريف فقط",
+      "evidence": "`Library/projects/raas-alsana-brief.md` · `seo/episodes.json` id=v17f",
+      "missing": "سكربت · تايم لاين · لقطات · مانيفست",
+      "name_source": "Library/projects/raas-alsana-brief.md + seo/episodes.json (id=v17f)"
+    },
+    {
+      "id": "bataqa",
+      "name": "البطاقة",
+      "project_status": "مشروع جزئي — نصوص فقط",
+      "evidence": "`seo/episodes.json` id=v2f",
+      "missing": "سكربت · تايم لاين · لقطات · مانيفست",
+      "name_source": "seo/episodes.json (id=v2f)"
+    },
+    {
+      "id": "shaban-8",
+      "name": "شعبان ٨",
+      "project_status": "مفقود ✗ — غير قابلة للتصحيح",
+      "evidence": "ذكر في `Library/assets.index.json` بس",
+      "missing": "كل عناصر المشروع",
+      "name_source": "Library/assets.index.json"
+    },
+    {
+      "id": "diwan",
+      "name": "ديوان",
+      "project_status": "مفقود ✗ — غير قابلة للتصحيح",
+      "evidence": "ذكر متفرق في المكتبة بس",
+      "missing": "كل عناصر المشروع",
+      "name_source": "ذكر متفرق في المكتبة (checklist-04 · decisions-log · endcard-spec)"
+    },
+    {
+      "id": "sohba",
+      "name": "الصحبة",
+      "project_status": "مفقود ✗ — غير قابلة للتصحيح",
+      "evidence": "ذكر متفرق في المكتبة بس",
+      "missing": "كل عناصر المشروع",
+      "name_source": "ذكر متفرق في المكتبة (checklist-02 · checklist-04 · checklist-06)"
+    },
+    {
+      "id": "khalwa",
+      "name": "الخلوة",
+      "project_status": "مفقود ✗ — غير قابلة للتصحيح",
+      "evidence": "ذكر متفرق في المكتبة بس",
+      "missing": "كل عناصر المشروع",
+      "name_source": "ذكر متفرق في المكتبة (checklist-03 · checklist-10 · decisions/log-181-240)"
+    },
+    {
+      "id": "azkar8",
+      "name": "أذكار بعد الصلاة (azkar8)",
+      "project_status": "مفقود ✗ — غير قابلة للتصحيح — **دي اللي كشفت الثقب**",
+      "evidence": "بناها وكيل مؤقت ١٧ ديسمبر · الساندبوكس راح",
+      "missing": "كل عناصر المشروع",
+      "name_source": "CLAUDE.md + checklist-01 · checklist-02 — ومفيش أي أثر لمشروع البناء"
+    },
+    {
+      "id": "unnamed-10",
+      "name": "غير موثق",
+      "name_source": "—",
+      "project_status": "غير موثق — الاسم مش في المكتبة",
+      "evidence": "إسلام ذكر ١٢ حلقة؛ المكتبة فيها ٩ أسماء بس",
+      "missing": "الاسم + كل عناصر المشروع"
+    },
+    {
+      "id": "unnamed-11",
+      "name": "غير موثق",
+      "name_source": "—",
+      "project_status": "غير موثق — الاسم مش في المكتبة",
+      "evidence": "إسلام ذكر ١٢ حلقة؛ المكتبة فيها ٩ أسماء بس",
+      "missing": "الاسم + كل عناصر المشروع"
+    },
+    {
+      "id": "unnamed-12",
+      "name": "غير موثق",
+      "name_source": "—",
+      "project_status": "غير موثق — الاسم مش في المكتبة",
+      "evidence": "إسلام ذكر ١٢ حلقة؛ المكتبة فيها ٩ أسماء بس",
+      "missing": "الاسم + كل عناصر المشروع"
+    },
+    {
+      "id": "kalimatan",
+      "name": "كلمتان خفيفتان",
+      "project_status": "قابلة لإعادة البناء ✓ — v15 مبني من سكربت متكومت (قرار ٤٤٩)",
+      "build_script": "builds/kalimatan_v15.py",
+      "build_command": "python3 builds/kalimatan_v15.py --raw <7 wavs> --bed <bed.wav> --video kalimatan-v14-FIXED.mp4 --out kalimatan-v15-mix.mp4",
+      "narrator_input_rate_hz": 24000,
+      "narrator_output_rate_hz": 48000,
+      "assets": {
+        "narrator_raw": "tools speak (Sadaltager) × ٧ — 24000Hz mono",
+        "bed": "kalimatan_bed_stem_-31LUFS.wav · sha256 8f9a04087bc03334bbc1a49eb1104a4e1a52968101aff7c60a25188f99e5b5fa",
+        "video": "kalimatan-v14-FIXED-f96af4f8.mp4 · sha256 764e079a84781631590eb2fa7728cab4b6959635b81d1cc157341ad4b1bc0486"
+      },
+      "master": {
+        "path": "kalimatan-v15-mix.mp4",
+        "sha256": "d8c17d109b762df5689268226a2f547660e9247bf408b929364eda1d45ed3274",
+        "bytes": 11163881,
+        "duration_s": 43.904,
+        "lufs": -14.18,
+        "true_peak_dbtp": -4.69,
+        "median_f0": 106.0,
+        "digital_silence_pct": 0.1,
+        "video_md5": "e0dd48196689e7a6e87ec9c373fd6cf0"
+      },
+      "gate": "١٩ PASS · ١٨ FAIL · ١٤ SKIP · ٤ مستحيل · ٢ WARN — الـFAIL: ٧ مدخلات ناقصة + ١١ بصري موروث من الماستر",
+      "evidence": "٢٣ ديسمبر ٢٠٢٦: صوت مكسور (F0 ٢٩٠٫٩ · ٦٠٫٨٪ صمت) من بناء يدوي في ساندبوكس وكيل — اتصلح بإعادة توليد ٧ سطور + ميكس متكومت."
+    }
+  ],
+  "archive_required": [
+    "manifest",
+    "script",
+    "timeline",
+    "raw_shots_before_burn",
+    "timings",
+    "caption_settings"
+  ],
+  "summary": {
+    "total_declared": 12,
+    "named_in_library": 9,
+    "undocumented": 3,
+    "cannot_be_corrected": 5,
+    "partial": 4,
+    "note": "٩ أسماء ليها أثر في المكتبة (كل اسم ومصدره في name_source) · ٣ غير موثقين — إسلام قال مش هيبعت أسماءهم ومش عايز تخمين، فمسجلين كـ«غير موثق» بدل ما يفضلوا ناقصين."
   }
- ],
- "archive_required": [
-  "manifest",
-  "script",
-  "timeline",
-  "raw_shots_before_burn",
-  "timings",
-  "caption_settings"
- ],
- "summary": {
-  "total_declared": 12,
-  "named_in_library": 9,
-  "undocumented": 3,
-  "cannot_be_corrected": 5,
-  "partial": 4,
-  "note": "٩ أسماء ليها أثر في المكتبة (كل اسم ومصدره في name_source) · ٣ غير موثقين — إسلام قال مش هيبعت أسماءهم ومش عايز تخمين، فمسجلين كـ«غير موثق» بدل ما يفضلوا ناقصين."
- }
 }
