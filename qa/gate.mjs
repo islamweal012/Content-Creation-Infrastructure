@@ -177,6 +177,30 @@ try {
   add(tp <= -1.5, 'True Peak dBTP (≤ −١٫٥)', tp.toFixed(2));
 } catch (e) { add(false, 'الجهارة', 'خطأ: ' + e.message.slice(0, 120)); }
 
+// ٤-ب) صمت رقمي > ١٥٪ من المدة → رفض (قرار ٤٤٩ — «كلمتان خفيفتان» ٢٢ ديسمبر ٢٠٢٦: ٦٠٫٨٪ صمت)
+try {
+  const r2 = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', video, '-vn', '-ac', '1', '-ar', '16000', '-f', 's16le', '-'],
+    { encoding: 'buffer', maxBuffer: 512 * 1024 * 1024 });
+  const buf = r2.stdout || Buffer.alloc(0);
+  const n = Math.floor(buf.length / 2);
+  let zeros = 0;
+  for (let i = 0; i < n; i++) if (buf.readInt16LE(i * 2) === 0) zeros++;
+  const ratio = n ? zeros / n : 1;
+  add(ratio <= 0.15, 'نسبة الصمت الرقمي (≤ ١٥٪)', (ratio * 100).toFixed(1) + '% · ' + zeros + '/' + n + ' عينة');
+} catch (e) { add(false, 'نسبة الصمت الرقمي (≤ ١٥٪)', 'خطأ: ' + e.message.slice(0, 100)); }
+
+// ٤-ج) median F0 بره ١٠٠–١٨٠ هرتز → رفض (صوت بسرعة الضعف / sample rate مضاعف)
+try {
+  const f0py = path.join(path.dirname(new URL(import.meta.url).pathname), 'f0_median.py');
+  const r3 = spawnSync('python3', [f0py, '--video', video, '--json'], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+  const j3 = JSON.parse((r3.stdout || '').trim() || '{}');
+  const med = j3.median_f0;
+  const ok3 = typeof med === 'number' && med >= 100 && med <= 180;
+  add(ok3, 'median F0 (١٠٠–١٨٠ هرتز)', med === null || med === undefined
+    ? 'مفيش كلام واضح للقياس (voiced ' + (j3.voiced ?? 0) + '/' + (j3.frames ?? 0) + ')'
+    : med.toFixed(1) + ' هرتز · voiced ' + j3.voiced + '/' + j3.frames);
+} catch (e) { add(false, 'median F0 (١٠٠–١٨٠ هرتز)', 'خطأ: ' + e.message.slice(0, 100)); }
+
 // ٥) ارتفاع حبر الكابشن على عيّنة فريمات
 try {
   const w = vs.width || 1080, h = vs.height || 1920;
