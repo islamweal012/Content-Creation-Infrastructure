@@ -189,17 +189,20 @@ try {
   add(ratio <= 0.15, 'نسبة الصمت الرقمي (≤ ١٥٪)', (ratio * 100).toFixed(1) + '% · ' + zeros + '/' + n + ' عينة');
 } catch (e) { add(false, 'نسبة الصمت الرقمي (≤ ١٥٪)', 'خطأ: ' + e.message.slice(0, 100)); }
 
-// ٤-ج) median F0 بره ١٠٠–١٨٠ هرتز → رفض (صوت بسرعة الضعف / sample rate مضاعف)
+// ٤-ج) median F0 بره ٨٥–١٨٠ هرتز → رفض (صوت بسرعة الضعف / sample rate مضاعف)
+// ٢٤ ديسمبر ٢٠٢٦: الحد الأدنى اتوسّع من ١٠٠ لـ٨٥ هرتز (موافقة اسلام) — أصوات راوية تانية
+// طبيعية بتقع بين ٨٥ و١٠٠ (الراوي الحالي ~١٤٠)، والحد الأعلى ١٨٠ زي ما هو عشان يمسك ×٢.
+const F0_MIN = 85, F0_MAX = 180;
 try {
   const f0py = path.join(path.dirname(new URL(import.meta.url).pathname), 'f0_median.py');
   const r3 = spawnSync('python3', [f0py, '--video', video, '--json'], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
   const j3 = JSON.parse((r3.stdout || '').trim() || '{}');
   const med = j3.median_f0;
-  const ok3 = typeof med === 'number' && med >= 100 && med <= 180;
-  add(ok3, 'median F0 (١٠٠–١٨٠ هرتز)', med === null || med === undefined
+  const ok3 = typeof med === 'number' && med >= F0_MIN && med <= F0_MAX;
+  add(ok3, 'median F0 (٨٥–١٨٠ هرتز)', med === null || med === undefined
     ? 'مفيش كلام واضح للقياس (voiced ' + (j3.voiced ?? 0) + '/' + (j3.frames ?? 0) + ')'
     : med.toFixed(1) + ' هرتز · voiced ' + j3.voiced + '/' + j3.frames);
-} catch (e) { add(false, 'median F0 (١٠٠–١٨٠ هرتز)', 'خطأ: ' + e.message.slice(0, 100)); }
+} catch (e) { add(false, 'median F0 (٨٥–١٨٠ هرتز)', 'خطأ: ' + e.message.slice(0, 100)); }
 
 // ٥) ارتفاع حبر الكابشن على عيّنة فريمات
 try {
@@ -642,22 +645,28 @@ try {
 
 // ── ١٥) السكربتات الإلزامية الستة (قرار ٣٢١) ────────────────────────────
 // كل واحد بيتربط بالـERR بتاعه. البنود اللي محتاجة مدخلات نصية بتتخطى (SKIP) لو المدخل مش موجود.
-function runScript(file, args) {
+function runScriptBin(bin, file, args) {
   try {
-    const out = execFileSync('node', [path.join(path.dirname(new URL(import.meta.url).pathname), file), ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    const out = execFileSync(bin, [path.join(path.dirname(new URL(import.meta.url).pathname), file), ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
     return { code: 0, out: out.trim() };
   } catch (e) { return { code: e.status === undefined ? 1 : e.status, out: ((e.stdout || '') + (e.stderr || '')).trim() }; }
 }
+// function declaration مش const: البند بيتنده من فوق موضعه (بلوك بصمة اللقطات) — TDZ كان بيوقّعه
+function runScript(file, args) { return runScriptBin('node', file, args); }
 
-// مشغّل بند موحّد: exit 3 = «مش منطبق» (NOT_APPLICABLE بسبب مكتوب) · 0 = PASS · غير كده FAIL
-function runItem(file, args, name) {
-  const r = runScript(file, args);
+// مشغّل بند موحّد بأربع خانات (٢٤ ديسمبر ٢٠٢٦ — ربط shot_speech):
+//   0 = PASS · 4 = WARN (حكم اتقال ومحتاج عين بشرية، مش FAIL ومش PASS) · 3 = «مش منطبق»
+//   (NOT_APPLICABLE بسبب مكتوب) · أي كود تاني = FAIL.
+function runItemBin(bin, file, args, name) {
+  const r = runScriptBin(bin, file, args);
   const lines = (r.out || '').split('\n').filter(Boolean);
   // لو فيه سطر FAIL اطبعه (مش آخر سطر PASS في سكربت بيرجع أكتر من شرط)
   const last = lines.find((l) => l.startsWith('FAIL')) || lines.slice(-1)[0] || '';
-  if (r.code === 3) { if (/كابشن|توقيت|ترانسكريبت|word_timing/i.test(name)) add(false, name, 'FAIL — مدخلات ناقصة: بند كابشن/توقيت إجباري، مفيش SKIP (قرار ٤١٦)'); else skip(name, last.slice(0, 300) || 'NOT_APPLICABLE — المدخلات مش موجودة'); }
+  if (r.code === 4) warn(name, last.slice(0, 300) || 'WARN — حكم محتاج مراجعة بشرية');
+  else if (r.code === 3) { if (/كابشن|توقيت|ترانسكريبت|word_timing/i.test(name)) add(false, name, 'FAIL — مدخلات ناقصة: بند كابشن/توقيت إجباري، مفيش SKIP (قرار ٤١٦)'); else skip(name, last.slice(0, 300) || 'NOT_APPLICABLE — المدخلات مش موجودة'); }
   else add(r.code === 0, name, last.slice(0, 300));
 }
+function runItem(file, args, name) { return runItemBin('node', file, args, name); }
 // بداية كارت النهاية — باج ٢٠ ديسمبر ٢٠٢٦: كان بيفترض dur-6 ثابت ومش بيقرا --endcard-start،
 // فكان بيعيّن جوّه الكليب لما الكارت ٤ ث. الترتيب: --endcard-start صريح ← --card-dur ← dur-6 مع تحذير.
 // ٢١ ديسمبر ٢٠٢٦: «المدة − ٦» كان رقم مخمّن بيلغي القياس — كارت ٤ ث كان بيتقاس على القفلة.
@@ -750,6 +759,45 @@ endcardT = cardStart;
   if (ex.length) _a.push('--exempt', ex.map((e) => e[0].toFixed(2) + '-' + e[1].toFixed(2)).join(','));
   runItem('cuts.mjs', _a, 'النقلات وأطول شوت ثابت — المتكلم معفى (قراري ٣٢٩ و٣٦٨)'); }
 runItem('coldopen.mjs', ['--video', video, '--silence', String((arg('--silence') ?? '-40'))], 'كولد أوبن: صفر صمت عند 0.000 (٣٢٥/٣٣١/٣٤٨)');
+
+// ── ١٦) الفريم الواقف (٢٤ ديسمبر ٢٠٢٦) — شورت ٤ كان فيه تجمّد ٨ ثواني واتكشف بالعين مش بأداة.
+// المنطق: فرق الفريمات المتتالية (qa/frozen_frame.mjs). لقطات المتكلم مستثناة (الشيخ واقف مش عيب)،
+// والكارت مستثنى لأنه ثابت بطبيعته — نفس منطق فحص التكرار.
+function speakerSpans() {
+  const out = [];
+  const sf = arg('--speaker-from'), st = arg('--speaker-to');
+  if (sf !== null && st !== null && Number.isFinite(Number(sf)) && Number.isFinite(Number(st))) out.push([Number(sf), Number(st)]);
+  // قرار ٤١٨-د: إعفاء شوت الشيخ مربوط بنوع الفيديو — مش إعفاء عام
+  const lp = arg('--layers');
+  const vtype = String(arg('--video-type') ?? '').toLowerCase();
+  if (vtype === 'sheikh' && lp && fs.existsSync(lp)) {
+    try { const L = JSON.parse(fs.readFileSync(lp, 'utf8')); for (const sp of (L.sheikh_spans || [])) out.push([Number(sp[0]), Number(sp[1])]); } catch { /* ملف مش مقروء */ }
+  }
+  return out;
+}
+{
+  const NAME = 'فريم واقف — تجمّد الصورة (فرق الفريمات)';
+  const ex = speakerSpans().filter((e) => Number.isFinite(e[0]) && Number.isFinite(e[1]) && e[1] > e[0])
+    .map((e) => e[0].toFixed(2) + '-' + e[1].toFixed(2)).join(',');
+  const _a = ['--video', video, '--endcard-start', String(cardStart),
+    '--max-frozen', String(arg('--max-frozen') ?? '1.5'), '--max-still', String(arg('--max-still') ?? '6')];
+  if (ex) _a.push('--exempt', ex);
+  runItemBin('node', 'frozen_frame.mjs', _a, NAME);
+}
+
+// ── ١٧) الشوت مقابل الكلام — حكم بصري لكل جملة (٢٤ ديسمبر ٢٠٢٦).
+// بند إجباري: غياب المدخلات أو المفتاح = SKIP مسجّل **مش PASS** (نفس قاعدة قرار ٤١٦).
+// الأكواد من qa/python/shot_speech.py: 0 PASS · 4 WARN · 3 SKIP · 1 FAIL.
+{
+  const NAME = 'الشوت مقابل الكلام — حكم بصري لكل جملة (shot_speech)';
+  const seg = arg('--segments'), key = arg('--gemini-key-file') ?? arg('--key-file');
+  const _a = ['--video', video];
+  if (seg) _a.push('--segments', seg);
+  if (key) _a.push('--key-file', key);
+  if (arg('--shot-speech-verdicts')) _a.push('--verdicts', arg('--shot-speech-verdicts'));
+  if (arg('--frame-from')) _a.push('--frame-from', arg('--frame-from'));
+  runItemBin('python3', 'python/shot_speech.py', _a, NAME);
+}
 { const cc = arg('--caption-config');
   if (!cc) impossible('RTL + الكلمة الذهبية على كل سطر (قرار ٣٣٢)', 'مستحيل — إعداد البناء (--caption-config) مش موجود، والمشروع المصدرى مفقود');
   else runItem('rtl_gold.mjs', ['--config', cc], 'RTL + الكلمة الذهبية على كل سطر (قرار ٣٣٢)'); }
@@ -1167,16 +1215,61 @@ const DOCUMENTED_NA = new Set([
   'موضع الكابشن ٧٠–٧٥٪ ومنع التراكب مع اللوجو (قرار ٤١٧)',
 ]);
 const templateBaseline = String(arg('--template-baseline') ?? '').trim().toLowerCase();
-const templateProof = String(arg('--template-proof') ?? '').trim();
-const naScopeOn = templateBaseline === '21dec' && templateProof.length > 0;
+const templateProofRaw = String(arg('--template-proof') ?? '').trim();
+const templateProofFile = arg('--template-proof-file');
+// ── قرار ٢٤ ديسمبر ٢٠٢٦ — قفل باب الإثبات النصي ───────────────────────
+// قبل كده: أي نص غير فاضي في --template-proof كان بيفتح ٦ بنود من FAIL لـN/A، ومفيش أي تحقق
+// إن الحلقة فعلاً على قالب ٢١ ديسمبر. بعد كده: الإثبات **ملف JSON متحقق منه** —
+//   { "baseline": "21dec", "episode": "<id>", "script": "builds/x.py",
+//     "script_sha256": "<64 hex>", "commit": "<sha اختياري>" }
+// والتحقق: الأساس 21dec · الحلقة = --episode · سكربت البناء موجود وبصمته مطابقة · الكوميت موجود (لو اتكتب).
+// النص الحر لوحده **مابيفتحش الباب** ومابيتحسبش إثبات.
+function verifyTemplateProof(file, freeText) {
+  const why = [];
+  if (!file) {
+    if (freeText) why.push('نص حر بدون ملف إثبات — مرفوض (--template-proof لوحده مش إثبات)');
+    else why.push('مفيش --template-proof-file');
+    return { ok: false, why };
+  }
+  if (!fs.existsSync(file)) return { ok: false, why: ['ملف الإثبات مش موجود: ' + file] };
+  let p = null;
+  try { p = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return { ok: false, why: ['ملف الإثبات مش JSON: ' + e.message.slice(0, 60)] }; }
+  if (!p || typeof p !== 'object') return { ok: false, why: ['ملف الإثبات مش كائن JSON'] };
+  const base = String(p.baseline ?? '').trim().toLowerCase();
+  if (base !== '21dec') why.push('baseline لازم يكون 21dec (طلع «' + base + '»)');
+  const ep = String(p.episode ?? '').trim();
+  const epArg = String(arg('--episode') ?? '').trim();
+  if (!ep) why.push('episode ناقص في ملف الإثبات');
+  else if (!epArg) why.push('--episode مش موجود في أمر البوابة — مفيش مطابقة');
+  else if (ep !== epArg) why.push('episode في الإثبات «' + ep + '» مش مطابق لـ--episode «' + epArg + '»');
+  const sp = String(p.script ?? '').trim();
+  const want = String(p.script_sha256 ?? '').trim().toLowerCase();
+  if (!sp || !want) why.push('script/script_sha256 ناقصين في ملف الإثبات');
+  else if (!fs.existsSync(sp)) why.push('سكربت البناء مش موجود: ' + sp);
+  else {
+    const got = createHash('sha256').update(fs.readFileSync(sp)).digest('hex');
+    if (got !== want) why.push('بصمة السكربت مش مطابقة (' + got.slice(0, 12) + ' مقابل ' + want.slice(0, 12) + ')');
+  }
+  const commit = String(p.commit ?? '').trim();
+  if (commit) {
+    const g = spawnSync('git', ['cat-file', '-e', commit + '^{commit}'], { encoding: 'utf8' });
+    if (g.status !== 0) why.push('الكوميت مش موجود في الريبو: ' + commit);
+  }
+  return { ok: why.length === 0, why, proof: p };
+}
+const _proof = verifyTemplateProof(templateProofFile, templateProofRaw);
+const naScopeOn = templateBaseline === '21dec' && _proof.ok;
+const proofLabel = _proof.ok
+  ? `ملف ${templateProofFile} · حلقة ${_proof.proof.episode}${_proof.proof.commit ? ' · كوميت ' + String(_proof.proof.commit).slice(0, 12) : ''} · sha ${String(_proof.proof.script_sha256).slice(0, 12)}`
+  : 'مفيش';
 console.log(naScopeOn
-  ? `N/A قالب ٢١ ديسمبر: مفعّل — الأساس 21dec · الإثبات «${templateProof.slice(0, 120)}»`
-  : 'N/A قالب ٢١ ديسمبر: مقفول — مفيش --template-baseline 21dec + --template-proof، ففروق القالب هتفضل FAIL');
+  ? `N/A قالب ٢١ ديسمبر: مفعّل — الأساس 21dec · الإثبات ${proofLabel}`
+  : `N/A قالب ٢١ ديسمبر: مقفول — ${_proof.why.join(' · ')} · فروق القالب هتفضل FAIL`);
 for (const r of rows) {
   if (!r.ok && DOCUMENTED_NA.has(r.name)) {
     if (!naScopeOn) continue;            // حلقة مش مسجلة كقالب ٢١ ديسمبر → FAIL زي ما هو
     r.ok = true; r.na = true;
-    r.val = String(r.val) + ` · N/A — أساس: قالب ٢١ ديسمبر (قرار ١٩٥) · إثبات: ${templateProof.slice(0, 80)}`;
+    r.val = String(r.val) + ` · N/A — أساس: قالب ٢١ ديسمبر (قرار ١٩٥) · إثبات: ${proofLabel}`;
   }
 }
 let fails = 0, skips = 0, passes = 0, nas = 0, imps = 0, warns = 0;
@@ -1198,4 +1291,8 @@ console.log(fails ? `\n${fails} بند فاشل من ${rows.length} — التس
 // كود الخروج النهائي — العدّ المزدوج بيلغي أي كود تاني: 2 لو المجموع مش مطابق، وإلا 1/0
 const exitCode = !bucketsOk ? 2 : (fails ? 1 : 0);
 if (!bucketsOk) console.log('خروج 2 — مجموع الخانات مش مطابق لعدد البنود (عدّ مزدوج أو بند ضايع)');
+// سطر آلي واحد بيقراه qa/deliver-gate.mjs — التسليم ممنوع إلا لو الكود 0 (قرار ٢٤ ديسمبر ٢٠٢٦)
+console.log(exitCode === 0
+  ? 'DELIVERY: ALLOWED — البوابة خرجت 0'
+  : `DELIVERY: BLOCKED — البوابة خرجت ${exitCode}${fails ? ' (' + fails + ' FAIL)' : ''}`);
 process.exit(exitCode);

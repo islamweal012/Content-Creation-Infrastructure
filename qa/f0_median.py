@@ -9,7 +9,7 @@ median_raw = الوسيط قبل تصحيح الأوكتاف · octave_fixed = �
 
 الاستخدام:
     python3 qa/f0_median.py --video master.mp4
-    python3 qa/f0_median.py --video master.mp4 --min 100 --max 180   # بيرجع exit 1 لو بره النطاق
+    python3 qa/f0_median.py --video master.mp4 --min 85 --max 180    # بيرجع exit 1 لو بره النطاق (الحد الأدنى اتوسّع من ١٠٠ لـ٨٥ — ٢٤ ديسمبر ٢٠٢٦)
 
 السبب: «كلمتان خفيفتان» (٢٢ ديسمبر ٢٠٢٦) نزل بصوت مضروب ×٢ (median F0 ≈ ٢٩١ هرتز بدل ~١٣٠)
 وعدّى البوابة لأنها كانت بتقيس الجهارة والـTrue Peak بس.
@@ -119,8 +119,9 @@ def median_f0(x) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--video", required=True)
-    ap.add_argument("--min", type=float, default=None)
-    ap.add_argument("--max", type=float, default=None)
+    # الحدود الافتراضية جوّه الكود نفسه (٨٥–١٨٠) — مش في التعليق بس
+    ap.add_argument("--min", type=float, default=85.0)
+    ap.add_argument("--max", type=float, default=180.0)
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
     try:
