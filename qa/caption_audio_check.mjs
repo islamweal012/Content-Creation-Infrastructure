@@ -11,6 +11,19 @@ import fs from 'node:fs';
 const args = process.argv.slice(2);
 const arg = (k, d = null) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const TR = arg('--transcript'), RENDER = arg('--render'), MAXP = Number(arg('--max-print', '12'));
+const EXC = arg('--exceptions');   // استثناءات معتمدة (٢٤ ديسمبر ٢٠٢٦ — ERR-A-26)
+// ملف الاستثناءات: {schema, approved_by, approved_at, note, entries:[{rendered, reference, reason, approved_by, approved_at}]}
+// الملف من غير approved_by = مش معتمد ⇒ يتعامل كأنه مش موجود (FAIL زي دلوقتي).
+let EXC_ENTRIES = [];
+if (EXC) {
+  try {
+    const e = JSON.parse(fs.readFileSync(EXC, 'utf8'));
+    const okApproved = String(e.approved_by || '').trim().length > 0;
+    const okEntries = Array.isArray(e.entries);
+    if (!okApproved || !okEntries) console.log(`استثناءات: الملف ${EXC} مش معتمد (approved_by فاضي أو entries مش قايمة) — هيتعامل كأنه مش موجود`);
+    else { EXC_ENTRIES = e.entries; console.log(`استثناءات: ${EXC_ENTRIES.length} مدخل معتمد من «${e.approved_by}»${e.approved_at ? ' · ' + e.approved_at : ''}`); }
+  } catch (err) { console.log(`استثناءات: تعذّر قراءة ${EXC} (${err.message.slice(0, 60)}) — هيتعامل كأنه مش موجود`); }
+}
 if (!TR || !RENDER) { console.error('usage: --transcript t.json --render render.txt'); process.exit(2); }
 const norm = (s) => String(s)
   .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
@@ -55,5 +68,26 @@ conf.slice(0, MAXP).forEach((x) => {
   console.log(`  · «${x.w}» على الشاشة عند ${x.line.t.toFixed(2)}s — أقرب كلمة منطوقة «${near.w}» عند ${near.t.toFixed(2)}s · السطر: «${x.line.text}»`);
 });
 if (conf.length > MAXP) console.log(`  … و${conf.length - MAXP} كلمة كمان`);
-console.log(conf.length ? `FAIL — ${conf.length} كلمة على الشاشة مش منطوقة` : 'PASS — كل كلمة على الشاشة منطوقة');
-process.exitCode = conf.length ? 1 : 0;
+// ── استثناءات معتمدة: الزوج (rendered/reference) اللي في الملف المعتمد يبقى WARN مش FAIL
+const normOne = (x) => norm(String(x || ''));
+const excused = [], still = [];
+conf.forEach((x) => {
+  const near = A.reduce((best, a) => (Math.abs(a.t - x.line.t) < Math.abs(best.t - x.line.t) ? a : best), A[0]);
+  const hit = EXC_ENTRIES.find((e) => normOne(e.rendered) === x.w && normOne(e.reference) === near.w);
+  if (hit) excused.push({ x, near, reason: String(hit.reason || 'بدون سبب مكتوب'), by: String(hit.approved_by || '') });
+  else still.push({ x, near });
+});
+excused.forEach(({ x, near, reason }) => {
+  console.log(`  · WARN «${x.w}» ← «${near.w}» عند ${x.line.t.toFixed(2)}s — مستثنى باعتماد — ${reason}`);
+});
+if (excused.length) console.log(`استثناءات معتمدة: ${excused.length} من ${conf.length} تعارض`);
+if (still.length) {
+  console.log(`FAIL — ${still.length} كلمة على الشاشة مش منطوقة (من غير استثناء معتمد)`);
+  process.exitCode = 1;
+} else if (excused.length) {
+  console.log(`WARN — كل التعارضات (${excused.length}) مستثناة باعتماد`);
+  process.exitCode = 4;
+} else {
+  console.log('PASS — كل كلمة على الشاشة منطوقة');
+  process.exitCode = 0;
+}

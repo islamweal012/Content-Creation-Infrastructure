@@ -1,0 +1,75 @@
+# -*- coding: utf-8 -*-
+"""اختبارات استثناءات ERR-A-26 (٢٤ ديسمبر ٢٠٢٦).
+
+البند `qa/caption_audio_check.mjs` لازم:
+  (أ) من غير استثناء ⇒ FAIL (exit 1)
+  (ب) باستثناء معتمد (approved_by مليان) ⇒ WARN (exit 4) والسبب يظهر
+  (ج) بملف استثناءات من غير اعتماد (approved_by فاضي) ⇒ FAIL زي دلوقتي
+"""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+QA = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPT = os.path.join(QA, 'caption_audio_check.mjs')
+
+# الشاشة فيها «تباركت» مش منطوقة، والصوت بيقول «تبارك»
+TRANSCRIPT = {"words": [
+    {"word": "تبارك", "start": 0.20},
+    {"word": "الله", "start": 0.60},
+    {"word": "وبحمده", "start": 1.00},
+]}
+RENDER = "[0.10] تباركت الله\n[0.90] وبحمده\n"
+
+
+def run(args):
+    return subprocess.run(['node', SCRIPT] + args, capture_output=True, text=True, timeout=60)
+
+
+class CaptionExceptions(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix='errcase-')
+        self.tr = os.path.join(self.tmp, 't.json')
+        self.rr = os.path.join(self.tmp, 'r.txt')
+        with open(self.tr, 'w', encoding='utf-8') as fh:
+            json.dump(TRANSCRIPT, fh, ensure_ascii=False)
+        with open(self.rr, 'w', encoding='utf-8') as fh:
+            fh.write(RENDER)
+
+    def _exc(self, name, approved_by, entries):
+        p = os.path.join(self.tmp, name)
+        with open(p, 'w', encoding='utf-8') as fh:
+            json.dump({"schema": "caption-corrections/1", "approved_by": approved_by,
+                       "approved_at": "2026-12-24T00:00:00+02:00", "note": "اختبار",
+                       "entries": entries}, fh, ensure_ascii=False)
+        return p
+
+    def test_no_exception_is_fail(self):
+        r = run(['--transcript', self.tr, '--render', self.rr])
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn('FAIL', r.stdout)
+
+    def test_approved_exception_is_warn(self):
+        exc = self._exc('ok.json', 'اسلام', [
+            {"rendered": "تباركت", "reference": "تبارك",
+             "reason": "الصوت «تبارك» والكلمة على الشاشة «تباركت» — اعتماد اسلام",
+             "approved_by": "اسلام", "approved_at": "2026-12-24T00:00:00+02:00"}])
+        r = run(['--transcript', self.tr, '--render', self.rr, '--exceptions', exc])
+        self.assertEqual(r.returncode, 4, r.stdout + r.stderr)
+        self.assertIn('مستثنى باعتماد', r.stdout)
+        self.assertIn('WARN', r.stdout)
+        self.assertNotIn('FAIL —', r.stdout)
+
+    def test_unapproved_file_stays_fail(self):
+        exc = self._exc('no.json', '', [
+            {"rendered": "تباركت", "reference": "تبارك", "reason": "بدون اعتماد"}])
+        r = run(['--transcript', self.tr, '--render', self.rr, '--exceptions', exc])
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn('FAIL', r.stdout)
+
+
+if __name__ == '__main__':
+    unittest.main()
