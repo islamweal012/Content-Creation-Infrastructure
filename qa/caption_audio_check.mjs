@@ -41,6 +41,8 @@ const lines = fs.readFileSync(RENDER, 'utf8').split('\n')
   .filter((l) => l.toks.length);
 if (!audio.length) { console.error('التفريغ فاضي'); process.exit(2); }
 if (!lines.length) { console.log('مش منطبق  — مفيش سطور موقّتة في ملف الرندر'); process.exit(3); }
+// نهاية كل سطر = بداية السطر اللي بعده (وآخر سطر + ٣ ث) — محتاجة لمطابقة الاستثناءات.
+lines.forEach((l, i) => { l.end = i + 1 < lines.length ? lines[i + 1].t : l.t + 3; });
 
 const R = [];
 lines.forEach((l) => l.toks.forEach((w, i) => R.push({ w, line: l, idx: i })));
@@ -71,10 +73,21 @@ if (conf.length > MAXP) console.log(`  … و${conf.length - MAXP} كلمة كم
 // ── استثناءات معتمدة: الزوج (rendered/reference) اللي في الملف المعتمد يبقى WARN مش FAIL
 const normOne = (x) => norm(String(x || ''));
 const excused = [], still = [];
+// باج ٢٤ ديسمبر ٢٠٢٦ (تحت قرار ٤٥٧): المطابقة كانت بتقارن الزوج المعتمد بأقرب كلمة منطوقة
+// لبداية السطر بس. سطر «بالرخيص ومشي فرحان» بدايته 20.38 وأقرب كلمة «بالرخيص» 20.10، فالمدخل
+// «ومشي»←«ومش» (٢١٫٠٢) مكانش بيتمطّق وبيطلع FAIL مع إنه معتمد. البحث بقى على أي كلمة منطوقة
+// جوه نفس السطر (بدايته ← نهايته + هامش ٢ ث). المعيار زي ما هو: تطابق تام بعد التطبيع — مفيش ترخية.
+const LINE_MARGIN = 2.0;
 conf.forEach((x) => {
   const near = A.reduce((best, a) => (Math.abs(a.t - x.line.t) < Math.abs(best.t - x.line.t) ? a : best), A[0]);
-  const hit = EXC_ENTRIES.find((e) => normOne(e.rendered) === x.w && normOne(e.reference) === near.w);
-  if (hit) excused.push({ x, near, reason: String(hit.reason || 'بدون سبب مكتوب'), by: String(hit.approved_by || '') });
+  const cands = A.filter((a) => a.t >= x.line.t && a.t <= x.line.end + LINE_MARGIN);
+  let hit = null, ref = near;
+  for (const e of EXC_ENTRIES) {
+    if (normOne(e.rendered) !== x.w) continue;
+    const m = cands.find((a) => normOne(a.w) === normOne(e.reference));
+    if (m) { hit = e; ref = m; break; }
+  }
+  if (hit) excused.push({ x, near: ref, reason: String(hit.reason || 'بدون سبب مكتوب'), by: String(hit.approved_by || '') });
   else still.push({ x, near });
 });
 excused.forEach(({ x, near, reason }) => {
