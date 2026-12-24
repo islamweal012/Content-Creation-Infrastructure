@@ -94,5 +94,33 @@ class StretchedStart(unittest.TestCase):
         self.assertIn('1 تغيّر من 1 متوقع', r.stdout)
 
 
+# ── باج تالت ٢٤ ديسمبر ٢٠٢٦ (تحت قرار ٤٥٧): آخر كلمة في النافذة لازم تتقاس
+# الكلمة «النبي» جوّه النافذة (start=4.6 · end=5.4) واللي بعدها «عليه» بره النافذة (5.4).
+# اللوحة بتظهر عند 5.15 — أي بعد to=5.0. الاستخراج القديم كان بيقف عند 5.0 فاللوحة مش موجودة
+# والفرق ٠ → FAIL كاذب. الاستخراج بقى بيسحب ٠٫٦ ث زيادة والقياس عند min(5.4−0.12, 5.4−0.05)=5.28 → PASS.
+class LastWordInWindow(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix='wfw-last-')
+        cls.video = os.path.join(cls.tmp, 'last.mp4')
+        subprocess.run([
+            'ffmpeg', '-v', 'error', '-y',
+            '-f', 'lavfi', '-i', f'color=c=black:s={W}x{H}:d=7:r=12',
+            '-vf', ','.join([_box(100, 200, 0.5, 7), _box(400, 300, 5.15, 7)]),
+            '-pix_fmt', 'yuv420p', '-t', '7', cls.video,
+        ], check=True, capture_output=True, timeout=180)
+        cls.tr = os.path.join(cls.tmp, 'words.json')
+        with open(cls.tr, 'w', encoding='utf-8') as fh:
+            json.dump({"words": [{"word": "والفراغ", "start": 1.00, "end": 1.50},
+                                 {"word": "النبي", "start": 4.60, "end": 5.40},
+                                 {"word": "عليه", "start": 5.40, "end": 6.00}]}, fh, ensure_ascii=False)
+
+    def test_last_word_in_window_measured(self):
+        r = run(['--video', self.video, '--words', '2', '--from', '0', '--to', '5.0', '--transcript', self.tr])
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn('PASS', r.stdout)
+        self.assertIn('1 تغيّر من 1 متوقع', r.stdout)
+
+
 if __name__ == '__main__':
     unittest.main()
