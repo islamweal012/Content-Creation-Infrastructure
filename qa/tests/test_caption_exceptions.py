@@ -71,5 +71,54 @@ class CaptionExceptions(unittest.TestCase):
         self.assertIn('FAIL', r.stdout)
 
 
+# ── باج ٢٤ ديسمبر ٢٠٢٦ (تحت قرار ٤٥٧): المدخل المعتمد مش على أول كلمة في السطر
+# سطر «بالرخيص ومشي فرحان» بدايته 20.38 وأقرب كلمة منطوقة «بالرخيص» 20.10، والمدخل
+# «ومشي»←«ومش» عند 21.02 (جوّه السطر). المطابقة القديمة (أقرب كلمة لبداية السطر بس)
+# كانت بتطلع FAIL مع إنه معتمد. البحث بقى على أي كلمة منطوقة جوّه السطر.
+MID_TRANSCRIPT = {"words": [
+    {"word": "بالرخيص", "start": 20.10},
+    {"word": "ومش", "start": 21.02},
+    {"word": "فرحان", "start": 21.60},
+]}
+MID_RENDER = "[20.38] بالرخيص ومشي فرحان\n"
+
+
+class ExceptionNotOnFirstWord(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix='errmid-')
+        self.tr = os.path.join(self.tmp, 't.json')
+        self.rr = os.path.join(self.tmp, 'r.txt')
+        with open(self.tr, 'w', encoding='utf-8') as fh:
+            json.dump(MID_TRANSCRIPT, fh, ensure_ascii=False)
+        with open(self.rr, 'w', encoding='utf-8') as fh:
+            fh.write(MID_RENDER)
+
+    def _exc(self, entries):
+        p = os.path.join(self.tmp, 'e.json')
+        with open(p, 'w', encoding='utf-8') as fh:
+            json.dump({"schema": "caption-corrections/1", "approved_by": "اسلام",
+                       "approved_at": "2026-12-24T00:00:00+02:00", "note": "اختبار",
+                       "entries": entries}, fh, ensure_ascii=False)
+        return p
+
+    def test_exception_inside_line_is_warn(self):
+        exc = self._exc([{"rendered": "ومشي", "reference": "ومش",
+                          "reason": "الصوت «ومش» والكلمة على الشاشة «ومشي»",
+                          "approved_by": "اسلام", "approved_at": "2026-12-24T00:00:00+02:00"}])
+        r = run(['--transcript', self.tr, '--render', self.rr, '--exceptions', exc])
+        self.assertEqual(r.returncode, 4, r.stdout + r.stderr)
+        self.assertIn('مستثنى باعتماد', r.stdout)
+        self.assertNotIn('FAIL —', r.stdout)
+
+    def test_reference_not_spoken_in_line_stays_fail(self):
+        # مفيش ترخية: المرجع لازم يكون منطوق فعلاً جوّه السطر
+        exc = self._exc([{"rendered": "ومشي", "reference": "كلمةمشمنطوقة",
+                          "reason": "مرجع مش منطوق",
+                          "approved_by": "اسلام", "approved_at": "2026-12-24T00:00:00+02:00"}])
+        r = run(['--transcript', self.tr, '--render', self.rr, '--exceptions', exc])
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn('FAIL', r.stdout)
+
+
 if __name__ == '__main__':
     unittest.main()
