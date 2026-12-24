@@ -77,10 +77,13 @@ const excused = [], still = [];
 // لبداية السطر بس. سطر «بالرخيص ومشي فرحان» بدايته 20.38 وأقرب كلمة «بالرخيص» 20.10، فالمدخل
 // «ومشي»←«ومش» (٢١٫٠٢) مكانش بيتمطّق وبيطلع FAIL مع إنه معتمد. البحث بقى على أي كلمة منطوقة
 // جوه نفس السطر (بدايته ← نهايته + هامش ٢ ث). المعيار زي ما هو: تطابق تام بعد التطبيع — مفيش ترخية.
+// باج تالت ٢٤ ديسمبر ٢٠٢٦ (تحت قرار ٤٥٧): الهامش كان على الناحية اليمين بس، والكلمة المنطوقة
+// ممكن تكون قبل بداية السطر بلحظة (السطر «هتصرفها» 49.269 والصوت «حتصرفها» 49.22). الهامش بقى
+// ٢ ث على الناحيتين: [line.t − ٢ ، line.end + ٢].
 const LINE_MARGIN = 2.0;
 conf.forEach((x) => {
   const near = A.reduce((best, a) => (Math.abs(a.t - x.line.t) < Math.abs(best.t - x.line.t) ? a : best), A[0]);
-  const cands = A.filter((a) => a.t >= x.line.t && a.t <= x.line.end + LINE_MARGIN);
+  const cands = A.filter((a) => a.t >= x.line.t - LINE_MARGIN && a.t <= x.line.end + LINE_MARGIN);
   let hit = null, ref = near;
   for (const e of EXC_ENTRIES) {
     if (normOne(e.rendered) !== x.w) continue;
