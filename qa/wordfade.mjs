@@ -25,7 +25,9 @@ const step = Number(arg('--frames', '6'));
 const TR = arg('--transcript');
 const MIN_MATCH = Number(arg('--min-match', '0.85'));
 const W = 540, H = 960;
-const raw = execFileSync('ffmpeg', ['-v','error','-ss',String(from),'-i',video,'-t',String(Math.max(0.5, to - from)),'-vf',`scale=540:960,fps=12`,'-f','rawvideo','-pix_fmt','rgb24','-'], {maxBuffer:1<<28});
+// باج تالت ٢٤ ديسمبر ٢٠٢٦ (تحت قرار ٤٥٧): الاستخراج كان بيقف عند آخر فريم جوه النافذة، فآخر كلمة
+// في النافذة مستحيل تتقاس. بنسحب ٠٫٦ ث زيادة بعد to عشان لحظة القياس تبقى متاحة.
+const raw = execFileSync('ffmpeg', ['-v','error','-ss',String(from),'-i',video,'-t',String(Math.max(0.5, to + 0.6 - from)),'-vf',`scale=540:960,fps=12`,'-f','rawvideo','-pix_fmt','rgb24','-'], {maxBuffer:1<<28});
 const BPP = 3;
 const fs = Math.floor(raw.length / (W * H * BPP));
 if (!fs) { console.log('مش منطبق  — مقدرتش أقرا فريمات من المقطع'); process.exit(3); }
@@ -65,9 +67,10 @@ if (!plates.length && !colSig.some((b) => ink(b) > 0)) { console.log('مش من�
 
 if (TR) {
   // ── المسار المعتمد: بصمة لكل كلمة من word_timestamps
-  let wordsIn = [];
+  let wordsIn = [], allStarts = [];
   try {
     const j = JSON.parse(require$readFileSync(TR));
+    allStarts = (j.words || []).map((w) => Number(w.start ?? w.s)).filter((x) => Number.isFinite(x)).sort((a, b) => a - b);
     wordsIn = (j.words || []).map((w) => ({ w: String(w.word || w.w || ''), t: Number(w.start ?? w.s), e: Number(w.end ?? w.e) }))
       .filter((x) => Number.isFinite(x.t) && x.t >= from && x.t < to).sort((a, b) => a.t - b.t);
   } catch (e) { console.log(`مش منطبق  — تعذر قراءة التفريغ: ${String(e.message).slice(0, 80)}`); process.exit(3); }
@@ -81,10 +84,13 @@ if (TR) {
   // صمت واللوحة مش بتتغيّر → الزوج «والفراغ»→«النبي» بيتقاس بفرق ٠. اللحظة بقت جوّه الكلمة
   // نفسها قريب من نهايتها: min(start + 0.6, end - 0.05) وبشرط تفضل ≥ start.
   // حد الـ٨٥٪ وكل باقي المنطق زي ما هم — إصلاح مكان القياس مش تخفيف للمعيار.
-  const sigs = wordsIn.map((x, i) => {
-    const nextT = i + 1 < wordsIn.length ? wordsIn[i + 1].t : to;
-    const endT = Number.isFinite(x.e) && x.e > x.t ? x.e : nextT;
-    const at = Math.max(x.t, Math.min(x.t + 0.6, endT - 0.05));
+  // باج تالت ٢٤ ديسمبر ٢٠٢٦ (تحت قرار ٤٥٧): لحظة القياس كانت start + 0.6 وكانت لسه بتقع قبل التغيير
+  // الفعلي بـ٠٫١٢ ث. بقت min(بداية الكلمة اللي بعدها − 0.12, end − 0.05) وبشرط تفضل ≥ start،
+  // ومسقوفة عند to + 0.5 جوّه الفريمات المسحوبة. حد الـ٨٥٪ وكل باقي المنطق زي ما هم.
+  const sigs = wordsIn.map((x) => {
+    const nextStart = allStarts.find((s) => s > x.t + 1e-6) ?? to;
+    const endT = Number.isFinite(x.e) && x.e > x.t ? x.e : nextStart;
+    const at = Math.min(to + 0.5, Math.max(x.t, Math.min(nextStart - 0.12, endT - 0.05)));
     return { w: x.w, t: x.t, sig: sigOf(at) };
   });
   const expected = sigs.length - 1;                       // التغيّرات المتوقعة = كل كلمة بعد الأولى
