@@ -68,7 +68,7 @@ if (TR) {
   let wordsIn = [];
   try {
     const j = JSON.parse(require$readFileSync(TR));
-    wordsIn = (j.words || []).map((w) => ({ w: String(w.word || w.w || ''), t: Number(w.start ?? w.s) }))
+    wordsIn = (j.words || []).map((w) => ({ w: String(w.word || w.w || ''), t: Number(w.start ?? w.s), e: Number(w.end ?? w.e) }))
       .filter((x) => Number.isFinite(x.t) && x.t >= from && x.t < to).sort((a, b) => a.t - b.t);
   } catch (e) { console.log(`مش منطبق  — تعذر قراءة التفريغ: ${String(e.message).slice(0, 80)}`); process.exit(3); }
   if (!wordsIn.length) { console.log(`مش منطبق  — مفيش كلمة في النافذة ${from}s→${to}s`); process.exit(3); }
@@ -76,10 +76,16 @@ if (TR) {
     const f = Math.min(fs - 1, Math.max(0, Math.round((t - from) * 12)));
     return colSig[f];
   };
+  // باج ٢٤ ديسمبر ٢٠٢٦ (تحت قرار ٤٥٧): لحظة القياس كانت start + min(0.30, (end-start)*0.5).
+  // Whisper بيمدّد بداية الكلمة على الصمت، فقياس «النبي» (start=6.86 · end=7.97) كان بيقع في
+  // صمت واللوحة مش بتتغيّر → الزوج «والفراغ»→«النبي» بيتقاس بفرق ٠. اللحظة بقت جوّه الكلمة
+  // نفسها قريب من نهايتها: min(start + 0.6, end - 0.05) وبشرط تفضل ≥ start.
+  // حد الـ٨٥٪ وكل باقي المنطق زي ما هم — إصلاح مكان القياس مش تخفيف للمعيار.
   const sigs = wordsIn.map((x, i) => {
     const nextT = i + 1 < wordsIn.length ? wordsIn[i + 1].t : to;
-    const delay = Math.min(0.30, Math.max(0.06, (nextT - x.t) * 0.5));
-    return { w: x.w, t: x.t, sig: sigOf(x.t + delay) };
+    const endT = Number.isFinite(x.e) && x.e > x.t ? x.e : nextT;
+    const at = Math.max(x.t, Math.min(x.t + 0.6, endT - 0.05));
+    return { w: x.w, t: x.t, sig: sigOf(at) };
   });
   const expected = sigs.length - 1;                       // التغيّرات المتوقعة = كل كلمة بعد الأولى
   let changed = 0;
