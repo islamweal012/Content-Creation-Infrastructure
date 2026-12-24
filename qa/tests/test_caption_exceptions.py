@@ -120,5 +120,47 @@ class ExceptionNotOnFirstWord(unittest.TestCase):
         self.assertIn('FAIL', r.stdout)
 
 
+# ── باج تالت ٢٤ ديسمبر ٢٠٢٦ (تحت قرار ٤٥٧): الهامش على الناحيتين
+# السطر «هتصرفها» بدايته 49.269 والصوت «حتصرفها» 49.22 — أي **قبل** بداية السطر.
+# النافذة القديمة كانت بتبدأ من بداية السطر فالكلمة كانت بره. الهامش بقى ٢ ث على الناحيتين.
+LEFT_RENDER = "[49.269] هتصرفها\n"
+
+
+class ExceptionLeftMargin(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix='errleft-')
+        self.rr = os.path.join(self.tmp, 'r.txt')
+        with open(self.rr, 'w', encoding='utf-8') as fh:
+            fh.write(LEFT_RENDER)
+
+    def _run(self, ref_start):
+        tr = os.path.join(self.tmp, 't.json')
+        with open(tr, 'w', encoding='utf-8') as fh:
+            json.dump({"words": [{"word": "كلمة", "start": 49.25},
+                                 {"word": "حتصرفها", "start": ref_start}]}, fh, ensure_ascii=False)
+        exc = os.path.join(self.tmp, 'e.json')
+        with open(exc, 'w', encoding='utf-8') as fh:
+            json.dump({"schema": "caption-corrections/1", "approved_by": "اسلام",
+                       "approved_at": "2026-12-24T00:00:00+02:00", "note": "اختبار",
+                       "entries": [{"rendered": "هتصرفها", "reference": "حتصرفها",
+                                    "reason": "الصوت «حتصرفها» والكلمة على الشاشة «هتصرفها»",
+                                    "approved_by": "اسلام",
+                                    "approved_at": "2026-12-24T00:00:00+02:00"}]},
+                      fh, ensure_ascii=False)
+        return run(['--transcript', tr, '--render', self.rr, '--exceptions', exc])
+
+    def test_reference_before_line_start_is_warn(self):
+        # 49.05 = ٠٫٢٢ ث قبل بداية السطر — جوّه الهامش الشمال
+        r = self._run(49.05)
+        self.assertEqual(r.returncode, 4, r.stdout + r.stderr)
+        self.assertIn('مستثنى باعتماد', r.stdout)
+
+    def test_reference_outside_margin_stays_fail(self):
+        # 46.90 = ٢٫٣٧ ث قبل بداية السطر — بره الهامش ⇒ لازم يفضل FAIL
+        r = self._run(46.90)
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn('FAIL', r.stdout)
+
+
 if __name__ == '__main__':
     unittest.main()
