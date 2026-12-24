@@ -667,6 +667,8 @@ function runItemBin(bin, file, args, name) {
   else add(r.code === 0, name, last.slice(0, 300));
 }
 function runItem(file, args, name) { return runItemBin('node', file, args, name); }
+// عدّاد الاستثناءات المعتمدة (ERR-A-26) — بيتطبع في الملخص عشان تفضل ظاهرة
+let approvedExceptions = 0;
 // بداية كارت النهاية — باج ٢٠ ديسمبر ٢٠٢٦: كان بيفترض dur-6 ثابت ومش بيقرا --endcard-start،
 // فكان بيعيّن جوّه الكليب لما الكارت ٤ ث. الترتيب: --endcard-start صريح ← --card-dur ← dur-6 مع تحذير.
 // ٢١ ديسمبر ٢٠٢٦: «المدة − ٦» كان رقم مخمّن بيلغي القياس — كارت ٤ ث كان بيتقاس على القفلة.
@@ -707,8 +709,14 @@ endcardT = cardStart;
 { const tr = arg('--transcript'), rr = arg('--captions-render');
   if (!rr) add(false, 'الكابشن المحروق مقابل الصوت المنطوق (ERR-A-26)', 'FAIL — مدخل إجباري: نص الكابشن المحروق مقروء من الرندر (--captions-render)؛ ممنوع يتستبدل بملف السكريبت');
   else if (!tr) add(false, 'الكابشن المحروق مقابل الصوت المنطوق (ERR-A-26)', 'FAIL — مدخلات ناقصة (--transcript)');
-  else { const r = runScript('caption_audio_check.mjs', ['--transcript', tr, '--render', rr]);
-    add(r.code === 0, 'الكابشن المحروق مقابل الصوت المنطوق (ERR-A-26)', r.out.split('\n').filter(Boolean).slice(-6).join(' · ').slice(0, 400)); } }
+  else { const exc = arg('--exceptions');
+    const excOk = exc && fs.existsSync(exc);
+    const r = runScript('caption_audio_check.mjs', ['--transcript', tr, '--render', rr, ...(excOk ? ['--exceptions', exc] : [])]);
+    const lastOut = r.out.split('\n').filter(Boolean).slice(-6).join(' · ').slice(0, 400);
+    const m = r.out.match(/استثناءات معتمدة: (\d+)/);
+    if (m) approvedExceptions += Number(m[1]);
+    if (r.code === 4) warn('الكابشن المحروق مقابل الصوت المنطوق (ERR-A-26)', lastOut);
+    else add(r.code === 0, 'الكابشن المحروق مقابل الصوت المنطوق (ERR-A-26)', lastOut); } }
 // النص المعتمد مقابل الكابشن المحروق — الرندر لازم يطابق النص المعتمد كلمة-كلمة
 { const sc = arg('--script'), rr = arg('--captions-render');
   if (!sc || !rr) add(false, 'النص المعتمد مقابل الكابشن المحروق', 'FAIL — مدخلات ناقصة (--script/--captions-render)');
@@ -828,7 +836,8 @@ runItem('workflow_check.mjs', [], 'شرط أمني على workflows فيها أ�
     if (dur > wt + 1) wins.push([wt, Math.min(dur - 0.2, wt + 5)]);
     const res = [];
     for (const [a, b] of wins) {
-      const r = runScript('wordfade.mjs', ['--video', video, '--words', String(wd), '--from', String(a), '--to', String(b)]);
+      const trW = arg('--transcript');
+      const r = runScript('wordfade.mjs', ['--video', video, '--words', String(wd), '--from', String(a), '--to', String(b), ...(trW && fs.existsSync(trW) ? ['--transcript', trW] : [])]);
       const last = (r.out || '').split('\n').filter(Boolean).slice(-1)[0] || '';
       res.push({ a, b, code: r.code, last });
     }
@@ -1283,6 +1292,7 @@ for (const r of rows) {
   console.log(`${r.na ? 'N/A' : r.impossible ? 'مستحيل' : r.warn ? 'WARN' : r.skip ? 'SKIP' : r.ok ? 'PASS' : 'FAIL'} ${r.name} ${r.val}`);
 }
 const sum = passes + fails + skips + nas + imps + warns;
+if (approvedExceptions) console.log(`استثناءات معتمدة: ${approvedExceptions} (ERR-A-26 — البند WARN مش PASS)`);
 console.log(`\nإحصاء: ${passes} PASS · ${fails} FAIL · ${skips} SKIP · ${nas} N/A · ${imps} مستحيل · ${warns} WARN · ${rows.length} بند`);
 const bucketsOk = sum === rows.length;
 console.log(`مجموع الخانات = ${sum} من ${rows.length} — ${bucketsOk ? 'مطابق، مفيش عدّ مزدوج' : 'خطأ في العد'}`);
