@@ -67,5 +67,32 @@ class WordByWord(unittest.TestCase):
         self.assertIn('قياس قديم', r.stdout)
 
 
+# ── باج ٢٤ ديسمبر ٢٠٢٦ (تحت قرار ٤٥٧): بداية ممدّدة على صمت
+# Whisper بيمدّد بداية الكلمة على الصمت: «النبي» start=6.86 · end=7.97 واللوحة بتظهر
+# عند 7.30 جوّه الكلمة. القياس القديم (start + 0.30 = 7.16) كان بيقع في الصمت → فرق ٠ → FAIL كاذب.
+# القياس الجديد min(start + 0.6, end − 0.05) = 7.46 → بيلاقي اللوحة → PASS.
+class StretchedStart(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix='wfw-stretch-')
+        cls.video = os.path.join(cls.tmp, 'stretch.mp4')
+        subprocess.run([
+            'ffmpeg', '-v', 'error', '-y',
+            '-f', 'lavfi', '-i', f'color=c=black:s={W}x{H}:d=10:r=12',
+            '-vf', ','.join([_box(100, 200, 0.3, 9.5), _box(400, 300, 7.3, 9.5)]),
+            '-pix_fmt', 'yuv420p', '-t', '10', cls.video,
+        ], check=True, capture_output=True, timeout=180)
+        cls.tr = os.path.join(cls.tmp, 'words.json')
+        with open(cls.tr, 'w', encoding='utf-8') as fh:
+            json.dump({"words": [{"word": "والفراغ", "start": 0.50, "end": 1.20},
+                                 {"word": "النبي", "start": 6.86, "end": 7.97}]}, fh, ensure_ascii=False)
+
+    def test_stretched_start_still_measures_inside_word(self):
+        r = run(['--video', self.video, '--words', '2', '--from', '0', '--to', '9.5', '--transcript', self.tr])
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn('PASS', r.stdout)
+        self.assertIn('1 تغيّر من 1 متوقع', r.stdout)
+
+
 if __name__ == '__main__':
     unittest.main()
