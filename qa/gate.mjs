@@ -835,9 +835,22 @@ runItem('workflow_check.mjs', [], 'شرط أمني على workflows فيها أ�
     const wins = [[wf, wt]];
     if (dur > wt + 1) wins.push([wt, Math.min(dur - 0.2, wt + 5)]);
     const res = [];
+    const trW = arg('--transcript');
+    const trOk = trW && fs.existsSync(trW);
+    // عدّ الكلمات اللي **بدايتها** جوه النافذة [a,b) — مش اللي بتتقاطع معاها.
+    // باج ٢٤ ديسمبر ٢٠٢٦ (تحت قرار ٤٥٧): كلمة بدأت عند ٢٫٨٨ ث كانت بتتحسب جوه نافذة ٣–٨ ث
+    // فكان العدد ٨ واللوحات ٧ لأن مفيش نقلة جواها — العدّ بقى على البداية بس.
+    const wordsInWindow = (a, b) => {
+      if (!trOk) return null;
+      try {
+        const j = JSON.parse(fs.readFileSync(trW, 'utf8'));
+        return (j.words || []).map((w) => Number(w.start ?? w.s))
+          .filter((x) => Number.isFinite(x) && x >= a && x < b).length;
+      } catch { return null; }
+    };
     for (const [a, b] of wins) {
-      const trW = arg('--transcript');
-      const r = runScript('wordfade.mjs', ['--video', video, '--words', String(wd), '--from', String(a), '--to', String(b), ...(trW && fs.existsSync(trW) ? ['--transcript', trW] : [])]);
+      const nIn = wordsInWindow(a, b);
+      const r = runScript('wordfade.mjs', ['--video', video, '--words', String(nIn === null ? wd : nIn), '--from', String(a), '--to', String(b), ...(trOk ? ['--transcript', trW] : [])]);
       const last = (r.out || '').split('\n').filter(Boolean).slice(-1)[0] || '';
       res.push({ a, b, code: r.code, last });
     }

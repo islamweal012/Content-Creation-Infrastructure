@@ -69,7 +69,7 @@ if (TR) {
   try {
     const j = JSON.parse(require$readFileSync(TR));
     wordsIn = (j.words || []).map((w) => ({ w: String(w.word || w.w || ''), t: Number(w.start ?? w.s) }))
-      .filter((x) => Number.isFinite(x.t) && x.t >= from - 0.05 && x.t <= to).sort((a, b) => a.t - b.t);
+      .filter((x) => Number.isFinite(x.t) && x.t >= from && x.t < to).sort((a, b) => a.t - b.t);
   } catch (e) { console.log(`مش منطبق  — تعذر قراءة التفريغ: ${String(e.message).slice(0, 80)}`); process.exit(3); }
   if (!wordsIn.length) { console.log(`مش منطبق  — مفيش كلمة في النافذة ${from}s→${to}s`); process.exit(3); }
   const sigOf = (t) => {
