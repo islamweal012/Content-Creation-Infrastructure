@@ -24,8 +24,10 @@ jobs:
       - name: حراسة الأعداد — أي رقم بند مكتوب بالإيد يتفشّى (counts --scan)
         run: node qa/counts.mjs --scan
 
-      - name: حراسة الأعداد — الأرقام الرسمية ٣٤٩ · ٤٩٧ · ٢٠٣ (counts --assert)
-        run: node qa/counts.mjs --assert 349 497 203
+      - name: حراسة الأعداد — counts.md مطابق للمصادر (مفيش رقم بالإيد)
+        run: |
+          node qa/counts.mjs
+          git diff --exit-code -I'آخر تحديث' -- Library/counts.md
 
       - name: فهرس الأصول — مولَّد من السجل + ليستة درايف (ويتحدّث لوحده)
         run: |
