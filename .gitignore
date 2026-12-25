@@ -37,3 +37,9 @@ venv/
 # نظام
 .DS_Store
 Thumbs.db
+
+# مخرجات الباني الموحّد (قرار ٤٧٢)
+episodes/*/build/
+episodes/.selftest/
+*.stamp.json
+*.layers.json
