@@ -2,17 +2,17 @@
 # -*- coding: utf-8 -*-
 """تسوية الصوت بالقياس — loudnorm مرورين + True Peak، جوه الباني (مش ميكس بالسمع).
 
-الهدف الافتراضي: −١٤٫٠ LUFS ±٠٫٣ · TP ≤ −١٫٥ dBTP · LRA ١١ (قرار ٣٠٥ · بند الصوت).
+الهدف الافتراضي: −١٤٫٠ LUFS ±٠٫٣ · **TP هدف −١٫٨ dBTP** (قرار ٣٤٦) · **سقف البوابة −١٫٥ dBTP** (قرار ٣٠٥) · LRA ١١.
 
 الاستخدام:
     python3 Video_Automation/audio_master.py --in mix.wav --out master.m4a
-    python3 Video_Automation/audio_master.py --in mix.wav --out master.wav --i -14 --tp -1.5
+    python3 Video_Automation/audio_master.py --in mix.wav --out master.wav --i -14 --tp -1.8 --gate-tp -1.5
     python3 Video_Automation/audio_master.py --verify master.m4a      # قياس بس
 
 الطريقة:
   مرور ١: قياس (input_i · input_tp · input_lra · thresh · offset) بـffmpeg loudnorm print_format=json.
   مرور ٢: نفس الفلتر بالقيم المقاسة + linear=true (تعديل خطي، مش ضغط ديناميكي) على 48kHz.
-  تحقق: إعادة قياس المخرج — لو |LUFS + 14| > 0.3 أو TP > −1.5 → exit 1 (ممنوع التسليم).
+  تحقق: إعادة قياس المخرج — لو |LUFS + 14| > 0.3 أو TP > سقف البوابة (−1.5 افتراضيًا) → exit 1 (ممنوع التسليم).
 """
 from __future__ import annotations
 
@@ -59,7 +59,7 @@ def apply_two_pass(src: str, dst: str, i: float, tp: float, lra: float) -> dict:
     return {"before": m, "after": out}
 
 
-def verdict(after: dict, i: float, tp: float, tol: float = 0.3) -> tuple[bool, list[str]]:
+def verdict(after: dict, i: float, tp: float, tol: float = 0.3, gate_tp: float = -1.5) -> tuple[bool, list[str]]:
     msgs = []
     ok = True
     if abs(after["lufs"] - i) > tol:
@@ -67,11 +67,12 @@ def verdict(after: dict, i: float, tp: float, tol: float = 0.3) -> tuple[bool, l
         msgs.append(f"FAIL  الجهارة {after['lufs']:.1f} LUFS بره الهدف {i} ±{tol}")
     else:
         msgs.append(f"PASS  الجهارة {after['lufs']:.1f} LUFS (الهدف {i} ±{tol})")
-    if after["tp"] > tp:
+    # الهدف (tp) وسقف البوابة (gate_tp) حاجتين مختلفتين — قرار ٣٤٦ (هدف −١٫٨) و٣٠٥ (سقف −١٫٥)
+    if after["tp"] > gate_tp:
         ok = False
-        msgs.append(f"FAIL  True Peak {after['tp']:.1f} dBTP أعلى من الحد {tp}")
+        msgs.append(f"FAIL  True Peak {after['tp']:.1f} dBTP أعلى من سقف البوابة {gate_tp}")
     else:
-        msgs.append(f"PASS  True Peak {after['tp']:.1f} dBTP (الحد {tp})")
+        msgs.append(f"PASS  True Peak {after['tp']:.1f} dBTP (الهدف {tp} · سقف البوابة {gate_tp})")
     return ok, msgs
 
 
@@ -81,14 +82,15 @@ def main() -> int:
     ap.add_argument("--out", dest="dst", help="ملف الصوت الخارج (الماستر)")
     ap.add_argument("--verify", help="قياس ملف بس (من غير تعديل)")
     ap.add_argument("--i", type=float, default=-14.0, help="الجهارة الهدف LUFS (افتراضي −١٤٫٠)")
-    ap.add_argument("--tp", type=float, default=-1.5, help="حد True Peak (افتراضي −١٫٥)")
+    ap.add_argument("--tp", type=float, default=-1.8, help="هدف True Peak (افتراضي −١٫٨ — قرار ٣٤٦)")
+    ap.add_argument("--gate-tp", type=float, default=-1.5, help="سقف البوابة للـTrue Peak (افتراضي −١٫٥ — قرار ٣٠٥)")
     ap.add_argument("--lra", type=float, default=11.0, help="مدى الجهارة (افتراضي ١١)")
     ap.add_argument("--tol", type=float, default=0.3, help="سماحية الجهارة (افتراضي ٠٫٣)")
     a = ap.parse_args()
 
     if a.verify:
         m = measure(a.verify, a.i, a.tp, a.lra)
-        ok, msgs = verdict(m, a.i, a.tp, a.tol)
+        ok, msgs = verdict(m, a.i, a.tp, a.tol, a.gate_tp)
         print(f"قياس {a.verify}: {m['lufs']:.1f} LUFS · TP {m['tp']:.1f} dBTP · LRA {m['lra']:.1f}")
         for s in msgs:
             print(s)
@@ -101,7 +103,7 @@ def main() -> int:
     b, af = r["before"], r["after"]
     print(f"قبل:  {b['lufs']:.1f} LUFS · TP {b['tp']:.1f} dBTP · LRA {b['lra']:.1f}")
     print(f"بعد:  {af['lufs']:.1f} LUFS · TP {af['tp']:.1f} dBTP · LRA {af['lra']:.1f}")
-    ok, msgs = verdict(af, a.i, a.tp, a.tol)
+    ok, msgs = verdict(af, a.i, a.tp, a.tol, a.gate_tp)
     for s in msgs:
         print(s)
     if not ok:
