@@ -672,6 +672,8 @@ skip('gold_sweep.mjs (منفصل)', 'heavy — أداة تطوير');
   if (tr && cap) {
     const a56 = ['--transcript', String(tr), '--captions', String(cap)];
     if (scr) a56.push('--script', String(scr));
+    const cf = arg('--corrections');                       // ← جديد: تمرير ملف التصحيحات المعتمد زي gate.mjs ٨٧٢–٨٧٣
+    if (cf) a56.push('--corrections', String(cf));
     runItem('caption_match.mjs', a56, 'تطابق الكابشن مع الصوت المنطوق (بند ٥٦)');
   } else {
     skip('تطابق الكابشن مع الصوت المنطوق (بند ٥٦)', 'NOT_APPLICABLE — المدخل مفيهوش --transcript/--captions');
