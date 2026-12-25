@@ -1,0 +1,637 @@
+{
+ "schema": "zad.episode/1",
+ "id": "ajr-sana",
+ "number": 11,
+ "title": "أجر سنة لكل خطوة",
+ "status": "rebuild-approved-audio",
+ "mode": "calm-luxury",
+ "platforms": [
+  "tiktok",
+  "youtube",
+  "instagram"
+ ],
+ "ai_disclosure": true,
+ "ai_disclosure_reason": "التعليق الصوتي معتمد من ١١ ديسمبر ٢٠٢٦ (مش مولّد في البناء ده) · اللقطات من مكتبة القناة — لابل AI مفعّل (قرار ٤٤١)",
+ "identity": {
+  "canvas": [
+   1080,
+   1920
+  ],
+  "endcard_template": "esteglal",
+  "sources": {
+   "visual": "Library/templates/visual-identity-v2.md",
+   "endcard": "Library/endcard.json"
+  },
+  "caption_band": {
+   "top": 1344,
+   "bottom": 1474,
+   "decision": 488,
+   "note": "الباند اتوسّع من ١٣٤٤–١٤٤٠ لـ١٣٤٤–١٤٧٤ لأن صندوق الحبر الحقيقي بيوصل ١٤٧٣ (قرار ٤٨٨ · تصحيح السبب في ٤٩٠). ملف الهوية لسه ١٤٤٠ — وكيل الموجة ١ بيصلّحه، والباني بيعلن التعارض ومش بيلمسه."
+  },
+  "logo": {
+   "path": "assets/branding/logo_512.png",
+   "sha256": "b9c855ce1f1e66a278f753d778c4199a8f72a9af616e818a2b27d67e4cede05f",
+   "source_size": [
+    512,
+    512
+   ],
+   "mode": "RGBA",
+   "drive_file_id": "1xJQH5SJkyjFmNAGCDoMj0KBC6ZAyWjTQ",
+   "drive_account": "auaweal2@gmail.com",
+   "drawn": {
+    "px": 150,
+    "center": [
+     540,
+     134
+    ],
+    "rect": [
+     465,
+     59,
+     150,
+     150
+    ]
+   },
+   "rule": "مش موجود أو البصمة مختلفة أو المقاس غلط ⇒ الباني بيوقف، ممنوع أي تخطّي (أمر main ٢٥ ديسمبر ٢٠٢٦)"
+  }
+ },
+ "voice": {
+  "source": "archive-master",
+  "provider": "gemini-tts",
+  "voice": "Charon",
+  "language": "ar-EG",
+  "rate_chars_per_sec": 11.5,
+  "master": {
+   "path": "episodes/ajr-sana/master/master.mp4",
+   "archive": "أرشيف الماسترات على auaweal2@gmail.com → فولدر «١١ — أجر سنة لكل خطوة»",
+   "archive_file_id": "1LKcKu4B7HLBequWdoWJX_lE19_DoL9FG",
+   "md5": "34b38c1d693748568740b5082ad22c1f",
+   "duration": 74.19,
+   "approved": "١١ ديسمبر ٢٠٢٦ — «انشر على بركة الله» ٥:١٢ م · مراجعة النطق ١٧ ديسمبر ٢٠٢٦"
+  },
+  "segments": [
+   {
+    "id": "s1",
+    "approved_dur": 7.4,
+    "file": "vo_steps_141529.wav",
+    "text": "كل خطوة تمشيها للجمعة، ممكن تبقى أجر سنة كاملة: صيامها وقيامها."
+   },
+   {
+    "id": "s2",
+    "approved_dur": 4.76,
+    "file": "vo_steps_141531.wav",
+    "text": "مش كلامي. ده حديث. وفيه شرط."
+   },
+   {
+    "id": "s3",
+    "approved_dur": 5.96,
+    "file": "vo_steps_141534.wav",
+    "text": "أول حاجة: اغتسل. غُسل الجمعة، مش وضوء بس."
+   },
+   {
+    "id": "s4",
+    "approved_dur": 4.8,
+    "file": "vo_steps_141536.wav",
+    "text": "تاني حاجة: انزل بدري، قبل ما الدنيا تزحم."
+   },
+   {
+    "id": "s5",
+    "approved_dur": 2.96,
+    "file": "vo_steps_141539.wav",
+    "text": "تالت حاجة: امشي على رجليك."
+   },
+   {
+    "id": "s6",
+    "approved_dur": 7.32,
+    "file": "vo_steps_141635.wav",
+    "text": "العربية أو التوكتوك وقف لك؟ سيبك منه. الحديث بيقول: مشى ولم يركب."
+   },
+   {
+    "id": "s7",
+    "approved_dur": 3.56,
+    "file": "vo_steps_141637.wav",
+    "text": "ولما تدخل، اقعد قريب من الإمام."
+   },
+   {
+    "id": "s8",
+    "approved_dur": 3.36,
+    "file": "vo_steps_141639.wav",
+    "text": "واسمع الخطبة. ومتكلمش."
+   },
+   {
+    "id": "s9",
+    "approved_dur": 12.36,
+    "file": "vo_steps_141643.wav",
+    "text": "بص، احسبها إنت: من باب بيتك لباب الجامع كام خطوة؟ اضربهم في سنة. ميت خطوة؟ ميت سنة."
+   },
+   {
+    "id": "s10",
+    "approved_dur": 17.56,
+    "file": "vo_steps_141649.wav",
+    "text": "مَن غسَّل يومَ الجمعةِ واغتسلَ، ثم بكَّر وابتكرَ، ومشى ولم يركبْ، ودنا من الإمامِ فاستمع ولم يلغُ، كان له بكلِّ خطوةٍ عملُ سنةٍ أجرُ صيامِها وقيامِها."
+   }
+  ],
+  "provenance": "سكربت ١١ ديسمبر ٢٠٢٦ ٤:١١ م (main) — ١٠ مقاطع بصوت Charon، أطوالها من الملفات الأصلية. الملفات نفسها مش محفوظة؛ الأطوال محفوظة في سجل البناء، والماستر هو المصدر المقيس."
+ },
+ "proposed_lines": {
+  "status": "مقترح — مش بيتعرض على الشاشة ومش بيتولّد صوته",
+  "lines": [
+   "تعرف إن خطوتك للجامع يوم الجمعة… ممكن تبقى أجر سنة كاملة؟",
+   "مش كلامي. النبي ﷺ قاله بنفسه.",
+   "اسمع اللفظ، وبعدين نحسبها مع بعض.",
+   "يعني كل خطوة وانت ماشي للجامع، سنة كاملة صيام وقيام.",
+   "والشرط مش مستحيل: اغتسل، انزل بدري، امشي مش تركب، اقرب من الإمام، واسمع من غير كلام.",
+   "عشرين خطوة من بيتك للجامع؟ عشرين سنة.",
+   "يعني ممكن تطلع من الجامع وعندك سنين، مش سنة.",
+   "الخطوة اللي بتستسهل تركب فيها، هي اللي كانت هتكتب لك سنة.",
+   "الجمعة الجاية، جرّب تنزل ماشي."
+  ]
+ },
+ "hadith": {
+  "card_text": "مَن غسَّل يومَ الجمعةِ واغتسلَ، ثم بكَّر وابتكرَ، ومشى ولم يركبْ، ودنا من الإمامِ فاستمع ولم يلغُ، كان له بكلِّ خطوةٍ عملُ سنةٍ أجرُ صيامِها وقيامِها.",
+  "card_text_source": "اللفظ المنطوق في الماستر المعتمد — مقطع s10 · مش من sunnah.com",
+  "on_screen_source": "رواه الترمذي.",
+  "source_parameter": "سطر المصدر قيمة واحدة في `hadith.on_screen_source`؛ الكابشنات بتستخدم التوكن {source} فبتتغير معاها",
+  "book": "الترمذي",
+  "reference_internal": "جامع الترمذي ٤٩٦ (عن أوس بن أوس) · واللفظ المنطوق لفظ أبي داود ٣٤٥",
+  "grading": "قال الترمذي: حديث حسن · حكم sunnah.com: Sahih (Darussalam) · صححه الألباني لأبي داود ٣٤٥",
+  "card": {
+   "bg": "#191510",
+   "border": "#C9A227",
+   "border_px": 3,
+   "font": "Scheherazade New",
+   "font_px": 56,
+   "line_height": 88,
+   "pad": 56,
+   "radius": 26,
+   "rect": [
+    64,
+    1061,
+    953,
+    780
+   ],
+   "x0": 64,
+   "x1": 1017,
+   "top": 1061,
+   "bottom": 1841,
+   "source_lines_px": 44,
+   "measured_from": "الفريم ٧٣٫٨ث من الماستر المعتمد (f738) — ٦ سطور جُمل + سطر مصدر",
+   "correction_note": "الأرقام القديمة (center_y 1250 · height 350 · top 1074 · bottom 1424) كانت من مواصفة مش من الفريم، والفريم المعتمد بيوري الكارت ١٠٦١–١٨٤١ (٧٨٠px). ومقاس الخط ٥٦ مش ٧٢: بـ٧٢ أعرض سطر بيطلع ٧٧٩px ويلزق في الإطار، وبـ٥٦ طلع ٨٠١px جوّه ٨٤١px داخلي."
+  },
+  "note": "الحلقة المعتمدة كانت بتكتب «رواه أبو داود ٣٤٥ والترمذي ٤٩٦ والنسائي ١٣٨٤ وصححه الألباني» — مخالف لقرار ٢٧١ (أبو داود والنسائي مش في القائمة) وقرار ١٠ (مفيش رقم على الشاشة) وقرار ٥٦ (متن واحد لمجموعة واحدة). القيمة الافتراضية «رواه الترمذي.» لحد رد اسلام؛ التغيير سطر واحد."
+ },
+ "beats": [
+  {
+   "id": "s1",
+   "role": "hook",
+   "kind": "narration"
+  },
+  {
+   "id": "s2",
+   "role": "body",
+   "kind": "narration"
+  },
+  {
+   "id": "s3",
+   "role": "body",
+   "kind": "narration"
+  },
+  {
+   "id": "s4",
+   "role": "body",
+   "kind": "narration"
+  },
+  {
+   "id": "s5",
+   "role": "body",
+   "kind": "narration"
+  },
+  {
+   "id": "s6",
+   "role": "body",
+   "kind": "narration"
+  },
+  {
+   "id": "s7",
+   "role": "body",
+   "kind": "narration"
+  },
+  {
+   "id": "s8",
+   "role": "body",
+   "kind": "narration"
+  },
+  {
+   "id": "s9",
+   "role": "body",
+   "kind": "narration"
+  },
+  {
+   "id": "s10",
+   "role": "body",
+   "kind": "hadith_card"
+  }
+ ],
+ "shots": [
+  {
+   "clip": "01_man_walking_desert_18741740.mp4",
+   "drive_file_id": "1T3pguXv5ruCB4_epAyIaGWb84kM046ns",
+   "beat": "s1",
+   "dur": 2.4,
+   "md5": "b9ce0b75bb8b9a24da11c9fc903ae8bf",
+   "dhash": "1d6661e03537bd3e"
+  },
+  {
+   "clip": "32_walking_legs_34913017.mp4",
+   "drive_file_id": "1K7hByYtS4tGrgAQ7pxInCszWHEghS5Tb",
+   "beat": "s1",
+   "dur": 2.4,
+   "md5": "b98ebd5483130cd5c55dd4a2a0ca8243",
+   "dhash": "c331c99963d93977"
+  },
+  {
+   "clip": "مسجد-ليل-02-ظل-مسجد-وغروب.mp4",
+   "drive_file_id": "1EXQtwVtCktabnmjk5MDIG5WgA_5HhZk5",
+   "beat": "s1",
+   "dur": 2.5,
+   "md5": "7bb53ad17a840f060cab925e6f697f81",
+   "dhash": "03870347c7e44583"
+  },
+  {
+   "clip": "مسجد-06-صحن-مسجد-مقوّس.mp4",
+   "drive_file_id": "1ICH9aCVp-9hdHFyDZcaR9bbEBrz7XUZN",
+   "beat": "s2",
+   "dur": 2.4,
+   "md5": "af84a9d9112d5a3fe788b4dbeb845b66",
+   "dhash": "06969797970f0f0e"
+  },
+  {
+   "clip": "lib2-17-حوش-باب-خشب-29277974-1080عمودي.mp4",
+   "drive_file_id": "18dFfwNUcYs3NN5BU1BHyYZRW0K7yce-_",
+   "beat": "s2",
+   "dur": 2.4,
+   "md5": "0a875ddbe4e2b627c24ce418a1fdded7",
+   "dhash": "3f1b4f2d6d4b4052"
+  },
+  {
+   "clip": "25_wudu_hands_7250214.mp4",
+   "drive_file_id": "15J-GYX91RruSGNDpDLPT5AFDBSWlcs5M",
+   "beat": "s3",
+   "dur": 3.0,
+   "md5": "f7935d07ee614278ed40c8766a773ad0",
+   "dhash": "e1e1e34fcffe1e89"
+  },
+  {
+   "clip": "8_window_light_31960017.mp4",
+   "drive_file_id": "1E_RLz2jw-Fbw-mg4RtNMJAysd83pUFky",
+   "beat": "s3",
+   "dur": 3.0,
+   "md5": "cc30f8ec896b3837e4b2cfe8ad8d35b0",
+   "dhash": "0f0b9b9b1b131313"
+  },
+  {
+   "clip": "زينة-04-شارع-المدينة-ليلا.mp4",
+   "drive_file_id": "1IsQ6WnzpAWnG-YgAlRAnrXmHS8FAinEa",
+   "beat": "s4",
+   "dur": 2.4,
+   "md5": "605e10606946870df7f0446aa34c36d4",
+   "dhash": "256c2c0c1c1ce191"
+  },
+  {
+   "clip": "lib1-11-جامع-ليل-عمودي-36271445-1080عمودي.mp4",
+   "drive_file_id": "1lN18sLJbCyXPYH4GeBq2ESFYHDwoX1kU",
+   "beat": "s4",
+   "dur": 2.4,
+   "md5": "354250e7998154d1af087d1e874bfb52",
+   "dhash": "894d5611191f3f29"
+  },
+  {
+   "clip": "ظل-01-ظل-راجل-على-الأرضية-1080.mp4",
+   "drive_file_id": "1pljXNpbL5OYQb5WTdzIs-yH-UiAmJFTG",
+   "beat": "s5",
+   "dur": 2.9,
+   "md5": "423b48373fadabbc662d03a07efa57c3",
+   "dhash": "2303212038300305"
+  },
+  {
+   "clip": "lib2-21-شارع-مئذنة-28434658-1080عمودي.mp4",
+   "drive_file_id": "13TXqAalkJecAyU37PHrLtce5GyjBmEoC",
+   "beat": "s6",
+   "dur": 2.5,
+   "md5": "df9992921b5781a2fcd7d636dbddb154",
+   "dhash": "0f77161a18843c8c"
+  },
+  {
+   "clip": "40_door_night_34458846.mp4",
+   "drive_file_id": "1R7UB23Y5jUG2PMcfKwFarmo7k3kbYRbl",
+   "beat": "s6",
+   "dur": 2.4,
+   "md5": "acdeee6dbe918a97222b24cb83f91161",
+   "dhash": "63d0f1e969697959"
+  },
+  {
+   "clip": "مسجد-ليل-06-مئذنة-ليلا.mp4",
+   "drive_file_id": "1R_Er6KnJusTzeMqqi9ZIb4JpswTRmP5U",
+   "beat": "s6",
+   "dur": 2.4,
+   "md5": "282f3a368d30964ac456d9f246bbf8d7",
+   "dhash": "864606a6c2999d2f"
+  },
+  {
+   "clip": "صلاة-01-رجل-يصلي-في-صحن-المسجد.mp4",
+   "drive_file_id": "1HOQKSLSyWUxemuJMWjLYGHqDg-4KLpww",
+   "beat": "s7",
+   "dur": 1.8,
+   "md5": "8df06b927c457fe813b2cc2cd8bb2556",
+   "dhash": "05c7c7c5c5c7c746"
+  },
+  {
+   "clip": "مسجد-05-ثريات-المسجد-من-الداخل.mp4",
+   "drive_file_id": "1HuclJyL3fceGGfEoggIzsPa9HANUO2XW",
+   "beat": "s7",
+   "dur": 1.8,
+   "md5": "6cafba1b0b0b814bff494a6b7774f442",
+   "dhash": "a1e9c3474e5430b2"
+  },
+  {
+   "clip": "مسجد-ليل-03-صحن-السلطان-أحمد.mp4",
+   "drive_file_id": "1CtnrLmQ6iSQFMq5ju3YTtzdWXS2mHvb_",
+   "beat": "s8",
+   "dur": 1.7,
+   "md5": "4265a9ee0c11f0e203211c085de69c10",
+   "dhash": "9ebb3b3b0e0f0f4d"
+  },
+  {
+   "clip": "lib1-12-داخل-جامع-نجفة-37662251-1080عمودي.mp4",
+   "drive_file_id": "1h-Lxm03K_13IpU6OBjen2aI_p5sS0Pbj",
+   "beat": "s8",
+   "dur": 1.7,
+   "md5": "ae6c8201ac9e1e230aa64f8af462a3c4",
+   "dhash": "49cbe0871b1786e7"
+  },
+  {
+   "clip": "34_sunrise_28925348.mp4",
+   "drive_file_id": "1w6n6HV3NYUsnpQJ0sUiPyUn_kyAueWh8",
+   "beat": "s9",
+   "dur": 2.5,
+   "md5": "08f5e070c234dea07f9296a408372b8f",
+   "dhash": "3f216d5df9b83367"
+  },
+  {
+   "clip": "31_calm_sky_29069414.mp4",
+   "drive_file_id": "1-JSiecF0kj9o64ctOrpPJXL6WfeJvc_R",
+   "beat": "s9",
+   "dur": 2.5,
+   "md5": "330309a3a68e3c7b0505a9e3e9edf1ca",
+   "dhash": "0101801e40c00106"
+  },
+  {
+   "clip": "2_minaret_39044221.mp4",
+   "drive_file_id": "1oQdJZyPWbUE1ijW4OextpNG-lPWwf7nt",
+   "beat": "s9",
+   "dur": 2.4,
+   "md5": "01287c3a4244f4d2793b98d1b2379db6",
+   "dhash": "d82c907938b20092"
+  },
+  {
+   "clip": "مسجد-ليل-01-آيا-صوفيا-عند-الغروب.mp4",
+   "drive_file_id": "1Mqy9FlxU5J7NarMy01pBsGeU4QKn-b9u",
+   "beat": "s9",
+   "dur": 2.5,
+   "md5": "1d06bcb3765fbb6faf93589968dbf2d9",
+   "dhash": "77cd55140e4f0e94"
+  },
+  {
+   "clip": "lib1-14-مآذن-الأزهر-6010695-1080عمودي.mp4",
+   "drive_file_id": "1oHYg1OFJqxuQqinfmNDhJMo44n7J3AHz",
+   "beat": "s9",
+   "dur": 2.5,
+   "md5": "483e6786ebc660e4f4fc61fb1b99afa4",
+   "dhash": "668695b4b7070119"
+  },
+  {
+   "clip": "lib1-13-الأزهر-ليلا-6010694.mp4",
+   "drive_file_id": "1HcSVqhoBL7nNKhALmTC_ZeukNdkYoJLA",
+   "beat": "s10",
+   "dur": 2.9,
+   "md5": "51c4ebc578ac781dd48fe85a2e6a5f9a",
+   "dhash": "6571cece0f670721"
+  },
+  {
+   "clip": "مسجد-ليل-04-جامع-الشيخ-زايد.mp4",
+   "drive_file_id": "10qbgAPzqBVzUAiiut_yI2NzEr0SggULb",
+   "beat": "s10",
+   "dur": 2.9,
+   "md5": "f0fc07a20b7785d0e117a7f30e50519c",
+   "dhash": "37367e7fdbdbdc96"
+  },
+  {
+   "clip": "مسجد-ليل-05-جامع-الشيخ-زايد-غروب.mp4",
+   "drive_file_id": "1mvruIYY34l5GO7LiksIy6-xv6td3u8nC",
+   "beat": "s10",
+   "dur": 2.9,
+   "md5": "431887646cc04c55b2ef4aa62c5d8761",
+   "dhash": "0002928282920681"
+  },
+  {
+   "clip": "lib1-15-جامع-سما-غامقة-6010699-1080عمودي.mp4",
+   "drive_file_id": "1855pKeaKxMSjJLzEdiXV7Bkive2IUGA6",
+   "beat": "s10",
+   "dur": 2.9,
+   "md5": "a033a3e4f2ea4399d90cf06780f3328f",
+   "dhash": "899c9c8c4d6c9c9e"
+  },
+  {
+   "clip": "26_mosque_arches_38361448.mp4",
+   "drive_file_id": "1jIIg4XFLp7wYKmdUo4etPPGQyaQGM-JS",
+   "beat": "s10",
+   "dur": 2.9,
+   "md5": "2b285073005f03e8f65c5fcc46934240",
+   "dhash": "f8cc2f5636b73775"
+  },
+  {
+   "clip": "صلاة-02-انعكاس-مصل-على-الأرض.mp4",
+   "drive_file_id": "1q8GEIza2Ajo57Ng_BJzkTrreI5-i1qc_",
+   "beat": "s10",
+   "dur": 3.0,
+   "md5": "1071c25575255f2bab8a96cbbbe02b53",
+   "dhash": "45c7c7c7cfc7c7d1"
+  }
+ ],
+ "sfx": [
+  {
+   "id": "whoosh-medium-soft",
+   "anchor": "s1_end",
+   "at_anchor": "end",
+   "offset": 0.0,
+   "sync_at": 0.229,
+   "under_voiceover_db": -7.0,
+   "level_source": "قرار ٤٤٢ (معتمد بالسمع) — الـCSV بيقول −٢"
+  },
+  {
+   "id": "cinematic-drum-big",
+   "anchor": "s9_start",
+   "at_anchor": "start",
+   "offset": 0.0,
+   "sync_at": 0.011,
+   "under_voiceover_db": -8.0,
+   "level_source": "qa/sfx-allowed.csv"
+  },
+  {
+   "id": "reverse-whoosh-short-soft",
+   "anchor": "s10_start",
+   "at_anchor": "start",
+   "offset": 0.0,
+   "sync_at": 0.336,
+   "under_voiceover_db": -3.0,
+   "level_source": "qa/sfx-allowed.csv"
+  },
+  {
+   "id": "whoosh-slow-soft",
+   "anchor": "s10_end",
+   "at_anchor": "end",
+   "offset": 0.0,
+   "sync_at": 0.452,
+   "under_voiceover_db": -7.0,
+   "level_source": "قرار ٤٤٢ (معتمد بالسمع) — الـCSV بيقول −٢"
+  }
+ ],
+ "captions": {
+  "renderer": "pil",
+  "max_words_per_line": 4,
+  "max_chars_per_line": 22,
+  "box": false,
+  "source_of_truth": "نص المقاطع المعتمدة في voice.segments — مش نص مقترح",
+  "note": "قرار ٣٢٧: Cairo Black 78 · أبيض + Stroke ٤–٥px · بدون بوكس · باند ١٣٤٤–١٤٧٤",
+  "stroke_px": 5,
+  "renderer_note": "visual.py بيرسم السطر على Cairo Black من Library/fonts · بيلف على ٤ كلمات/٢٢ حرف من plan · وبيتحقق إن الحبر جوّه الباند وإن العرض ≤ ١٠٠٠px قبل الحفظ"
+ },
+ "endcard": {
+  "template": "esteglal",
+  "duration": 4.0,
+  "included": true,
+  "included_note": "true بأمر main ٢٥ ديسمبر: الحلقة واقفة بسبب مواصفة الكارت، فنسخة بلا كارت مالهاش سبب. الصوت مبيتقصّش ولا بيتلمس.",
+  "closing_question": "كام خطوة من باب بيتك لباب الجامع؟",
+  "promise": "ليصلك زاد جديد كل يوم",
+  "logo": false,
+  "background": "#272727",
+  "per_platform": {
+   "tiktok": {
+    "button": "متابعة",
+    "after": "تمت المتابعة ✓",
+    "bell": false,
+    "share_row": true,
+    "note": "قالب v31 كامل: زر متابعة أسود + صف الحفظ/المشاركة، بدون جرس",
+    "button_color": "#000000",
+    "button_border": "أبيض ٤px — بند الإطار في qa/buttons.mjs (قالب v31)"
+   },
+   "youtube": {
+    "button": "اشترك",
+    "after": "اشترك",
+    "bell": false,
+    "state_policy": "static_before",
+    "note": "زر «اشترك» أحمر ثابت لآخر فريم — قرار ٤٢٠"
+   },
+   "instagram": {
+    "button": "متابعة",
+    "after": "تمت المتابعة ✓",
+    "bell": false,
+    "note": "نهاية إنستجرام المنفصلة (قرار ٣٥٧) — ملف مستقل بفريم أول مختلف",
+    "state": "after",
+    "states_rendered": [
+     "before",
+     "after"
+    ]
+   }
+  },
+  "share_cta": "ابعته لحد بتحبه",
+  "share_cta_source": "الفريم المعتمد v14 (يوتيوب/تيك توك/إنستجرام) — مش نص جديد",
+  "save_row_caption": "احفظه عشان ترجعله",
+  "save_row_caption_source": "كارت تيك توك المعتمد v14 — الأيقونات ↗ ↻ 🔖 فوقه",
+  "geometry_source": "Library/endcard.json (قالب esteglal) + قرار ٣٨٥ (CARD_GEOM)",
+  "share_cta_note": "نص الزرار الذهبي — تصحيح إملائي بأمر اسلام ٢٥ ديسمبر ٢٠٢٦ (كان «إبعته لحد يتحبه»)",
+  "save_row_caption_note": "تصحيح بأمر اسلام ٢٥ ديسمبر ٢٠٢٦ (كان «احفظه عشان ترجعه») — مطابق لكارت v14/v31"
+ },
+ "publishing": {
+  "note": "كابشن لكل منصة — قرار ٣٥٧. {source} بيتحول من hadith.on_screen_source. مفيش أرقام أحاديث (قرار ١٠).",
+  "tiktok": {
+   "caption": "كل خطوة للجمعة = أجر سنة صيام وقيام.\n{source}\n#زاد_في_دقيقة #صلاة_الجمعة #أجر_الجمعة",
+   "title": "كل خطوة للجمعة = أجر سنة",
+   "hashtags": [
+    "#زاد_في_دقيقة",
+    "#صلاة_الجمعة",
+    "#أجر_الجمعة"
+   ]
+  },
+  "youtube": {
+   "caption": "كل خطوة تمشيها للجمعة ممكن تبقى أجر سنة كاملة — صيامها وقيامها.\n{source}\nاحسبها: كام خطوة من باب بيتك لباب الجامع؟ اكتب الرقم في تعليق.\n#زاد_في_دقيقة #صلاة_الجمعة #أجر_الجمعة",
+   "title": "كل خطوة للجمعة… أجر سنة كاملة",
+   "hashtags": [
+    "#زاد_في_دقيقة",
+    "#صلاة_الجمعة",
+    "#أجر_الجمعة"
+   ]
+  },
+  "instagram": {
+   "caption": "كل خطوة تمشيها للجمعة ممكن تبقى أجر سنة كاملة.\n{source}\nاغتسل، انزل بدري، وامشي على رجليك، واسمع الخطبة — الخطوة بسنة.\nاحفظ الفيديو وابعته لحد بتحبه.\n#زاد_في_دقيقة #صلاة_الجمعة #أجر_الجمعة",
+   "title": "كل خطوة للجمعة = أجر سنة",
+   "publish": false,
+   "publish_note": "بناء نسخة + كابشن مسموح · النشر ممنوع — الحظر على إنستجرام وفيسبوك مستمر",
+   "hashtags": [
+    "#زاد_في_دقيقة",
+    "#صلاة_الجمعة",
+    "#أجر_الجمعة"
+   ]
+  },
+  "facebook": {
+   "publish": false,
+   "publish_note": "الحظر على النشر لفيسبوك مستمر (أمر اسلام ٢٥ ديسمبر ٢٠٢٦)"
+  }
+ },
+ "audio": {
+  "target_lufs": -14.0,
+  "target_lufs_note": "قرار ٣٤٦ = −١٤٫٠ ±٠٫٣. صوت الحلقة المعتمد −١٥٫٦ وTP +٠٫٠٨؛ الليمِتر اللازم عشان TP ≤ −١٫٥ بيسحب ~١٫١dB جهارة، فالنتيجة −١٥٫١٣. لو اسلام قرر نحمي الصوت، الحقل ده ينزل لـ−١٥٫٠ ويبقى استثناء موثّق.",
+  "target_tp": -1.8,
+  "gate_tp": -1.5,
+  "bed": {
+   "path": null,
+   "note": "اختياري (خط أحمر ١٠) — الحلقة المعتمدة من غير نشيد. لو اتحط، لازم من human-voice-allowlist بالـsha256"
+  },
+  "spectral_carve": {
+   "band_hz": [
+    300,
+    3000
+   ],
+   "gain_db": [
+    -5.0,
+    -3.0
+   ]
+  },
+  "sidechain": {
+   "duck_db": -45,
+   "bed_target_lufs": -38
+  },
+  "dramatic_drop": {
+   "at": null,
+   "note": "مش منطبق على الحلقة دي — الصوت ملف معتمد واحد، وقطع ٠٫٣ث هيقطع كلام. البند بيتنفذ في الحلقات اللي بتتولّد"
+  }
+ },
+ "exceptions": [
+  {
+   "id": "duration",
+   "rule": "قرار ٤١٩",
+   "value": "الإجمالي ٧٧٫٥٩ث (كلام ٧٣٫٢٩ + كارت ٤٫٠)",
+   "reason": "الصوت معتمد ١١ ديسمبر ٢٠٢٦ بطوله ٧٤٫١٩ث · كارت النهاية +٤ث بأمر اسلام · قرار ٤١٩ هدف لا حد",
+   "approved_by": "main (٢٥ ديسمبر ٢٠٢٦) — بند موثّق في المانيفست لأن البوابة مفيهاش فحص طول",
+   "gate_check": "لا يوجد فحص طول في qa/gate.mjs — البند ملاحظة موثّقة، مش فحص مخترع"
+  },
+  {
+   "id": "logo-not-in-master",
+   "rule": "قرار ٢٨٣",
+   "value": "الماستر المعتمد (١١ ديسمبر) مفيهوش لوجو مرسوم في أي فريم",
+   "reason": "اتقاس بمطابقة قالب اللوجو على فريمات ٣٫٤ · ١٢ · ٦٠ · ٧٣ · ٧٣٫٨ث — أعلى مطابقة ٥٤٪ ومفيش ختم في أعلى الفريم",
+   "action": "طبقة الصورة الجديدة بترسمه ١٥٠px عند x=540 · y=134 وبتتحقق منه على الفريم الناتج (٩٩٫٦٪ مطابقة)",
+   "approved_by": "main (٢٥ ديسمبر ٢٠٢٦) — «اللوجو مرسوم في الفريم» بند إجباري"
+  }
+ ],
+ "platforms_note": "instagram مقبول لبناء النسخة والكابشن بس (موافقة اسلام ٢٥ ديسمبر ٢٠٢٦). الحظر على النشر لإنستجرام وفيسبوك مستمر — مفيش رفع ولا جدولة ولا نشر (قرار ٢٨٢)."
+}
