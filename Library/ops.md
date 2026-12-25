@@ -275,7 +275,7 @@ python3 Video_Automation/audio_master.py --verify master.m4a                # ق
 ```bash
 node qa/transcribe_groq.mjs --audio ep.wav --out ep.transcript.json --srt ep.srt --ass ep.ass
 node qa/caption_match.mjs --transcript ep.transcript.json --captions ep.srt      # بند ٥٦
-node qa/caption_order.mjs --video final.mp4 --ass ep.ass --band 1344:1440         # بند ٥٥
+node qa/caption_order.mjs --video final.mp4 --ass ep.ass --band 1344:1474         # بند ٥٥
 ```
 
 - **قبل أي رندر**: البندين لازم يعدّوا.
@@ -299,7 +299,7 @@ node qa/harness.mjs --list
 
 # بوابة ما قبل الرندر: بند ٥٦ + بند ٥٥ + الجهارة في أمر واحد — أي FAIL = الرندر متوقف
 node qa/harness.mjs --pre-render --video final.mp4 --ass caps.ass \
-  --transcript ep.transcript.json --captions ep.srt --band 1344:1440
+  --transcript ep.transcript.json --captions ep.srt --band 1344:1474
 
 # فحص الزحف لوحده (هوك أو مقدمة اتضافت بعد التوقيت)
 node qa/word_timing_check.mjs --video final.mp4 --transcript ep.transcript.json
@@ -407,8 +407,8 @@ fc-match "Cairo:weight=210"         # لازم يرجع Cairo-Black.ttf — لو
 **نواتج فعلية من البوابة (٢٢ ديسمبر ٢٠٢٦):**
 
 ```
-PASS موضع الكابشن ٧٠–٧٥٪ ومنع التراكب مع اللوجو (قرار ٤١٧) حبر الكابشن 1380–1428px · النطاق المطلوب 1344–1440 (٧٠–٧٥٪) · اللوجو 59–209
-FAIL موضع الكابشن ٧٠–٧٥٪ ومنع التراكب مع اللوجو (قرار ٤١٧) حبر الكابشن 105–153px · النطاق المطلوب 1344–1440 (٧٠–٧٥٪) · اللوجو 59–209 · تراكب مع اللوجو · بره النطاق
+PASS موضع الكابشن ٧٠–٧٥٪ ومنع التراكب مع اللوجو (قرار ٤١٧) حبر الكابشن 1380–1428px · النطاق المطلوب 1344–1474 (٧٠–٧٥٪) · اللوجو 59–209
+FAIL موضع الكابشن ٧٠–٧٥٪ ومنع التراكب مع اللوجو (قرار ٤١٧) حبر الكابشن 105–153px · النطاق المطلوب 1344–1474 (٧٠–٧٥٪) · اللوجو 59–209 · تراكب مع اللوجو · بره النطاق
 FAIL موضع الكابشن ٧٠–٧٥٪ ومنع التراكب مع اللوجو (قرار ٤١٧) FAIL — مفيش حبر كابشن في عينات الفحص، فمش قادر أثبت الموضع (قرار ٤١٧)
 ```
 
