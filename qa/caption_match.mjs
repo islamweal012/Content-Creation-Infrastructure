@@ -143,10 +143,16 @@ if (CORR) {
         if (!e.reason) corrProblems.push('«' + nm + '» من غير reason');
         if (!e.approved_by || !e.approved_at) corrProblems.push('«' + nm + '» مش معتمد (approved_by/approved_at ناقص)');
         // الطرفين لازم يكونوا موجودين فعلًا في الفرق — ممنوع استثناء كلمة مش خلاف
-        const hitR = diffs.findIndex((d) => d.indexOf('«' + e.rendered + '»') >= 0);
-        const hitF = diffs.findIndex((d) => d.indexOf('«' + e.reference + '»') >= 0);
-        if (hitR < 0 || hitF < 0) corrProblems.push('«' + nm + '» مش موجودة في الفرق الفعلي (الطرفين لازم يكونوا في الفرق)');
-        else corrApplied.push({ d: diffs[hitR], d2: diffs[hitF], e });
+        // إصلاح (قرار اسلام ٢٥ ديسمبر ٢٠٢٦): مطابقة **الزوج الكامل** بكلمة كاملة.
+        // rendered لازم يكون في فرق من ناحية الكابشن، وreference في فرق من ناحية الصوت،
+        // وبعدين كل ظهور للطرفين بيتشال (drop بيتشال بيه كل التكرارات).
+        // مفيش ربط بالترتيب، مفيش شرط تساوي عدد، مفيش ربط زمني.
+        const isCapSide = (d) => d.startsWith('الكابشن:');
+        const isAudSide = (d) => d.startsWith('الصوت:');
+        const hitsR = diffs.map((d, i2) => (isCapSide(d) && d.indexOf('«' + e.rendered + '»') >= 0 ? i2 : -1)).filter((x) => x >= 0);
+        const hitsF = diffs.map((d, i2) => (isAudSide(d) && d.indexOf('«' + e.reference + '»') >= 0 ? i2 : -1)).filter((x) => x >= 0);
+        if (!hitsR.length || !hitsF.length) corrProblems.push('«' + nm + '» مش موجودة في الفرق الفعلي (الطرفين لازم يكونوا في الفرق)');
+        else corrApplied.push({ d: diffs[hitsR[0]], d2: diffs[hitsF[0]], e });
       }
       if (corrApplied.length) {
         const drop = new Set();
