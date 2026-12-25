@@ -84,14 +84,33 @@ function grayFrame(file, ss, w, h, cropY, cropH) {
   return buf;
 }
 
-function inkHeight(buf, w, h) {
-  // أطول شريط صفوف متتالية فيه بكسلات فاتحة (حبر الكابشن)
-  let best = 0, cur = 0;
+// ── ارتفاع حبر الكابشن: صندوق الحبر مش أطول مقطع متصل (تشخيص ٢٥ ديسمبر ٢٠٢٦) ──
+// القديم كان بياخد **أطول شريط صفوف متتالية** وبيشترط إن حبر الصف < ٦٠٪ من العرض.
+// سطر عريض (نص طويل) بيدّي صفوف حبرها ٦٠–٧٠٪ من العرض، فالشرط كان بيرميها ويقسّم السطر
+// لـ٣–٤ مقاطع، والرقم يطلع ٤٠px بدل ١٠٤px — يعني البند كان بيقيس «أطول جزء متصل» مش «ارتفاع الحبر».
+// القياس الصح: من أول صف فيه حبر لآخر صف (صندوق الحبر)، والفراغات جوّه بتتعدّ وتُطبع كتشخيص.
+function inkRowCounts(buf, w, h) {
+  const rows = new Array(h);
   for (let y = 0; y < h; y++) {
     let ink = 0;
     for (let x = 0; x < w; x++) if (buf[y * w + x] > 200) ink++;
-    // حبر = بكسلات فاتحة بكمية تشبه الكتابة (مش مساحة فاتحة كاملة ولا نقطة عابرة)
-    if (ink > 2 && ink < w * 0.6) { cur++; best = Math.max(best, cur); } else cur = 0;
+    rows[y] = ink;
+  }
+  return rows;
+}
+const INK_ROW_MIN = 8;                    // صف فيه حبر حقيقي (مش نقطة عابرة) — من غير سقف
+function inkBox(rows) {
+  let first = -1, last = -1, gaps = 0;
+  for (let y = 0; y < rows.length; y++) if (rows[y] >= INK_ROW_MIN) { if (first < 0) first = y; last = y; }
+  if (first < 0) return {height: 0, first, last, gaps: 0};
+  for (let y = first; y <= last; y++) if (rows[y] < INK_ROW_MIN) gaps++;
+  return {height: last - first + 1, first, last, gaps};
+}
+// تشخيص بس — الرقم القديم بيفضل مطبوع عشان الفرق يبان (مش هو اللي بيتحكم)
+function inkLongestRun(rows, w) {
+  let best = 0, cur = 0;
+  for (let y = 0; y < rows.length; y++) {
+    if (rows[y] > 2 && rows[y] < w * 0.6) { cur++; best = Math.max(best, cur); } else cur = 0;
   }
   return best;
 }
@@ -252,18 +271,28 @@ try {
       bandH = Math.max(20, Math.min(h - bandTop, (p2[1] || (bandTop + 100)) - bandTop));
       bandSrc = 'من --caption-band (باند خارجي)';
     } else {
-      bandTop = Math.round(h * (1400 / 1920));
-      bandH = Math.round(h * (300 / 1920));
-      bandSrc = 'افتراضي في الكود 1400–1700 (مش من ASS)';
+      // قرار ٢٥ ديسمبر ٢٠٢٦: الافتراضي بقى **باند الكابشن نفسه** ١٣٤٤–١٤٧٤ (كان ١٤٠٠–١٧٠٠ مخترع،
+      // وكان بيقصّ أعلى الكابشن فيقلّل الرقم كمان). بيتحوّل بنسبة ارتفاع الكادر.
+      bandTop = Math.round(h * (1344 / 1920));
+      bandH = Math.round(h * (130 / 1920));
+      bandSrc = 'باند الكابشن الافتراضي ١٣٤٤–١٤٧٤ (قرار ٢٥ ديسمبر ٢٠٢٦)';
     }
     if (bandSrc.indexOf('من ASS') !== 0) warn('باند حبر الكابشن', bandSrc + ' — الباند مش مشتق من ملف الـASS');
   }
   const samples = [0.2, 0.35, 0.5, 0.65, 0.8].map((p) => p * dur);
-  const heights = samples.map((t) => {
-    try { return inkHeight(grayFrame(video, t, w, bandH, bandTop, bandH), w, bandH); } catch { return 0; }
+  const boxes = samples.map((t) => {
+    try { const rows = inkRowCounts(grayFrame(video, t, w, bandH, bandTop, bandH), w, bandH); return {box: inkBox(rows), run: inkLongestRun(rows, w)}; }
+    catch { return {box: {height: 0, gaps: 0}, run: 0}; }
   });
+  const heights = boxes.map((b) => b.box.height);
+  const runs = boxes.map((b) => b.run);
+  const gaps = boxes.map((b) => b.box.gaps);
   const mx = Math.max(...heights);
-  add(mx >= 55, 'ارتفاع حبر الكابشن (px)', heights.join(' / ') + ` · أقصى ${mx}` + ' · باند ' + bandTop + '–' + (bandTop + bandH) + ' · ' + bandSrc);
+  add(mx >= 55, 'ارتفاع حبر الكابشن (px)',
+    'صندوق الحبر ' + heights.join(' / ') + ` · أقصى ${mx}` +
+    ' · أطول مقطع متصل ' + runs.join(' / ') + ' (تشخيص)' +
+    ' · صفوف فاضية جوه الصندوق ' + gaps.join(' / ') +
+    ' · باند ' + bandTop + '–' + (bandTop + bandH) + ' · ' + bandSrc);
 } catch (e) { add(false, 'حبر الكابشن', 'خطأ: ' + e.message); }
 
 // ٦) الهاشتاجات + ٧) أرقام الحديث
