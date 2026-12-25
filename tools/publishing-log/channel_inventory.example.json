@@ -1,0 +1,25 @@
+{
+ "_read_at": "٢٢ ديسمبر ٢٠٢٦، ١٢:٢٨ م (Africa/Cairo)",
+ "_source": "YouTube Studio",
+ "_missing_rule": "أي رقم مش مقروء = مفيش وصول (مفيش صفر ومفيش تقدير)",
+ "channel": {"subscribers": 0, "views_28d": 0, "top_video": "—"},
+ "videos": [
+  {
+   "video_id": "XXXXXXXXXXX",
+   "title": "عنوان الفيديو زي ما هو في ستوديو",
+   "status": "علني",
+   "publish_date": "22/12/2026",
+   "publish_time": "مفيش وصول",
+   "url": "https://youtube.com/shorts/XXXXXXXXXXX",
+   "duration": "0:44",
+   "views": 0,
+   "avg_view_percentage": "مفيش وصول",
+   "avg_view_duration": "0:00",
+   "stayed_to_watch": "مفيش وصول",
+   "main_traffic_source": "مفيش وصول",
+   "likes": 0,
+   "comments": 0,
+   "restrictions": "مفيش وصول"
+  }
+ ]
+}
