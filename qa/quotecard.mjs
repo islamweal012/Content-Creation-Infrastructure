@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ٣٣٩ — Full-Screen Glass Quote Card: صفر أسود مصمت · إخفاء الكابشن السفلي أثناء الكارت
-// node qa/quotecard.mjs --video f.mp4 --start 30 --end 36 [--band 1344:1440]
+// node qa/quotecard.mjs --video f.mp4 --start 30 --end 36 [--band 1344:1474]
 // NOT_APPLICABLE (exit 3): المقطع مش كارت اقتباس (مفيش إطار خلفيته داكنة موحّدة).
 import {execFileSync} from 'node:child_process';
 // أي خطأ قياس = «مش منطبق» بسبب مكتوب (مش crash ومش FAIL كاذب)
@@ -10,7 +10,7 @@ const video = arg('--video'); const start = Number(arg('--start'));
 if (!video) { console.error('لازم --video'); process.exit(2); }
 if (!Number.isFinite(start)) { console.log('مش منطبق  — مفيش --start (مش عارفين الكارت فين)'); process.exit(3); }
 const end = Number(arg('--end', String(start + 5)));
-const [top, bottom] = (arg('--band', '1344:1440')).split(':').map(Number).map((v) => Math.round(v / 2));
+const [top, bottom] = (arg('--band', '1344:1474')).split(':').map(Number).map((v) => Math.round(v / 2));
 const W = 540, H = 960;
 const raw = execFileSync('ffmpeg', ['-v','error','-ss',String(start),'-i',video,'-t',String(Math.max(0.5, end - start)),'-vf',`scale=540:960,fps=6`,'-f','rawvideo','-pix_fmt','gray','-'], {maxBuffer:1<<28});
 const n = Math.floor(raw.length / (W * H));

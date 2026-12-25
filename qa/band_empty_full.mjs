@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // ٣٦٣ — الباند فاضي: فحص **كل فريم** (مش عيّنة) بمرور واحد على الفيديو
-// node qa/band_empty_full.mjs --video f.mp4 [--band 1344:1440] [--scale 0.25] [--from 0] [--to dur]
+// node qa/band_empty_full.mjs --video f.mp4 [--band 1344:1474] [--scale 0.25] [--from 0] [--to dur]
 // الفكرة: نفك الفيديو مرة واحدة بـffmpeg ونقرا الفريمات من stdout قطعة-قطعة (مفيش ١٣٠٠ عملية ffmpeg).
 import {spawn} from 'node:child_process';
 const arg = (k, d = null) => { const i = process.argv.indexOf(k); return i > -1 ? process.argv[i + 1] : d; };
 const video = arg('--video'); if (!video) { console.error('لازم --video'); process.exit(2); }
 const SC = Number(arg('--scale') ?? 0.25);
-const [bandTop, bandBottom] = String(arg('--band') ?? '1344:1440').split(':').map(Number);
+const [bandTop, bandBottom] = String(arg('--band') ?? '1344:1474').split(':').map(Number);
 const W = Math.round(1080 * SC), H = Math.round(1920 * SC);
 const y0 = Math.round(bandTop * SC), y1 = Math.round(bandBottom * SC);
 const from = arg('--from'), to = arg('--to');
