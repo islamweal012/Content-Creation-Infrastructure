@@ -2,7 +2,7 @@
 // فخ libass: سطر كابشن فيه أكتر من لون ممكن يترسم بترتيب كلمات مقلوب.
 // البند قابل للقياس: بياخد ملف ASS + الفيديو، ويقارن موضع الكتلة الذهبية المرسومة
 // بموضع الكلمة الذهبية في النص الأصلي (RTL: الكلمة الأولى على اليمين).
-// node qa/caption_order.mjs --video f.mp4 --ass caps.ass [--band 1344:1440] [--tol 0.25]
+// node qa/caption_order.mjs --video f.mp4 --ass caps.ass [--band 1344:1474] [--tol 0.25]
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
 const arg = (k, d = null) => { const i = process.argv.indexOf(k); return i > -1 ? process.argv[i + 1] : d; };
@@ -10,7 +10,7 @@ const video = arg('--video'), assPath = arg('--ass');
 if (!video) { console.error('لازم --video'); process.exit(2); }
 if (!assPath) { console.log('مش منطبق — مفيش --ass (مش عارفين نص السطر ولا الكلمة الذهبية)'); process.exit(3); }
 if (!fs.existsSync(assPath)) { console.log(`مش منطبق — مفيش ملف ASS في ${assPath}`); process.exit(3); }
-const [bandTop, bandBottom] = String(arg('--band') ?? '1344:1440').split(':').map(Number);
+const [bandTop, bandBottom] = String(arg('--band') ?? '1344:1474').split(':').map(Number);
 const tol = Number(arg('--tol') ?? 0.25);
 
 // ── قراءة أسطر ASS متعددة الألوان

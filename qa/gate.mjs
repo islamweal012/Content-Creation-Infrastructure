@@ -1167,9 +1167,9 @@ function cueSpans(file) {
   }
 }
 
-// ── قرار ٤١٧: موضع الكابشن ٧٠–٧٥٪ من الارتفاع، ومنع أي تراكب مع منطقة اللوجو
+// ── قرار ٤١٧: موضع الكابشن في المنطقة السفلية (باند ١٣٤٤–١٤٧٤ — قرار ٢٥ ديسمبر ٢٠٢٦)، ومنع أي تراكب مع منطقة اللوجو
 {
-  const BAND = 'موضع الكابشن ٧٠–٧٥٪ ومنع التراكب مع اللوجو (قرار ٤١٧)';
+  const BAND = 'موضع الكابشن ١٣٤٤–١٤٧٤ ومنع التراكب مع اللوجو (قرار ٤١٧ · ٢٥ ديسمبر ٢٠٢٦)';
   const w4 = vs.width || 1080, h4 = vs.height || 1920;
   const logo = (() => {
     try {
@@ -1180,7 +1180,6 @@ function cueSpans(file) {
     } catch { return [460, 59, 160, 150]; }
   })();
   const logoTop = logo[1] * (h4 / 1920), logoBot = (logo[1] + logo[3]) * (h4 / 1920);
-  const bandTop4 = Math.round(h4 * 0.70), bandBot4 = Math.round(h4 * 0.75);
   // قرار ٤١٨-ب: البحث محصور في نطاق y بتاع الكابشن — وش الشيخ والنضارة والياقة فوقه
   const scanTop = Math.round(h4 * 0.65), scanBot = Math.round(h4 * 0.80);
   const scanH = scanBot - scanTop;
@@ -1191,9 +1190,12 @@ function cueSpans(file) {
   const STROKE_MIN = 2, STROKE_MAX = 40, NARROW_MIN = 4;
   // قرار ٢٢ ديسمبر ٢٠٢٦ (باند الهوك): أول ٨ ث الباند ٦٥–٧٧٪، وبعدها ٧٠–٧٥٪.
   const HOOK_SEC = 8;
+  // قرار ٢٥ ديسمبر ٢٠٢٦: باند ما بعد الهوك بقى ١٣٤٤–١٤٧٤ (كان ١٣٤٤–١٤٤٠ = ٧٠–٧٥٪).
+  // الأرقام px مش نسب لأن ١٤٧٤ = ٧٦٫٨٪ مش نسبة مدوّرة — بنحوّلها بنسبة ارتفاع الكادر.
+  const BAND_TOP_PX = 1344, BAND_BOTTOM_PX = 1474;
   const bandFor = (t) => (t < HOOK_SEC
     ? [Math.round(h4 * 0.65), Math.round(h4 * 0.77), '٦٥–٧٧٪ (هوك)']
-    : [Math.round(h4 * 0.70), Math.round(h4 * 0.75), '٧٠–٧٥٪']);
+    : [Math.round(h4 * (BAND_TOP_PX / 1920)), Math.round(h4 * (BAND_BOTTOM_PX / 1920)), '١٣٤٤–١٤٧٤']);
   // عينات الهوك كانت ناقصة خالص (مفيش ولا فريم في أول ٨ ث) — قرار ٢٢ ديسمبر
   const hookSamples = [1, 3, 5, 7].filter((t) => t < dur - 0.2);
   const pctSamples = [0.2, 0.35, 0.5, 0.65, 0.8].map((p5) => p5 * dur).filter((t) => t >= HOOK_SEC || dur <= HOOK_SEC);
@@ -1245,7 +1247,7 @@ const DOCUMENTED_NA = new Set([
   'endcard-button (لون الزر جوّه الكارت)',
   'كارت النهاية: خلفية/لوجو/سطر الوعد (ERR-I-15)',
   'أزرار المنصات: فئة اللون + مستطيل الزرار (ERR-V-41/44/46/47)',
-  'موضع الكابشن ٧٠–٧٥٪ ومنع التراكب مع اللوجو (قرار ٤١٧)',
+  'موضع الكابشن ١٣٤٤–١٤٧٤ ومنع التراكب مع اللوجو (قرار ٤١٧ · ٢٥ ديسمبر ٢٠٢٦)',
 ]);
 const templateBaseline = String(arg('--template-baseline') ?? '').trim().toLowerCase();
 const templateProofRaw = String(arg('--template-proof') ?? '').trim();

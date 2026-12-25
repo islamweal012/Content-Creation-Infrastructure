@@ -31,7 +31,7 @@ const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 
 // افتراضيات الكتابة بس — الفحص بياخد كل حاجة من القفل
 const DEFAULT_CFG = () => {
-  const [top, bottom] = String(arg('--band') ?? '1344:1440').split(':').map(Number);
+  const [top, bottom] = String(arg('--band') ?? '1344:1474').split(':').map(Number);
   return {
     band: [top, bottom],
     mask: {w: Number(arg('--mask-w') ?? 135), h: Number(arg('--mask-h') ?? 12), ink: Number(arg('--ink') ?? 170)},
@@ -128,7 +128,7 @@ if (has('--selftest')) {
   ok(!findException(tmp, 'ep1', 'bbb'), 'استثناء من غير معتمِد', 'مرفوض');
   ok(!findException(tmp, 'ep2', 'aaa'), 'حلقة تانية', 'مرفوض');
   // القفل مكتفي بذاته: الإعدادات بتتقرا من القفل مش من الافتراضيات
-  const lockCfg = (l) => ({band: Array.isArray(l.band) ? l.band : [1344, 1440], mask: l.mask && l.mask.w ? l.mask : {w: 135, h: 12, ink: 170}});
+  const lockCfg = (l) => ({band: Array.isArray(l.band) ? l.band : [1344, 1474], mask: l.mask && l.mask.w ? l.mask : {w: 135, h: 12, ink: 170}});
   const c1 = lockCfg({band: [1200, 1300], mask: {w: 200, h: 20, ink: 150}});
   ok(c1.band[0] === 1200 && c1.mask.w === 200 && c1.mask.ink === 150, 'الإعدادات من القفل', 'باند وماسك وعتبة من الملف');
   const c2 = lockCfg({});
@@ -178,7 +178,7 @@ if (!fs.existsSync(lockPath)) { console.log(`مش منطبق  — مفيش قف�
 const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
 // القفل مكتفي بذاته: الباند ومقاس الماسك وعتبة الحبر والفاصل من الملف نفسه
 const cfg = {
-  band: Array.isArray(lock.band) && lock.band.length === 2 ? lock.band : [1344, 1440],
+  band: Array.isArray(lock.band) && lock.band.length === 2 ? lock.band : [1344, 1474],
   mask: lock.mask && lock.mask.w && lock.mask.h ? lock.mask : {w: 135, h: 12, ink: 170},
 };
 const every = Math.max(1, Math.round(Number(lock.every ?? 1)));

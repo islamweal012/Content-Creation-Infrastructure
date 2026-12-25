@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ٣٣٥ — Word-by-Word Blur-Fade: الكابشن بيظهر كلمة-كلمة (خطوات)، مش سطر كامل مرة واحدة
-// node qa/wordfade.mjs --video f.mp4 --words 6 [--band 1344:1440] [--from 3] [--to 8]
+// node qa/wordfade.mjs --video f.mp4 --words 6 [--band 1344:1474] [--from 3] [--to 8]
 //        [--transcript words.json] [--min-match 0.85]
 // القياس (٢٤ ديسمبر ٢٠٢٦ — إصلاح بموافقة اسلام، قرار ٤٥٧):
 //   مع --transcript: **بصمة لكل كلمة** من word_timestamps (إسقاط أعمدة كامل الباند، ٢٧٠ عمود)
@@ -19,7 +19,7 @@ const arg = (k, d = null) => { const i = process.argv.indexOf(k); return i > -1 
 const video = arg('--video'); const words = Number(arg('--words'));
 if (!video) { console.error('لازم --video'); process.exit(2); }
 if (!Number.isFinite(words) || words <= 0) { console.log('مش منطبق  — مفيش --words (عدد كلمات المقطع مش معروف)'); process.exit(3); }
-const [top, bottom] = (arg('--band', '1344:1440')).split(':').map(Number).map((v) => Math.round(v / 2));
+const [top, bottom] = (arg('--band', '1344:1474')).split(':').map(Number).map((v) => Math.round(v / 2));
 const from = Number(arg('--from', '3')), to = Number(arg('--to', String(from + 5)));
 const step = Number(arg('--frames', '6'));
 const TR = arg('--transcript');
