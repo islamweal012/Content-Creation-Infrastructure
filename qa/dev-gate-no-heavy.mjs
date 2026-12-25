@@ -67,15 +67,23 @@ function grayFrame(file, ss, w, h, cropY, cropH) {
   return buf;
 }
 
-function inkHeight(buf, w, h) {
-  // أطول شريط صفوف متتالية فيه بكسلات فاتحة (حبر الكابشن)
+// نفس تصحيح gate.mjs (تشخيص ٢٥ ديسمبر ٢٠٢٦): صندوق الحبر مش أطول مقطع متصل.
+function inkRowCounts(buf, w, h) {
+  const rows = new Array(h);
+  for (let y = 0; y < h; y++) { let ink = 0; for (let x = 0; x < w; x++) if (buf[y * w + x] > 200) ink++; rows[y] = ink; }
+  return rows;
+}
+const INK_ROW_MIN = 8;
+function inkBox(rows) {
+  let first = -1, last = -1, gaps = 0;
+  for (let y = 0; y < rows.length; y++) if (rows[y] >= INK_ROW_MIN) { if (first < 0) first = y; last = y; }
+  if (first < 0) return {height: 0, gaps: 0};
+  for (let y = first; y <= last; y++) if (rows[y] < INK_ROW_MIN) gaps++;
+  return {height: last - first + 1, gaps};
+}
+function inkLongestRun(rows, w) {
   let best = 0, cur = 0;
-  for (let y = 0; y < h; y++) {
-    let ink = 0;
-    for (let x = 0; x < w; x++) if (buf[y * w + x] > 200) ink++;
-    // حبر = بكسلات فاتحة بكمية تشبه الكتابة (مش مساحة فاتحة كاملة ولا نقطة عابرة)
-    if (ink > 2 && ink < w * 0.6) { cur++; best = Math.max(best, cur); } else cur = 0;
-  }
+  for (let y = 0; y < rows.length; y++) { if (rows[y] > 2 && rows[y] < w * 0.6) { cur++; best = Math.max(best, cur); } else cur = 0; }
   return best;
 }
 
@@ -174,14 +182,16 @@ try {
 // ٥) ارتفاع حبر الكابشن على عيّنة فريمات
 try {
   const w = vs.width || 1080, h = vs.height || 1920;
-  const bandTop = Math.round(h * (1400 / 1920));
-  const bandH = Math.round(h * (300 / 1920));
+  const bandTop = Math.round(h * (1344 / 1920));   // باند الكابشن الحقيقي (قرار ٢٥ ديسمبر ٢٠٢٦)
+  const bandH = Math.round(h * (130 / 1920));
   const samples = [0.2, 0.35, 0.5, 0.65, 0.8].map((p) => p * dur);
-  const heights = samples.map((t) => {
-    try { return inkHeight(grayFrame(video, t, w, bandH, bandTop, bandH), w, bandH); } catch { return 0; }
+  const boxes = samples.map((t) => {
+    try { const rows = inkRowCounts(grayFrame(video, t, w, bandH, bandTop, bandH), w, bandH); return {box: inkBox(rows), run: inkLongestRun(rows, w)}; }
+    catch { return {box: {height: 0, gaps: 0}, run: 0}; }
   });
+  const heights = boxes.map((b) => b.box.height);
   const mx = Math.max(...heights);
-  add(mx >= 55, 'ارتفاع حبر الكابشن (px)', heights.join(' / ') + ` · أقصى ${mx}`);
+  add(mx >= 55, 'ارتفاع حبر الكابشن (px)', 'صندوق الحبر ' + heights.join(' / ') + ` · أقصى ${mx}` + ' · أطول مقطع متصل ' + boxes.map((b) => b.run).join(' / ') + ' (تشخيص)');
 } catch (e) { add(false, 'حبر الكابشن', 'خطأ: ' + e.message); }
 
 // ٦) الهاشتاجات + ٧) أرقام الحديث
