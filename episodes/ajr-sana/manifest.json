@@ -236,169 +236,225 @@
    "clip": "01_man_walking_desert_18741740.mp4",
    "drive_file_id": "1T3pguXv5ruCB4_epAyIaGWb84kM046ns",
    "beat": "s1",
-   "dur": 2.4
+   "dur": 2.4,
+   "md5": "b9ce0b75bb8b9a24da11c9fc903ae8bf",
+   "dhash": "1d6661e03537bd3e"
   },
   {
    "clip": "32_walking_legs_34913017.mp4",
    "drive_file_id": "1K7hByYtS4tGrgAQ7pxInCszWHEghS5Tb",
    "beat": "s1",
-   "dur": 2.4
+   "dur": 2.4,
+   "md5": "b98ebd5483130cd5c55dd4a2a0ca8243",
+   "dhash": "c331c99963d93977"
   },
   {
    "clip": "مسجد-ليل-02-ظل-مسجد-وغروب.mp4",
    "drive_file_id": "1EXQtwVtCktabnmjk5MDIG5WgA_5HhZk5",
    "beat": "s1",
-   "dur": 2.5
+   "dur": 2.5,
+   "md5": "7bb53ad17a840f060cab925e6f697f81",
+   "dhash": "03870347c7e44583"
   },
   {
    "clip": "مسجد-06-صحن-مسجد-مقوّس.mp4",
    "drive_file_id": "1ICH9aCVp-9hdHFyDZcaR9bbEBrz7XUZN",
    "beat": "s2",
-   "dur": 2.4
+   "dur": 2.4,
+   "md5": "af84a9d9112d5a3fe788b4dbeb845b66",
+   "dhash": "06969797970f0f0e"
   },
   {
    "clip": "lib2-17-حوش-باب-خشب-29277974-1080عمودي.mp4",
    "drive_file_id": "18dFfwNUcYs3NN5BU1BHyYZRW0K7yce-_",
    "beat": "s2",
-   "dur": 2.4
+   "dur": 2.4,
+   "md5": "0a875ddbe4e2b627c24ce418a1fdded7",
+   "dhash": "3f1b4f2d6d4b4052"
   },
   {
    "clip": "25_wudu_hands_7250214.mp4",
    "drive_file_id": "15J-GYX91RruSGNDpDLPT5AFDBSWlcs5M",
    "beat": "s3",
-   "dur": 3.0
+   "dur": 3.0,
+   "md5": "f7935d07ee614278ed40c8766a773ad0",
+   "dhash": "e1e1e34fcffe1e89"
   },
   {
    "clip": "8_window_light_31960017.mp4",
    "drive_file_id": "1E_RLz2jw-Fbw-mg4RtNMJAysd83pUFky",
    "beat": "s3",
-   "dur": 3.0
+   "dur": 3.0,
+   "md5": "cc30f8ec896b3837e4b2cfe8ad8d35b0",
+   "dhash": "0f0b9b9b1b131313"
   },
   {
    "clip": "زينة-04-شارع-المدينة-ليلا.mp4",
    "drive_file_id": "1IsQ6WnzpAWnG-YgAlRAnrXmHS8FAinEa",
    "beat": "s4",
-   "dur": 2.4
+   "dur": 2.4,
+   "md5": "605e10606946870df7f0446aa34c36d4",
+   "dhash": "256c2c0c1c1ce191"
   },
   {
    "clip": "lib1-11-جامع-ليل-عمودي-36271445-1080عمودي.mp4",
    "drive_file_id": "1lN18sLJbCyXPYH4GeBq2ESFYHDwoX1kU",
    "beat": "s4",
-   "dur": 2.4
+   "dur": 2.4,
+   "md5": "354250e7998154d1af087d1e874bfb52",
+   "dhash": "894d5611191f3f29"
   },
   {
    "clip": "ظل-01-ظل-راجل-على-الأرضية-1080.mp4",
    "drive_file_id": "1pljXNpbL5OYQb5WTdzIs-yH-UiAmJFTG",
    "beat": "s5",
-   "dur": 2.9
+   "dur": 2.9,
+   "md5": "423b48373fadabbc662d03a07efa57c3",
+   "dhash": "2303212038300305"
   },
   {
    "clip": "lib2-21-شارع-مئذنة-28434658-1080عمودي.mp4",
    "drive_file_id": "13TXqAalkJecAyU37PHrLtce5GyjBmEoC",
    "beat": "s6",
-   "dur": 2.5
+   "dur": 2.5,
+   "md5": "df9992921b5781a2fcd7d636dbddb154",
+   "dhash": "0f77161a18843c8c"
   },
   {
    "clip": "40_door_night_34458846.mp4",
    "drive_file_id": "1R7UB23Y5jUG2PMcfKwFarmo7k3kbYRbl",
    "beat": "s6",
-   "dur": 2.4
+   "dur": 2.4,
+   "md5": "acdeee6dbe918a97222b24cb83f91161",
+   "dhash": "63d0f1e969697959"
   },
   {
    "clip": "مسجد-ليل-06-مئذنة-ليلا.mp4",
    "drive_file_id": "1R_Er6KnJusTzeMqqi9ZIb4JpswTRmP5U",
    "beat": "s6",
-   "dur": 2.4
+   "dur": 2.4,
+   "md5": "282f3a368d30964ac456d9f246bbf8d7",
+   "dhash": "864606a6c2999d2f"
   },
   {
    "clip": "صلاة-01-رجل-يصلي-في-صحن-المسجد.mp4",
    "drive_file_id": "1HOQKSLSyWUxemuJMWjLYGHqDg-4KLpww",
    "beat": "s7",
-   "dur": 1.8
+   "dur": 1.8,
+   "md5": "8df06b927c457fe813b2cc2cd8bb2556",
+   "dhash": "05c7c7c5c5c7c746"
   },
   {
    "clip": "مسجد-05-ثريات-المسجد-من-الداخل.mp4",
    "drive_file_id": "1HuclJyL3fceGGfEoggIzsPa9HANUO2XW",
    "beat": "s7",
-   "dur": 1.8
+   "dur": 1.8,
+   "md5": "6cafba1b0b0b814bff494a6b7774f442",
+   "dhash": "a1e9c3474e5430b2"
   },
   {
    "clip": "مسجد-ليل-03-صحن-السلطان-أحمد.mp4",
    "drive_file_id": "1CtnrLmQ6iSQFMq5ju3YTtzdWXS2mHvb_",
    "beat": "s8",
-   "dur": 1.7
+   "dur": 1.7,
+   "md5": "4265a9ee0c11f0e203211c085de69c10",
+   "dhash": "9ebb3b3b0e0f0f4d"
   },
   {
    "clip": "lib1-12-داخل-جامع-نجفة-37662251-1080عمودي.mp4",
    "drive_file_id": "1h-Lxm03K_13IpU6OBjen2aI_p5sS0Pbj",
    "beat": "s8",
-   "dur": 1.7
+   "dur": 1.7,
+   "md5": "ae6c8201ac9e1e230aa64f8af462a3c4",
+   "dhash": "49cbe0871b1786e7"
   },
   {
    "clip": "34_sunrise_28925348.mp4",
    "drive_file_id": "1w6n6HV3NYUsnpQJ0sUiPyUn_kyAueWh8",
    "beat": "s9",
-   "dur": 2.5
+   "dur": 2.5,
+   "md5": "08f5e070c234dea07f9296a408372b8f",
+   "dhash": "3f216d5df9b83367"
   },
   {
    "clip": "31_calm_sky_29069414.mp4",
    "drive_file_id": "1-JSiecF0kj9o64ctOrpPJXL6WfeJvc_R",
    "beat": "s9",
-   "dur": 2.5
+   "dur": 2.5,
+   "md5": "330309a3a68e3c7b0505a9e3e9edf1ca",
+   "dhash": "0101801e40c00106"
   },
   {
    "clip": "2_minaret_39044221.mp4",
    "drive_file_id": "1oQdJZyPWbUE1ijW4OextpNG-lPWwf7nt",
    "beat": "s9",
-   "dur": 2.4
+   "dur": 2.4,
+   "md5": "01287c3a4244f4d2793b98d1b2379db6",
+   "dhash": "d82c907938b20092"
   },
   {
    "clip": "مسجد-ليل-01-آيا-صوفيا-عند-الغروب.mp4",
    "drive_file_id": "1Mqy9FlxU5J7NarMy01pBsGeU4QKn-b9u",
    "beat": "s9",
-   "dur": 2.5
+   "dur": 2.5,
+   "md5": "1d06bcb3765fbb6faf93589968dbf2d9",
+   "dhash": "77cd55140e4f0e94"
   },
   {
    "clip": "lib1-14-مآذن-الأزهر-6010695-1080عمودي.mp4",
    "drive_file_id": "1oHYg1OFJqxuQqinfmNDhJMo44n7J3AHz",
    "beat": "s9",
-   "dur": 2.5
+   "dur": 2.5,
+   "md5": "483e6786ebc660e4f4fc61fb1b99afa4",
+   "dhash": "668695b4b7070119"
   },
   {
    "clip": "lib1-13-الأزهر-ليلا-6010694.mp4",
    "drive_file_id": "1HcSVqhoBL7nNKhALmTC_ZeukNdkYoJLA",
    "beat": "s10",
-   "dur": 2.9
+   "dur": 2.9,
+   "md5": "51c4ebc578ac781dd48fe85a2e6a5f9a",
+   "dhash": "6571cece0f670721"
   },
   {
    "clip": "مسجد-ليل-04-جامع-الشيخ-زايد.mp4",
    "drive_file_id": "10qbgAPzqBVzUAiiut_yI2NzEr0SggULb",
    "beat": "s10",
-   "dur": 2.9
+   "dur": 2.9,
+   "md5": "f0fc07a20b7785d0e117a7f30e50519c",
+   "dhash": "37367e7fdbdbdc96"
   },
   {
    "clip": "مسجد-ليل-05-جامع-الشيخ-زايد-غروب.mp4",
    "drive_file_id": "1mvruIYY34l5GO7LiksIy6-xv6td3u8nC",
    "beat": "s10",
-   "dur": 2.9
+   "dur": 2.9,
+   "md5": "431887646cc04c55b2ef4aa62c5d8761",
+   "dhash": "0002928282920681"
   },
   {
    "clip": "lib1-15-جامع-سما-غامقة-6010699-1080عمودي.mp4",
    "drive_file_id": "1855pKeaKxMSjJLzEdiXV7Bkive2IUGA6",
    "beat": "s10",
-   "dur": 2.9
+   "dur": 2.9,
+   "md5": "a033a3e4f2ea4399d90cf06780f3328f",
+   "dhash": "899c9c8c4d6c9c9e"
   },
   {
    "clip": "26_mosque_arches_38361448.mp4",
    "drive_file_id": "1jIIg4XFLp7wYKmdUo4etPPGQyaQGM-JS",
    "beat": "s10",
-   "dur": 2.9
+   "dur": 2.9,
+   "md5": "2b285073005f03e8f65c5fcc46934240",
+   "dhash": "f8cc2f5636b73775"
   },
   {
    "clip": "صلاة-02-انعكاس-مصل-على-الأرض.mp4",
    "drive_file_id": "1q8GEIza2Ajo57Ng_BJzkTrreI5-i1qc_",
    "beat": "s10",
-   "dur": 3.0
+   "dur": 3.0,
+   "md5": "1071c25575255f2bab8a96cbbbe02b53",
+   "dhash": "45c7c7c7cfc7c7d1"
   }
  ],
  "sfx": [
