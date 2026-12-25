@@ -170,7 +170,10 @@ def read_counts(root):
     errs = grab('الأخطاء المسجلة')
     m = re.search(r'أصوات SFX.*?\*\*([٠-٩0-9]+) · ([٠-٩0-9]+) · ([٠-٩0-9]+) = ([٠-٩0-9]+)\*\*', md)
     sfx = m.groups() if m else ('—','—','—','—')
-    return items, decs, errs, sfx
+    # عدد المجموعات: بيتقرا من نفس ملف العدّاد — مفيش رقم مجموعات ثابت في نص الصفحة
+    mg = re.search(r'جوه الـ([٠-٩0-9]+) مجموعات', md)
+    groups = mg.group(1) if mg else '—'
+    return items, decs, errs, sfx, groups
 
 def experiment_items(root):
     """عدد بنود «تجربة الشكل الجديد» — بتتحسب من ملفها، ومش داخلة في عدّاد البنود."""
@@ -196,7 +199,7 @@ def main():
     ap.add_argument('--out', required=True)
     a = ap.parse_args()
     root = pathlib.Path(a.root); out = pathlib.Path(a.out)
-    items, decs, errs, sfx = read_counts(root)
+    items, decs, errs, sfx, _groups = read_counts(root)
 
     chk = (root / 'Library/checklist.md').read_text(encoding='utf-8')
     for pf in sorted((root / 'Library').glob('checklist-*.md')):
@@ -255,10 +258,13 @@ PAGE_RULES = [
     ('zad/index.html', r'(بوابة الفحص \()([٠-٩]+)( بند ساري)', 2, 'items'),
     ('zad/index.html', r'(وسجل الأخطاء \()([٠-٩]+)(\))', 2, 'errs'),
     ('zad/index.html', r'(<td>)([٠-٩]+)( بند ساري في [٠-٩]+ مجموعات)', 2, 'items'),
+    ('zad/index.html', r'(<td>[٠-٩]+ بند ساري في )([٠-٩]+)( مجموعات)', 2, 'groups'),
     ('zad/index.html', r'(<td>الأخطاء المسجلة</td><td>)([٠-٩]+)( في)', 2, 'errs'),
     ('zad/state.md', r'(بوابة الفحص \()([٠-٩]+)( بند ساري)', 2, 'items'),
     ('zad/state.md', r'(وسجل الأخطاء \()([٠-٩]+)(:)', 2, 'errs'),
     ('zad/state.md', r'(\| بنود بوابة المكتبة \| )([٠-٩]+)( بند ساري)', 2, 'items'),
+    ('zad/state.md', r'(\| بنود بوابة المكتبة \| [٠-٩]+ بند ساري في )([٠-٩]+)( مجموعات)', 2, 'groups'),
+    ('zad/state.md', r'(\| الأخطاء المسجلة \| [٠-٩]+ في )([٠-٩]+)( مجموعات)', 2, 'groups'),
     ('zad/state.md', r'(\| الأخطاء المسجلة \| )([٠-٩]+)( في)', 2, 'errs'),
     # عدّادات مكتوبة بإيد في صفحتين تانيين — كانت بتفضل قديمة بعد أي بند جديد
     ('zad/state.html', r'(<div><b>)([٠-٩]+)(</b><span>بند بوابة ساري</span></div>)', 2, 'items'),
@@ -268,6 +274,8 @@ PAGE_RULES = [
     ('zad/library.html', r'(<div><b>)([٠-٩]+)(</b><span>قرار مسجّل</span></div>)', 2, 'decs'),
     ('zad/state.html', r'(<div><b>)([٠-٩]+)(</b><span>قرار مسجّل</span></div>)', 2, 'decs'),
     ('zad/library.html', r'(العدد الحالي: )([٠-٩]+)( بند ساري)', 2, 'items'),
+    ('zad/library.html', r'(العدد الحالي: [٠-٩]+ بند ساري في )([٠-٩]+)( مجموعات)', 2, 'groups'),
+    ('zad/index.html', r'(<td>الأخطاء المسجلة</td><td>[٠-٩]+ في )([٠-٩]+)( مجموعات)', 2, 'groups'),
 ]
 
 AUDIT_RULES = [
@@ -279,15 +287,16 @@ AUDIT_RULES = [
     (r'بوابة الفحص[^\u0660-\u0669]{0,30}\(([\u0660-\u0669]{2,5})', 'items'),
     (r'بنود بوابة المكتبة[^\u0660-\u0669]{0,30}([\u0660-\u0669]{2,5})', 'items'),
     (r'العدد الحالي:\s*([\u0660-\u0669]{2,5})\s*بند ساري', 'items'),
+    (r'بند ساري في ([\u0660-\u0669]{1,3}) مجموعات', 'groups'),
     (r'الأخطاء المسجلة[^\u0660-\u0669]{0,40}([\u0660-\u0669]{2,5})', 'errs'),
     (r'سجل الأخطاء[^\u0660-\u0669]{0,20}\(([\u0660-\u0669]{2,5})', 'errs'),
 ]
 
 
-def audit_pages(root, items, decs, errs):
+def audit_pages(root, items, decs, errs, groups):
     """يفحص كل صفحات الموقع: أي رقم عدّاد مكتوب بإيد لازم يتطابق مع counts.md."""
     root = _Path(root)
-    want = {'items': _ar(items), 'decs': _ar(decs), 'errs': _ar(errs)}
+    want = {'items': _ar(items), 'decs': _ar(decs), 'errs': _ar(errs), 'groups': _ar(groups)}
     bad, seen = [], 0
     for f in sorted(list(root.rglob('*.html')) + list(root.rglob('*.md'))):
         if '.git' in f.parts:
@@ -310,10 +319,10 @@ def audit_pages(root, items, decs, errs):
     return True
 
 
-def sync_pages(root, items, decs, errs, check=False):
+def sync_pages(root, items, decs, errs, groups, check=False):
     """يكتب أرقام العدّاد في الصفحتين المكتوبتين بإيد. check=True: يفشل لو مش مطابق."""
     root = _Path(root)
-    want = {'items': _ar(items), 'decs': _ar(decs), 'errs': _ar(errs)}
+    want = {'items': _ar(items), 'decs': _ar(decs), 'errs': _ar(errs), 'groups': _ar(groups)}
     changed, drift = [], []
     for rel, pat, grp, key in PAGE_RULES:
         f = root / rel
@@ -341,14 +350,14 @@ if __name__ == '__main__':
         flag = '--check-pages' if check else '--sync-pages'
         pages_root = _Path(argv[argv.index(flag) + 1])
         root = _Path(__file__).resolve().parents[2]
-        items, decs, errs, sfx = read_counts(root)
-        d = sync_pages(pages_root, items, decs, errs, check=check)
-        audited = audit_pages(pages_root, items, decs, errs)
+        items, decs, errs, sfx, groups = read_counts(root)
+        d = sync_pages(pages_root, items, decs, errs, groups, check=check)
+        audited = audit_pages(pages_root, items, decs, errs, groups)
         if check and d:
             print('sync_pages: FAIL — الصفحات فيها أرقام مش من counts.md')
             _sys.exit(1)
         if not audited:
             _sys.exit(1)
-        print(f'sync_pages: ok — {items} بند · {decs} قرار · {errs} خطأ')
+        print(f'sync_pages: ok — {items} بند · {decs} قرار · {errs} خطأ · {groups} مجموعات')
         _sys.exit(0)
     main()
