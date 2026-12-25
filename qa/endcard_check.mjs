@@ -130,8 +130,12 @@ const bgDetail = corners.length
   : bgRegions.src;
 
 // ب) اللوجو ممنوع على الكارت — منطقة اللوجو المعتادة (x 460–620 · y 59–209)
-const logoRect = toRect(arg('--logo-rect')) || toRect(config.logo_rect);
-if (!logoRect) { console.error('مفيش logo_rect في إعدادات القالب — مش هخمّن موضع (قرار ٣٧٧)'); process.exit(2); }
+// قرار ٢٢٠ · ٢٣٨ · ٣٤٠: كارت النهاية **بدون لوجو**. المنطقة هنا **منطقة فحص غياب** مش إعلان لوجو،
+// فاسمها في الإعداد logo_absent_rect. الترتيب: --logo-rect ← logo_absent_rect ← logo_rect (اسم قديم للقوالب القديمة).
+const logoRect = toRect(arg('--logo-rect')) || toRect(config.logo_absent_rect) || toRect(config.logo_rect);
+const logoRectSrc = arg('--logo-rect') ? '--logo-rect'
+  : (config.logo_absent_rect ? 'logo_absent_rect' : (config.logo_rect ? 'logo_rect (اسم قديم)' : '—'));
+if (!logoRect) { console.error('مفيش logo_absent_rect في إعدادات القالب — مش هخمّن موضع (قرار ٣٧٧)'); process.exit(2); }
 // ب) اللوجو ممنوع على الكارت — بندوّر على بكسلات اللوجو نفسها (حواف عالية التباين) مش على اختلاف اللون عن خلفية مفترضة
 const logoEdge = (() => {
   const x0 = logoRect[0], y0 = logoRect[1], x1 = logoRect[0]+logoRect[2], y1 = logoRect[1]+logoRect[3];
@@ -240,7 +244,7 @@ const capTopDetail = 'حبر في ' + capTop.y0 + '–' + capTop.y1 + ' = ' + (c
 const rows = [
   ['أ) خلفية الكارت — داكنة ومغبشة (بند ١٤)', bgOk, bgDetail],
   ['أ-٢) منطقة الكابشن العلوية فاضية أثناء الكارت (قرار ٤١٦)', capTopOk, capTopDetail],
-  ['ب) مفيش لوجو على الكارت (٢٢٠/٢٣٨)', logoAbsent, `حواف قوية في منطقة اللوجو ${(logoEdge*100).toFixed(1)}% (الحد ٢٪) · متوسط اللون (${logoArea.map(v=>v.toFixed(0)).join(',')})`],
+  ['ب) مفيش لوجو على الكارت (٢٢٠/٢٣٨)', logoAbsent, `حواف قوية في منطقة فحص اللوجو ${(logoEdge*100).toFixed(1)}% (الحد ٢٪) · متوسط اللون (${logoArea.map(v=>v.toFixed(0)).join(',')}) · المنطقة من ${logoRectSrc}`],
   ['ج) سطر الوعد موجود ومقروء', promiseOk, bandDetail],
   ['د) الخط الذهبي #C9A227 ±١٠ وتباينه ≥ ٣:١ (قرار ٣٧٤)', goldOk, goldDetail],
   ['هـ) مدة الكارت ٤ ث ±٠٫٢ (قرار ٢٢٠ · GAP-01)', cardDurStatus,
