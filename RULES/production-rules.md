@@ -179,7 +179,7 @@
 
 ## مراجع المكتبة
 
-- `Library/checklist.md` — بوابة الفحص (٣٤٨ بند في ٩ مجموعات).
+- `Library/checklist.md` — بوابة الفحص (**٨ مجموعات** · عدد البنود في `Library/counts.md` — مولَّد، مفيش رقم مكتوب بالإيد).
 - `Library/decisions-log.md` — سجل القرارات (٧٩ قرار) والحاجات المفتوحة.
 - `Library/numbers-sheet.md` — الأرقام التقنية المعتمدة.
 - `Library/errors.md` — مكتبة الأخطاء — العدد الرسمي في `Library/counts.md` اللي لازم تتجنب.
