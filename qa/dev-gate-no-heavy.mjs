@@ -68,17 +68,28 @@ function grayFrame(file, ss, w, h, cropY, cropH) {
 }
 
 // نفس تصحيح gate.mjs (تشخيص ٢٥ ديسمبر ٢٠٢٦): صندوق الحبر مش أطول مقطع متصل.
-function inkRowCounts(buf, w, h) {
+// نفس حماية gate.mjs (٢٥ ديسمبر ٢٠٢٦): صف الحبر لازم يشبه كتابة، مش مساحة ساطعة.
+// حبر الصف ≤ ٩٠٪ من العرض · أطول شريحة متصلة ≤ ٣٥٪ من العرض — خلفية بيضا كلها ساطعة بتترفض.
+const INK_ROW_MIN = 8;
+const INK_ROW_MAX_FRAC = 0.90;
+const INK_RUN_MAX_FRAC = 0.35;
+function inkRowStats(buf, w, h) {
   const rows = new Array(h);
-  for (let y = 0; y < h; y++) { let ink = 0; for (let x = 0; x < w; x++) if (buf[y * w + x] > 200) ink++; rows[y] = ink; }
+  for (let y = 0; y < h; y++) {
+    let ink = 0, run = 0, maxRun = 0;
+    for (let x = 0; x < w; x++) {
+      if (buf[y * w + x] > 200) { ink++; run++; if (run > maxRun) maxRun = run; } else run = 0;
+    }
+    rows[y] = {ink, maxRun};
+  }
   return rows;
 }
-const INK_ROW_MIN = 8;
-function inkBox(rows) {
+const isInkRow = (r, w) => !!r && r.ink >= INK_ROW_MIN && r.ink <= w * INK_ROW_MAX_FRAC && r.maxRun <= w * INK_RUN_MAX_FRAC;
+function inkBox(rows, w) {
   let first = -1, last = -1, gaps = 0;
-  for (let y = 0; y < rows.length; y++) if (rows[y] >= INK_ROW_MIN) { if (first < 0) first = y; last = y; }
+  for (let y = 0; y < rows.length; y++) if (isInkRow(rows[y], w)) { if (first < 0) first = y; last = y; }
   if (first < 0) return {height: 0, gaps: 0};
-  for (let y = first; y <= last; y++) if (rows[y] < INK_ROW_MIN) gaps++;
+  for (let y = first; y <= last; y++) if (!isInkRow(rows[y], w)) gaps++;
   return {height: last - first + 1, gaps};
 }
 function inkLongestRun(rows, w) {
@@ -186,7 +197,7 @@ try {
   const bandH = Math.round(h * (130 / 1920));
   const samples = [0.2, 0.35, 0.5, 0.65, 0.8].map((p) => p * dur);
   const boxes = samples.map((t) => {
-    try { const rows = inkRowCounts(grayFrame(video, t, w, bandH, bandTop, bandH), w, bandH); return {box: inkBox(rows), run: inkLongestRun(rows, w)}; }
+    try { const rows = inkRowStats(grayFrame(video, t, w, bandH, bandTop, bandH), w, bandH); return {box: inkBox(rows, w), run: inkLongestRun(rows.map((r) => r.ink), w)}; }
     catch { return {box: {height: 0, gaps: 0}, run: 0}; }
   });
   const heights = boxes.map((b) => b.box.height);
@@ -638,13 +649,13 @@ endcardT = cardStart;
   if (!hook) skip('الهوك الخاطف في أول ثانيتين (قرار ٣١٤)', 'NOT_APPLICABLE — مفيش --hook-text');
   else { const r = runScript('hook-gate.mjs', ['--video', video, '--hook-text', hook]);
     add(r.code === 0, 'الهوك الخاطف في أول ثانيتين (قرار ٣١٤)', r.out.split('\n').slice(-2).join(' · ').slice(0, 300)); } }
-// قرار ٢٦٢ — المنطقة الآمنة (آخر بيكسل كابشن ≤ ١٦٣٢)
+// قرار ٢٦٢ · ٤٨٨ — المنطقة الآمنة (آخر بيكسل كابشن ≤ ١٤٧٤ = نهاية الباند)
 { const fr = (arg('--safe-frame') ?? '100');
   const r = runScript('safe_area.mjs', ['--video', video, '--frame', String(fr)]);
   const msg = r.out.split('\n').slice(-1)[0].slice(0, 200);
   // exit 3 = «مش منطبق» (مفيش كابشن في الإطار) — مش فشل ومش PASS كاذب
-  if (r.code === 3) skip('المنطقة الآمنة: آخر بيكسل كابشن ≤ ١٦٣٢ (قرار ٢٦٢)', msg);
-  else add(r.code === 0, 'المنطقة الآمنة: آخر بيكسل كابشن ≤ ١٦٣٢ (قرار ٢٦٢)', msg); }
+  if (r.code === 3) skip('المنطقة الآمنة: آخر بيكسل كابشن ≤ ١٤٧٤ (قرار ٤٨٨)', msg);
+  else add(r.code === 0, 'المنطقة الآمنة: آخر بيكسل كابشن ≤ ١٤٧٤ (قرار ٤٨٨)', msg); }
 
 
 // توضيح قرار ٣٢٢ — بداية الصوت بعد إزالة الصمت: مفيش فونيم يضيع
