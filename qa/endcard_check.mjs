@@ -3,7 +3,8 @@
 // الاستخدام: node qa/endcard_check.mjs --video f.mp4 [--start 7.0] [--logo-rect 460,59,160,150]
 // ٢١ ديسمبر ٢٠٢٦ (اسلام): باند سطر الوعد مش رقم مكتوب في الكود — بييجي من ملف إعداد الكارت،
 // ولو مفيش، البوابة بتلاقي الزرار الأول وبعدين أقرب باند نص فوقه. الأمر الافتراضي لازم يعدّي.
-import {arg, CLASSES, cardStart, loadConfig, rect as toRect, pair as toPair, grabFrame,
+import fs from 'node:fs';
+import {arg, CLASSES, cardStart, duration, loadConfig, rect as toRect, pair as toPair, grabFrame,
   findClassTime, classBBox, findInkBandAbove, GOLD, GOLD_TOL, goldLineColor, nearTarget} from './lib/endcard.mjs';
 
 // --selftest: بند انحدار إلزامي — الفاحص لازم يرفض الكارت القديم بالخط الفاتح
@@ -53,6 +54,19 @@ const cls = CLASSES[platform] || CLASSES.youtube;
 }
 
 const cs = cardStart(video, arg('--auto') !== null ? null : arg('--start'), config, cls);
+// GAP-01 (تقرير التشخيص ٢٥ ديسمبر ٢٠٢٦): مدة الكارت نفسه ما كانتش بتتقاس في أي بوابة —
+// المواصفة ٤ ث ±٠٫٢ بعد آخر كلمة (قرار ٢٢٠ · Library/endcard-spec.md) وendcard.json.card_from_end.
+const EXPECT_CARD = Number(arg('--card-dur-expected') ?? config.card_from_end ?? 4.0);
+const CARD_TOL = Number(arg('--card-dur-tol') ?? 0.2);
+const cardLen = duration(video) - cs.t;
+const cardDurOk = Math.abs(cardLen - EXPECT_CARD) <= CARD_TOL;
+// البند بيطبع الرقم دايمًا (حتى لو عدّى). FAIL لما الماستر تاريخ بنائه بعد تاريخ نفاذ البند،
+// وأي ماستر أقدم = WARN + استثناء بتاريخه — عشان ما نكسرش تسليم حلقة قديمة اتبنت على المواصفة القديمة.
+// تاريخ النفاذ = تاريخ الدمج على main (أمر main ٢٥ ديسمبر ٢٠٢٦) — بيتحدّث ساعة الدمج.
+const CARD_DUR_ENFORCE_FROM = String(arg('--card-dur-enforce-from') ?? '2026-12-26');
+const BUILT_AT = String(arg('--built-at') ?? fs.statSync(video).mtime.toISOString()).slice(0, 10);
+const cardDurEnforced = BUILT_AT >= CARD_DUR_ENFORCE_FROM;
+const cardDurStatus = cardDurOk ? true : (cardDurEnforced ? false : 'warn');
 const t = cs.t + 0.6;
 const {W, H, buf} = grabFrame(video, t);
 if (!buf || !buf.length || !H) { console.error('الفريم فاضي — المدخل مش فيديو، أو التوقيت بره المدة. مش هحكم على أرقام ناقصة.'); process.exit(2); }
@@ -229,8 +243,16 @@ const rows = [
   ['ب) مفيش لوجو على الكارت (٢٢٠/٢٣٨)', logoAbsent, `حواف قوية في منطقة اللوجو ${(logoEdge*100).toFixed(1)}% (الحد ٢٪) · متوسط اللون (${logoArea.map(v=>v.toFixed(0)).join(',')})`],
   ['ج) سطر الوعد موجود ومقروء', promiseOk, bandDetail],
   ['د) الخط الذهبي #C9A227 ±١٠ وتباينه ≥ ٣:١ (قرار ٣٧٤)', goldOk, goldDetail],
+  ['هـ) مدة الكارت ٤ ث ±٠٫٢ (قرار ٢٢٠ · GAP-01)', cardDurStatus,
+   `${cardLen.toFixed(2)}s (المتوقع ${EXPECT_CARD}±${CARD_TOL}s · بداية الكارت ${cs.t.toFixed(2)}s · المصدر: ${cs.src})`
+   + ` · بناء ${BUILT_AT} · النفاذ من ${CARD_DUR_ENFORCE_FROM}`
+   + (cardDurOk ? '' : (cardDurEnforced ? ' · FAIL' : ' · WARN — ماستر أقدم من النفاذ: استثناء بتاريخه'))],
 ];
-let fail=0;
-for (const [n,ok,d] of rows){ if(!ok) fail++; console.log(`${ok?'PASS':'FAIL'}  ${n}  —  ${d}`); }
-console.log(fail===0?'\nكارت النهاية عدّى ✓':`\nكارت النهاية مرفوض — ${fail} شرط`);
+let fail=0, warns=0;
+for (const [n,ok,d] of rows){
+  if (ok === 'warn') { warns++; console.log(`WARN  ${n}  —  ${d}`); continue; }   // WARN = ماستر قبل تاريخ النفاذ
+  if (!ok) fail++;
+  console.log(`${ok?'PASS':'FAIL'}  ${n}  —  ${d}`);
+}
+console.log(fail===0?`\nكارت النهاية عدّى ✓${warns?` (${warns} WARN — استثناء بتاريخ البناء، مش PASS)`:''}`:`\nكارت النهاية مرفوض — ${fail} شرط`);
 process.exitCode = fail===0?0:1;

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// بوابة المنطقة الآمنة — آخر بيكسل **حبر كابشن** ≤ نهاية الباند (قرار ٢٦٢ · ١٢٤٨–١٦٣٢)
-// الاستخدام: node qa/safe_area.mjs --video <file.mp4> --frame 100 [--band 1248:1632] [--max 1632]
+// بوابة المنطقة الآمنة — آخر بيكسل **حبر كابشن** ≤ نهاية الباند (قرار ٤١٧ · ٤٢٦: الباند ١٣٤٤–١٤٤٠)
+// الاستخدام: node qa/safe_area.mjs --video <file.mp4> --frame 100 [--band 1344:1440] [--max 1440]
 //
 // قاعدة ٢٠ ديسمبر ٢٠٢٦ (اسلام، عبر main): البند بيقيس **حبر الكابشن**، مش سطوع الصورة.
 // تحت الباند صورة المصدر مكشوفة (مكان واجهة تيك توك) وده مقصود — سطوعها مش كابشن.
@@ -14,9 +14,12 @@ const arg = (k, d = null) => {
 const video = arg('--video');
 let frame = Number(arg('--frame', '100'));
 if (!Number.isFinite(frame)) frame = 100;   // مفيش NaN كإطار
-const [bandTop, bandBottom] = (arg('--band', '1248:1632') || '1248:1632').split(':').map(Number);
+const [bandTop, bandBottom] = (arg('--band', '1344:1440') || '1344:1440').split(':').map(Number);
 const maxBottom = Number(arg('--max', String(bandBottom)));
 if (!video) { console.error('لازم --video'); process.exit(2); }
+// الباند الافتراضي بقى ١٣٤٤–١٤٤٠ (قرار ٤١٧ · ٤٢٦ — ٧٠–٧٥٪ من ١٩٢٠). الباند القديم ١٢٤٨–١٦٣٢ ملغي،
+// فأي ماستر اتبنى عليه هيفشل هنا — وده مقصود، مش باج في الفاحص.
+console.log(`الباند: ${bandTop}–${bandBottom}${process.argv.includes('--band') ? ' (مُمرَّر)' : ' (الافتراضي — قرار ٤١٧ · ٤٢٦)'} · الحد ${maxBottom} · أي ماستر على الباند القديم ١٢٤٨–١٦٣٢ هيفشل هنا`);
 
 const W = 1080, H = 1920;
 const raw = execFileSync('ffmpeg', ['-v','error','-i',video,'-vf',`select=eq(n\\,${frame})`,'-frames:v','1','-f','rawvideo','-pix_fmt','gray','-'], {maxBuffer: 1<<27});

@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // ٣٦٣ — الباند فاضي وقت كلام منطوق: عيّنة كل ٠٫٢ث، أي فريم بلا حبر = FAIL
-// node qa/band_empty.mjs --video f.mp4 --from <ث> --to <ث> [--band 1248:1632] [--step 0.2]
+// node qa/band_empty.mjs --video f.mp4 --from <ث> --to <ث> [--band 1344:1440] [--step 0.2]
 import {execFileSync} from 'node:child_process';
 const arg = (k, d = null) => { const i = process.argv.indexOf(k); return i > -1 ? process.argv[i + 1] : d; };
 const video = arg('--video'); if (!video) { console.error('لازم --video'); process.exit(2); }
 const from = arg('--from'), to = arg('--to');
 if (from === null || to === null) { console.log('مش منطبق  — مفيش --from/--to (مش عارفين مدة الكابشن المنطوق)'); process.exit(3); }
-const [bandTop, bandBottom] = String(arg('--band') ?? '1248:1632').split(':').map(Number);
+const [bandTop, bandBottom] = String(arg('--band') ?? '1344:1440').split(':').map(Number);
 const step = Number(arg('--step') ?? 0.2);
+console.log(`الباند: ${bandTop}–${bandBottom}${process.argv.includes('--band') ? ' (مُمرَّر)' : ' (الافتراضي — قرار ٤١٧ · ٤٢٦)'} · أي ماستر على الباند القديم ١٢٤٨–١٦٣٢ هيفشل هنا`);
 const W = 540, H = 960, SC = 0.5;
 const empties = []; let n = 0;
 for (let t = Number(from); t <= Number(to); t += step) {

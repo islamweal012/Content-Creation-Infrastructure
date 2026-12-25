@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ٣٤٨ — تغطية الترجمة المحروقة والواترمارك ١٠٠٪ (باند ١٢٤٨–١٦٣٢)
-// node qa/coverage.mjs --video delivered.mp4 --source source.mp4 [--band 1248:1632] [--frame 100] [--residual 0.25]
+// node qa/coverage.mjs --video delivered.mp4 --source source.mp4 [--band 1344:1440] [--frame 100] [--residual 0.25]
 // بيقيس: كل صف فيه حبر نص في المصدر — هل اتغطى في المسلَّم؟ (حبر الصف في المسلَّم ≤ نسبة من المصدر = مغطى)
 // NOT_APPLICABLE (exit 3): مفيش --source (مش عارف إيه اللي كان محروق) أو مفيش صفوف حبر في المصدر.
 import {execFileSync} from 'node:child_process';
@@ -8,7 +8,7 @@ const arg = (k, d = null) => { const i = process.argv.indexOf(k); return i > -1 
 const video = arg('--video'), source = arg('--source');
 if (!video) { console.error('لازم --video'); process.exit(2); }
 if (!source) { console.log('مش منطبق  — مفيش --source: مش عارف إيه اللي كان محروق في الأصل'); process.exit(3); }
-const [top, bottom] = (arg('--band', '1248:1632') || '').split(':').map(Number);
+const [top, bottom] = (arg('--band', '1344:1440') || '').split(':').map(Number);
 const frame = Number(arg('--frame', '100'));
 const residual = Number(arg('--residual', '0.25'));
 const W = 1080;
