@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // ٣٦٣ — نص محروق من المصدر مكشوف فوق الباند (ترجمة/تايتل) — لازم يتفلاج
-// node qa/burned_text.mjs --video f.mp4 [--band-top 1248] [--from 0] [--to <dur>] [--step 0.5] [--min-rows 3]
+// node qa/burned_text.mjs --video f.mp4 [--band-top 1344] [--from 0] [--to <dur>] [--step 0.5] [--min-rows 3]
 // الكشف: صفوف «حبر نص» (مقاطع ساطعة قصيرة متعددة) بره الباند، متتالية رأسيًا ≥ min-rows، في منطقة عرض واسعة.
 // الحدود (مهمة): بيكشف نص ساطع على خلفية أغمق. مش بيكشف نص غامق على خلفية ساطعة، ولا نص ملون منخفض التباين،
 // ولا بيعرف *إيه* المكتوب — فمش بديل عن المراجعة البصرية.
 import {execFileSync} from 'node:child_process';
 const arg = (k, d = null) => { const i = process.argv.indexOf(k); return i > -1 ? process.argv[i + 1] : d; };
 const video = arg('--video'); if (!video) { console.error('لازم --video'); process.exit(2); }
-const bandTop = Number(arg('--band-top') ?? 1248);
+const bandTop = Number(arg('--band-top') ?? 1344);
 const step = Number(arg('--step') ?? 0.5);
 const minRows = Number(arg('--min-rows') ?? 3);
 const W = 540, H = 960, SC = 0.5;

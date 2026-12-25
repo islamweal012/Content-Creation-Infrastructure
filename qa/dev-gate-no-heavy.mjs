@@ -35,6 +35,17 @@ if (!video || !fs.existsSync(video)) {
   process.exit(2);
 }
 
+// النسخة (المنصة) — تتعلن صريحة (تقرير التشخيص ٢٥ ديسمبر ٢٠٢٦، بند «النسخة من اسم الملف»):
+// التخمين من اسم الملف كان بيتبعت لـbuttons.mjs كأنه إعلان، فسطر التقرير يقول يوتيوب والقياس على تيك توك.
+// المصدر بيُطبع دايمًا، وغياب أي دليل = WARN صريح مش سكوت.
+const _det = detectPlatform(video);
+const PLATFORM = (arg('--platform') || _det.platform || 'youtube').toLowerCase();
+const PLATFORM_SRC = arg('--platform') ? '--platform' : (_det.platform ? 'اسم الملف' : 'افتراضي — مفيش دليل');
+// المرحلة الحالية (أمر main ٢٥ ديسمبر ٢٠٢٦): WARN بس. الموجة ٢ بتحوّله FAIL في كوميت منفصل.
+if (!arg('--platform') && !_det.platform) {
+  console.log('WARN  النسخة مش معلنة ولا موجودة في اسم الملف — الافتراضي youtube. مرّر --platform صراحة (تشخيص ٢٥ ديسمبر)');
+}
+
 const rows = [];
 let btnRectUsed = null;
 let endcardT = null; // بداية الكارت — بيتستثنى من فحص التكرار (قالب مشترك لكل الحلقات) // ERR-V-44: مستطيل الزرار — بيتحدد في فحص الزرار وبيستثنى في فحص النيون
@@ -586,7 +597,7 @@ else if (_cd !== null && Number.isFinite(Number(_cd))) { cardStart = Math.max(0,
 else {
   // الحل كله في lib: --start ← config.card_start ← config.card_from_end ← ديتكت (آخر حل)
   const _cfg = loadConfig(video, arg('--endcard-config')).config;
-  const _cls = CLASSES[(arg('--platform') || detectPlatform(video).platform || 'youtube').toLowerCase()] || CLASSES.youtube;
+  const _cls = CLASSES[PLATFORM] || CLASSES.youtube;
   const _cs = resolveCardStart(video, null, _cfg, _cls);
   cardStart = _cs.t; cardStartSrc = _cs.src;
   cardStartAuto = !/config|صريح/.test(_cs.src);
@@ -596,11 +607,11 @@ else if (cardStartAuto) console.log(`INFO  بداية كارت النهاية ${
 endcardT = cardStart;
 // ERR-I-15 — كارت النهاية (لوجو · خلفية · سطر الوعد)
 { const _ecfg = arg('--endcard-config');
-  const r = runScript('endcard_check.mjs', ['--video', video, ...(cardStartAuto ? ['--auto'] : ['--start', String(cardStart)]), ...(_ecfg ? ['--endcard-config', _ecfg] : [])]);
+  const r = runScript('endcard_check.mjs', ['--video', video, '--platform', PLATFORM, ...(cardStartAuto ? ['--auto'] : ['--start', String(cardStart)]), ...(_ecfg ? ['--endcard-config', _ecfg] : [])]);
   add(r.code === 0, 'كارت النهاية: خلفية/لوجو/سطر الوعد (ERR-I-15)', r.out.split('\n').slice(-2).join(' · ').slice(0, 300)); }
 // ERR-V-41/44/46/47 — أزرار المنصات
 { const _ecfg2 = arg('--endcard-config');
-  const r = runScript('buttons.mjs', ['--video', video, '--platform', (detectPlatform(video).platform || 'youtube'), ...(cardStartAuto ? ['--auto'] : ['--endcard-start', String(cardStart)]), ...(_ecfg2 ? ['--endcard-config', _ecfg2] : [])]);
+  const r = runScript('buttons.mjs', ['--video', video, '--platform', PLATFORM, ...(cardStartAuto ? ['--auto'] : ['--endcard-start', String(cardStart)]), ...(_ecfg2 ? ['--endcard-config', _ecfg2] : [])]);
   add(r.code === 0, 'أزرار المنصات: فئة اللون + مستطيل الزرار (ERR-V-41/44/46/47)', r.out.split('\n').slice(-2).join(' · ').slice(0, 300)); }
 // ERR-V-43 — الأرقام العربية-الهندية (لو فيه كابشن)
 { const capFiles = (arg('--caption') || '').split(',').filter(Boolean);
@@ -660,7 +671,7 @@ runItem('workflow_check.mjs', [], 'شرط أمني على workflows فيها أ�
   else add(okMode, 'وضع القالب (قرار ٣٣٤)', okMode ? `الوضع ${mode}` : `«${mode}» مش وضع معتمد — المسموح: calm-luxury | sermon-cinema`); }
 { const wd = arg('--caption-words');
   if (!wd) skip('كلمة-كلمة Word-by-Word (قرار ٣٣٥)', 'NOT_APPLICABLE — مفيش --caption-words');
-  else runItem('wordfade.mjs', ['--video', video, '--words', String(wd), '--from', String((arg('--wordfade-from') ?? '3')), '--to', String((arg('--wordfade-to') ?? '8'))], 'كلمة-كلمة Word-by-Word (قرار ٣٣٥)'); }
+  else runItem('wordfade.mjs', ['--video', video, '--words', String(wd), '--from', String((arg('--wordfade-from') ?? '3')), '--to', String((arg('--wordfade-to') ?? '8')), ...(arg('--transcript') ? ['--transcript', String(arg('--transcript'))] : [])], 'كلمة-كلمة Word-by-Word (قرار ٣٣٥)'); }
 skip('gold_sweep.mjs (منفصل)', 'heavy — أداة تطوير');
 
 // بند ٥٦ (٢١ ديسمبر ٢٠٢٦): نص الكابشن لازم يطابق الصوت المنطوق كلمة-بكلمة.
@@ -691,7 +702,7 @@ skip('defocus_stab.mjs (منفصل)', 'heavy — أداة تطوير');
 { const cf = arg('--caption-from'), ct = arg('--caption-to');
   if (cf === null || ct === null) skip('الباند فاضي وقت كلام منطوق (قرار ٣٦٣)', 'NOT_APPLICABLE — مفيش --caption-from/--caption-to');
   else runItem('band_empty_full.mjs', ['--video', video, '--from', String(cf), '--to', String(ct)], 'الباند فاضي وقت كلام منطوق — كل فريم (قرار ٣٦٣)'); }
-{ const bt = Number(arg('--band-top') ?? 1248);
+{ const bt = Number(arg('--band-top') ?? 1344);
   const cardY = Number(arg('--card-y') ?? 229), logoBottom = Number(arg('--logo-bottom') ?? 209);
   const overlap = cardY < logoBottom;
   add(!overlap, 'صفر تداخل بين كارت الشيخ واللوجو (قرار ٣٦٣)', `كارت y=${cardY} · حافة اللوجو ${logoBottom} · الفاصل ${cardY - logoBottom}px`); }

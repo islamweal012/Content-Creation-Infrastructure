@@ -207,12 +207,17 @@ const fmt = (c) => `#${c.slice(0,3).map((v) => Math.round(v).toString(16).padSta
 const rows = [
   [`١) زرار ${spec.label} قبل الضغط (نسخة: ${platform} · المصدر: ${platformSrc})`, !!firstRed && redStable,
     firstRed ? `${fmt(firstRed.c)} @${firstRed.t.toFixed(2)}s · هضبة ${redRun.len} عيّنة · المرجع من القالب ${_btnRef.before || '—'}` : `مالقاش فئة «${cls.label}»`],
-  STATIC_BTN
-    ? [`٢) الزر ثابت لآخر فريم (قرار ٤٢٠) — الحالة الرمادية مش مطلوبة`, staticButtonOk(lastSample, isBase),
-       lastSample ? `${fmt(lastSample.c)} @${lastSample.t.toFixed(2)}s (آخر عيّنة) · المرجع ${_btnRef.before || '—'} · الحالة المضغوطة: N/A` : 'مفيش عيّنة']
-    : [`٢) الحالة المضغوطة رمادي محايد`, !!lastGrey && greyStable,
-       lastGrey ? `${fmt(lastGrey.c)} @${lastGrey.t.toFixed(2)}s · هضبة ${greyRun.len} عيّنة · المرجع من القالب ${_btnRef.after || '—'}` : 'مالقاش رمادي محايد'],
-  ['٣) مستطيل الزرار لبند النيون',
+  // قرار ٤٢٠ (٢٢ ديسمبر ٢٠٢٦): الزر ثابت أحمر لآخر فريم — التحوّل الرمادي «تم الاشتراك» ملغي.
+  // الصف القديم بيتسجل **N/A** (مش PASS ولا FAIL ولا SKIP — نفس أسلوب صفوف N/A في قرار ٤١٨)،
+  // وبدله بند حقيقي: الزر بلون المنصة في آخر عيّنة.
+  ...(STATIC_BTN
+    ? [[`٢) الزر ثابت بلون المنصة لآخر فريم (قرار ٤٢٠)`, staticButtonOk(lastSample, isBase),
+        lastSample ? `${fmt(lastSample.c)} @${lastSample.t.toFixed(2)}s (آخر عيّنة) · المرجع ${_btnRef.before || '—'}` : 'مفيش عيّنة'],
+       [`٣) الحالة المضغوطة (رمادي «تم الاشتراك») — N/A`, null,
+        'ملغية بقرار ٤٢٠: مفيش تحوّل رمادي على يوتيوب. صف N/A مش PASS']]
+    : [[`٢) الحالة المضغوطة رمادي محايد`, !!lastGrey && greyStable,
+        lastGrey ? `${fmt(lastGrey.c)} @${lastGrey.t.toFixed(2)}s · هضبة ${greyRun.len} عيّنة · المرجع من القالب ${_btnRef.after || '—'}` : 'مالقاش رمادي محايد']]),
+  ['٤) مستطيل الزرار لبند النيون',
    // قرار main ٢٢ ديسمبر ٢٠٢٦: مستطيل الزرار بيتقاس من الفريم. القالب اللي مستطيله مش مقيس
    // ما يعدّيش بـconfig — لازم --button-rect، والتقرير يقول «غير مقيس» مش PASS كاذب.
    !(config.button_rect_unverified && !String(rectSrc).startsWith('--button-rect')),
@@ -248,18 +253,22 @@ if (spec.border && firstRed) {
   const b = execFileSync('ffmpeg', ['-v','error','-ss',String(firstRed.t),'-i',video,'-frames:v','1','-f','rawvideo','-pix_fmt','rgb24','-'], {maxBuffer: 1<<27});
   const Hh = Math.round(b.length / (W * 3));
   const frac = borderWhiteFraction(b, W, Hh, rect, 30, spec.border_min);
-  rows.push([`٤) إطار أبيض حول زرار تيك توك (≥ ${spec.border_min}) — عيّنة للداخل، الأركان المدورة مستثناة`, frac >= 0.85, `${(frac*100).toFixed(1)}% من الإطار المستقبم أبيض`]);
+  rows.push([`٥) إطار أبيض حول زرار تيك توك (≥ ${spec.border_min}) — عيّنة للداخل، الأركان المدورة مستثناة`, frac >= 0.85, `${(frac*100).toFixed(1)}% من الإطار المستقبم أبيض`]);
 }
-let fail = 0;
-for (const [n, ok, d] of rows) { if (!ok) fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}  —  ${d}`); }
+let fail = 0, na = 0;
+for (const [n, ok, d] of rows) {
+  if (ok === null) { na++; console.log(`N/A  ${n}  —  ${d}`); continue; }   // N/A = بند ملغي بقرار، مش PASS
+  if (!ok) fail++;
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}  —  ${d}`);
+}
 
 // المسار اليدوي (ERR-V-47): لازم ما يرميش استثناء، ويستنتج من اللون
 if (clickAt !== null && clickAt !== undefined) {
   const t = Number(clickAt);
   const c = sampleAt(t);
   const state = isBase(c) ? spec.label : isGrey(c) ? 'مضغوط (رمادي)' : 'لون مختلط';
-  console.log(`${state === 'لون مختلط' ? 'WARN' : 'PASS'}  ٤) المسار اليدوي --click-at ${t}s  —  ${fmt(c)} → ${state} (مفيش استثناء)`);
+  console.log(`${state === 'لون مختلط' ? 'WARN' : 'PASS'}  ٦) المسار اليدوي --click-at ${t}s  —  ${fmt(c)} → ${state} (مفيش استثناء)`);
   if (state === 'لون مختلط') fail++;
 }
-console.log(fail === 0 ? '\nالأزرار عدّت ✓' : `\nالأزرار مرفوضة — ${fail} شرط`);
+console.log(fail === 0 ? `\nالأزرار عدّت ✓${na ? ` (${na} صف N/A — ملغي بقرار، مش PASS)` : ''}` : `\nالأزرار مرفوضة — ${fail} شرط`);
 process.exitCode = fail === 0 ? 0 : 1;

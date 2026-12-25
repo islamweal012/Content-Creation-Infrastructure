@@ -20,6 +20,23 @@ const FALLBACK = arg('--fallback', 'none');   // احتياطي طارئ بس �
 const MAXW = Number(arg('--max-words', '4'));
 const OFFSET = Number(arg('--offset', '0'));   // زحزحة كل الكابشن دفعة واحدة (مثال: طول الهوك ٢٫٩٢٠)      // قرار ٣٢٧: تقسيم ٢–٤ كلمات
 const KEYFILE = arg('--key-file', `${process.env.HOME}/.vault/groq-api-key-36f4dc/password`);
+// prompt مصري مختصر (تقرير التشخيص ٢٥ ديسمبر ٢٠٢٦): Groq بيرفع دقة التفريغ لما يعرف اللهجة.
+// المصدر الوحيد للمفردات هو Library/egyptian-lexicon.json — مفيش قائمة مكتوبة بالإيد هنا،
+// والـprompt بيتسجل في ملف التفريغ عشان أي تفريغ يبقى معروف اتعمل بأي prompt.
+const LEXICON = arg('--lexicon', 'Library/egyptian-lexicon.json');
+const NO_PROMPT = arg('--no-prompt') !== null;
+function egyptianPrompt(path) {
+  try {
+    const L = JSON.parse(fs.readFileSync(path, 'utf8'));
+    const terms = [...Object.keys(L.phrase_map || {}), ...Object.keys(L.colloquial_map || {})];
+    const uniq = [...new Set(terms)].slice(0, 14);
+    return `عامية مصرية (لهجة القاهرة)، مش فصحى. كلمات زي: ${uniq.join('، ')}`.slice(0, 220);
+  } catch (e) {
+    console.error(`⚠ مفيش lexicon مقروء (${path}): ${String(e.message).split('\n')[0]} — التفريغ بدون prompt`);
+    return null;
+  }
+}
+const PROMPT = NO_PROMPT ? null : (arg('--prompt') || egyptianPrompt(LEXICON));
 // خط الـASS: Cairo Black ناقصه أشكال Presentation Forms فمسار libass بيرسم مربعات (قرار ٣٨٦)
 // فالحروق على libass بـNoto Kufi · الإنتاج بيسحب الكابشن بـPIL + harfbuzz على Cairo Black
 const FONT = arg('--font', 'Noto Kufi Arabic');
@@ -47,6 +64,7 @@ async function groq() {
   fd.append('file', new Blob([fs.readFileSync(AUDIO)]), AUDIO.split('/').pop());
   fd.append('model', MODEL);
   fd.append('language', LANG);
+  if (PROMPT) fd.append('prompt', PROMPT);
   fd.append('response_format', 'verbose_json');
   fd.append('timestamp_granularities[]', 'word');
   fd.append('timestamp_granularities[]', 'segment');
@@ -123,7 +141,7 @@ if (OFFSET) {
 
 const transcript = {
   source_audio: AUDIO, audio_sha256: audioSha, audio_duration: dur,
-  provider: res.provider, model: res.model, language: LANG,
+  provider: res.provider, model: res.model, language: LANG, prompt: PROMPT || null,
   generated_at: new Date().toISOString(),
   segments, words,
   normalization: { nudged, shortened, offset: OFFSET },
@@ -182,6 +200,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 console.log(`transcribe: ${res.provider}/${res.model} · ${words.length} كلمة · ${segments.length} جملة · ${dur.toFixed(2)}s · آخر كلمة عند ${words[words.length - 1].end.toFixed(2)}s`);
 console.log(`تسوية التداخل: ${nudged} بداية اتزحزحت · ${shortened} نهاية اتقصّرت · مفيش كابشن متداخل`);
+console.log(PROMPT ? `prompt مصري: ${PROMPT}` : 'prompt مصري: مفيش (--no-prompt) — التفريغ على الإعداد الافتراضي');
 if (OFFSET) console.log(`إزاحة مطبقة: +${OFFSET} ث على كل الكابشن (هوك/مقدمة)`);
 console.log(`الصوت SHA-256: ${audioSha}`);
 if (SRT) console.log(`SRT: ${SRT}`);

@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // ٣٦٣ — نوع الباند: تدرّج بـfeather ولا حافة حادة (بلوك مصمت)
-// node qa/band_edge.mjs --video f.mp4 --frame 100 [--band-top 1248] [--min-feather 20]
+// node qa/band_edge.mjs --video f.mp4 --frame 100 [--band-top 1344] [--min-feather 20]
 // بيقيس عرض منطقة الانتقال (صفوف بتتدرج من الخلفية لباند الكابشن) فوق حافة الباند.
 import {execFileSync} from 'node:child_process';
 const arg = (k, d = null) => { const i = process.argv.indexOf(k); return i > -1 ? process.argv[i + 1] : d; };
 const video = arg('--video'); if (!video) { console.error('لازم --video'); process.exit(2); }
 const frame = Number(arg('--frame') ?? 100);
-const bandTop = Number(arg('--band-top') ?? 1248);
+const bandTop = Number(arg('--band-top') ?? 1344);
 const minFeather = Number(arg('--min-feather') ?? 20);
 const W = 1080, H = 1920;
 const raw = execFileSync('ffmpeg', ['-v','error','-i',video,'-vf',`select=eq(n\\,${frame})`,'-frames:v','1','-f','rawvideo','-pix_fmt','gray','-'], {maxBuffer:1<<27});
