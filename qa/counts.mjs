@@ -60,6 +60,47 @@ const errs = ledger.rows.length;
         bad.push(`${f}: «${n} بند ساري» — الصح ${items}`);
       }
     }
+    // قاعدة (أ): سطر الجدول الرسمي في counts.md لازم يساوي الرقم المحسوب من الملفات.
+    // (النمط القديم فوق بيمسك «N بند …» في الدوكس؛ السطر ده رقمه مش متبوع بكلمة «بند» فمكانش بيتفحص.)
+    {
+      const cm = fs.readFileSync('Library/counts.md', 'utf8');
+      const row = cm.match(/\| \*\*بنود البوابة السارية\*\* \| \*\*([٠-٩0-9]+)\*\*/);
+      if (row) {
+        const n = ar2(row[1]);
+        if (n === items) ok++;
+        else bad.push(`Library/counts.md: «بنود البوابة السارية» = ${n} — الصح ${items}`);
+      }
+    }
+    // قاعدة (ب): «آخر بند: <مجموعة> <رقم>» يتقارن بآخر بند مرقّم في ملف المجموعة التفصيلي.
+    // اسم مجموعة مش في الخريطة = تحذير مطبوع، مش FAIL (عشان مفيش فشل غامض).
+    {
+      const dir = 'Library';
+      const files = fs.readdirSync(dir).filter((f) => /^checklist-\d+-.*\.md$/.test(f));
+      const lastOf = {};
+      for (const f of files) {
+        const txt = fs.readFileSync(dir + '/' + f, 'utf8');
+        const nums = [...txt.matchAll(/^([٠-٩0-9]+)\. /gm)].map((m) => ar2(m[1])).filter((n) => !Number.isNaN(n));
+        if (nums.length) lastOf[f] = Math.max(...nums);
+      }
+      const norm = (v) => v.replace(/[\s\-–—]/g, '');
+      const cm = fs.readFileSync('Library/counts.md', 'utf8');
+      for (const line of cm.split('\n')) {
+        if (!line.includes('آخر بند')) continue;
+        const body = line.slice(line.indexOf('آخر بند') + 'آخر بند'.length);
+        for (const part of body.split('·')) {
+          const mm = part.match(/([\u0621-\u064A][\u0621-\u064A\s]{2,}?)\s+([٠-٩]{1,3})\s*$/);
+          if (!mm) continue;
+          const name = mm[1].trim();
+          const num = ar2(mm[2]);
+          let hit = null;
+          for (const f of Object.keys(lastOf)) if (norm(f).includes(norm(name))) { hit = f; break; }
+          if (!hit) { console.log(`⚠ تحذير: مجموعة «${name}» مش في خريطة الملفات التفصيلية — مش FAIL`); continue; }
+          if (num === lastOf[hit]) ok++;
+          else bad.push(`Library/counts.md: «${name}» = ${num} — آخر بند فعلي في ${hit} هو ${lastOf[hit]}`);
+        }
+      }
+    }
+
     if (bad.length) {
       console.error('counts --scan: مردود —\n  ' + bad.join('\n  '));
       process.exit(1);
