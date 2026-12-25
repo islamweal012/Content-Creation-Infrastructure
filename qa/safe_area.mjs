@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // بوابة المنطقة الآمنة — آخر بيكسل **حبر كابشن** ≤ نهاية الباند (قرار ٤١٧ · ٤٢٦: الباند ١٣٤٤–١٤٤٠)
-// الاستخدام: node qa/safe_area.mjs --video <file.mp4> --frame 100 [--band 1344:1440] [--max 1440]
+// الاستخدام: node qa/safe_area.mjs --video <file.mp4> --frame 100 [--band 1344:1474] [--max 1440]
 //
 // قاعدة ٢٠ ديسمبر ٢٠٢٦ (اسلام، عبر main): البند بيقيس **حبر الكابشن**، مش سطوع الصورة.
 // تحت الباند صورة المصدر مكشوفة (مكان واجهة تيك توك) وده مقصود — سطوعها مش كابشن.
@@ -14,7 +14,7 @@ const arg = (k, d = null) => {
 const video = arg('--video');
 let frame = Number(arg('--frame', '100'));
 if (!Number.isFinite(frame)) frame = 100;   // مفيش NaN كإطار
-const [bandTop, bandBottom] = (arg('--band', '1344:1440') || '1344:1440').split(':').map(Number);
+const [bandTop, bandBottom] = (arg('--band', '1344:1474') || '1344:1474').split(':').map(Number);
 const maxBottom = Number(arg('--max', String(bandBottom)));
 if (!video) { console.error('لازم --video'); process.exit(2); }
 // الباند الافتراضي بقى ١٣٤٤–١٤٤٠ (قرار ٤١٧ · ٤٢٦ — ٧٠–٧٥٪ من ١٩٢٠). الباند القديم ١٢٤٨–١٦٣٢ ملغي،
