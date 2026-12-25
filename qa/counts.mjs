@@ -16,6 +16,7 @@ for (const g of groups) {
   const nums = new Set([...seg.matchAll(/^(\d+)\. /gm)].map((m) => m[1]));
   items += nums.size;
 }
+const groupsCount = groups.filter((g) => groupSegment(chk, g) !== null).length; // عدد المجموعات من الشيك ليست نفسها
 const logFiles = ['Library/decisions-log.md', ...fs.readdirSync('Library/decisions').filter(f => f.endsWith('.md')).map(f => 'Library/decisions/' + f)];
 const log = logFiles.map(f => ar2en(fs.readFileSync(f, 'utf8'))).join('\n');
 const decs = [...log.matchAll(/^\| (\d+) \|/gm)].map((m) => Number(m[1]));
@@ -119,6 +120,7 @@ const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
 const ar = (x) => String(x).replace(/[0-9]/g, (c) => '٠١٢٣٤٥٦٧٨٩'[Number(c)]);
 const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const nowAr = `${ar(String(Number(parts.day)))} ${MONTHS[Number(parts.month) - 1]} ${ar(parts.year)}، ${ar(parts.hour)}:${ar(parts.minute)}`;
+md = md.replace(/(جوه الـ)[٠-٩0-9]+( مجموعات)/, `$1${en2ar(groupsCount)}$2`); // عدد المجموعات بيتولّد، مفيش رقم بالإيد
 md = md.replace(/(\*\*آخر تحديث:\*\* )[^\n]+/, `$1${nowAr}`);
 const maxDec = decs.length ? Math.max(...decs) : 0;
 md = md.replace(/(\*\*آخر رقم قرار:\*\* )[٠-٩0-9]+/, `$1${en2ar(maxDec)}`);
