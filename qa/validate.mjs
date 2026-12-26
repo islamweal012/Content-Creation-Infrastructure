@@ -154,6 +154,9 @@ try {
   const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     const p = dir + '/' + e.name;
     if (e.name === '.git' || e.name === 'node_modules') return [];
+    // bugfix (٢٦ ديسمبر ٢٠٢٦، أمر main): مخرجات الباني episodes/*/build/ مستثناة صريح —
+    // plan.json فيه shots من غير md5/dhash وهو مش بيتدفع أصلًا (.gitignore)، وكان بيولّد ERR-S-05 كاذب محليًا.
+    if (e.isDirectory() && /(^|\/)episodes\/[^/]+$/.test(dir) && e.name === 'build') return [];
     return e.isDirectory() ? walk(p) : [p];
   });
   for (const f of walk('.').filter((f) => f.endsWith('.json') && f !== './qa/failure_ledger.json')) {
