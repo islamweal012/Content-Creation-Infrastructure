@@ -21,6 +21,9 @@ jobs:
       - name: التحقق من دفتر الأخطاء والأعداد (validate)
         run: node qa/validate.mjs
 
+      - name: دفتر الأخطاء — errors.md مطابق للدفتر (مفيش نسخة تانية بتتكتب بالإيد)
+        run: python3 qa/python/build_errors.py --check
+
       - name: حراسة الأعداد — أي رقم بند مكتوب بالإيد يتفشّى (counts --scan)
         run: node qa/counts.mjs --scan
 

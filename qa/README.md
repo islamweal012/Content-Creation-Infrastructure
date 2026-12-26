@@ -18,7 +18,8 @@ qa/
     ├── gate.py           gate_v2 — البوابة الكاملة (pre/record/audio/index/post/report/review/stats)
     ├── shots.py          بصمات اللقطات
     ├── gemini_client.py  عميل الموديل (المفتاح من الفولت وقت التشغيل)
-    ├── ledger.py         سجل النتائج
+    ├── ledger.py         دفتر الأخطاء: قراءة (JSON أو markdown قديم) + بناء من غير ما ينقص صف
+    ├── build_errors.py   يولّد Library/errors.md وصفوف تاب الأخطاء من الدفتر
     └── repeat_check.py   تكرار اللقطات (md5 + dhash — الحد في qa/blocked-shots.json)
 ```
 
@@ -28,7 +29,7 @@ qa/
 
 | ملف | إيه هو |
 |---|---|
-| `failure_ledger.json` | دفتر الأخطاء الآلي: كل خطأ مسجّل في `Library/errors.md` (العدد الرسمي في `Library/counts.md`) بقى سطر قابل للفحص، ومربوط بقرار المكتبة الأصلي |
+| `failure_ledger.json` | **المصدر الوحيد** لدفتر الأخطاء: كل خطأ بقى سطر قابل للفحص، مربوط بقرار المكتبة الأصلي. `Library/errors.md` وصفوف تاب الأخطاء في الشيت بيتولّدوا منه بـ`python3 qa/python/build_errors.py` — مفيش كتابة بالإيد في نسختين |
 | `validate.mjs` | بيتأكد إن كل سطر كامل، الـ`rule_id` مش مكرر، وكل `regex` بيشتغل |
 
 ## شكل السطر
@@ -68,6 +69,10 @@ node qa/validate.mjs
 ## الخطأ الجديد
 
 أي خطأ جديد — من مراجعة اسلام أو من بوابة الفحص — بيتسجل سطر في `failure_ledger.json` بـ`rule_id` جديد، ومربوط بقرار مرقّم في `Library/decisions-log.md`. مفيش خطأ من غير رقم، ومفيش رقم من غير سطر.
+
+**بعد أي إضافة (٢٦ ديسمبر ٢٠٢٦):** `python3 qa/python/build_errors.py` — يولّد `Library/errors.md` من الدفتر. والفحص: `build_errors.py --check` بيفشل لو النسختين اختلفوا (كانوا ١٩١ و٢٠٣ من ٢١–٢٣ ديسمبر). وللشيت: `build_errors.py --sheet-csv <file>` بيطلّع صفوف تاب الأخطاء جاهزة للاستيراد.
+
+**قاعدة الدفتر:** `ledger.build()` مش بينقص صف — لو المصدر فيه صفوف أقل من الدفتر الموجود، بيعمل دمج بالـ`rule_id`. الحذف محتاج `--allow-shrink` صريح. الاختبارات في `qa/tests/test_ledger.py`.
 
 ## بند مفتوح — بوكس الكابشن (ERR-T-26)
 
