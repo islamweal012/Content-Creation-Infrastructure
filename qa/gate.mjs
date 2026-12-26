@@ -195,16 +195,28 @@ try {
           rs.push(rgb[i]); gs.push(rgb[i + 1]); bs.push(rgb[i + 2]);
         }
       }
-      if (!rs.length) return { hex: '—', red: false };
+      if (!rs.length) return { hex: '—', rgb: null };
       const med = (arr) => { const s2 = arr.slice().sort((a2, b2) => a2 - b2); return s2[Math.floor(s2.length / 2)] || 0; };
       const mr = med(rs), mg = med(gs), mb = med(bs);
       return {
         hex: '#' + [mr, mg, mb].map((v) => v.toString(16).padStart(2, '0').toUpperCase()).join(''),
-        red: mr >= 200 && mg <= 90 && mb <= 90 && (mr - mg) >= 120,
+        rgb: [mr, mg, mb],
       };
     };
+    // قرار main ٢٦ ديسمبر ٢٠٢٦: البند كان بيثبّت الأحمر (#FF1700/#F81800) فكان بيفشّل زرار تيك توك الأسود
+    // مهما اتمرّر --platform. الألوان بقت من PLATFORM_SPEC — نفس مصدر qa/buttons.mjs.
+    const spec = PLATFORM_SPEC[PLATFORM] || PLATFORM_SPEC.youtube;
+    const nearBase = (c) => !!c && Math.abs(c[0] - spec.base[0]) <= spec.tol
+      && Math.abs(c[1] - spec.base[1]) <= spec.tol && Math.abs(c[2] - spec.base[2]) <= spec.tol;
+    // حالة الضغط: رمادي محايد (#5A5959 حسب قرار ٤٢٠) — نفس مدى qa/buttons.mjs (٤٠–١١٠)
+    const isPressedGrey = (c) => { if (!c) return false; const mx = Math.max(...c), mn = Math.min(...c);
+      const m = (c[0] + c[1] + c[2]) / 3; return (mx - mn) <= 14 && m >= 40 && m <= 110; };
+    const okBtn = (c) => nearBase(c) || isPressedGrey(c);
+    const specHex = '#' + spec.base.map((v) => v.toString(16).padStart(2, '0').toUpperCase()).join('');
     const got = times.map(hexAt);
-    add(got.every((g) => g.red), 'endcard-button (لون الزر جوّه الكارت)', got.map((g, i) => `${g.hex}@${times[i].toFixed(1)}s`).join(' · ') + ' — لازم #FF1700 أو #F81800');
+    add(got.every((g) => okBtn(g.rgb)), 'endcard-button (لون الزر جوّه الكارت)',
+      got.map((g, i) => `${g.hex}@${times[i].toFixed(1)}s`).join(' · ')
+      + ` — لون ${spec.label} ${specHex} ±${spec.tol} (قرار ٤٢٠) أو رمادي الضغط`);
   }
 } catch (e) { add(false, 'endcard-button', 'خطأ: ' + e.message.slice(0, 80)); }
 
@@ -820,7 +832,13 @@ endcardT = cardStart;
   }
   if (ex.length) _a.push('--exempt', ex.map((e) => e[0].toFixed(2) + '-' + e[1].toFixed(2)).join(','));
   runItem('cuts.mjs', _a, 'النقلات وأطول شوت ثابت — المتكلم معفى (قراري ٣٢٩ و٣٦٨)'); }
-runItem('coldopen.mjs', ['--video', video, '--silence', String((arg('--silence') ?? '-40'))], 'كولد أوبن: صفر صمت عند 0.000 (٣٢٥/٣٣١/٣٤٨)');
+// قرار main ٢٦ ديسمبر ٢٠٢٦: البند يقبل SKIP موثّق بسبب مكتوب (--coldopen-exception)
+// لأن فيه حلقة بصوت معتمد فيه ليد مقصود (قرار مسجل) — البند القديم كان بيفرض ≤٠٫٠١٠ ويفشّل الصوت المعتمد.
+{ const cex = arg('--coldopen-exception');
+  const r = runScript('coldopen.mjs', ['--video', video, '--silence', String((arg('--silence') ?? '-40'))]);
+  const cmsg = String(r.out ?? '').split('\n').filter(Boolean).slice(-1)[0]?.slice(0, 240) ?? '';
+  if (cex) skip('كولد أوبن: صفر صمت عند 0.000 (٣٢٥/٣٣١/٣٤٨)', `${cmsg} — SKIP بسبب مكتوب: ${cex}`);
+  else add(r.code === 0, 'كولد أوبن: صفر صمت عند 0.000 (٣٢٥/٣٣١/٣٤٨)', cmsg); }
 
 // ── ١٦) الفريم الواقف (٢٤ ديسمبر ٢٠٢٦) — شورت ٤ كان فيه تجمّد ٨ ثواني واتكشف بالعين مش بأداة.
 // المنطق: فرق الفريمات المتتالية (qa/frozen_frame.mjs). لقطات المتكلم مستثناة (الشيخ واقف مش عيب)،
