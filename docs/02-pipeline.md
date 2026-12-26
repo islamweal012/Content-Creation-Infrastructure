@@ -1,5 +1,7 @@
 # الدورة الكاملة: من الفكرة للفيديو
 
+> **تنبيه (٢٦ ديسمبر ٢٠٢٦):** الملف ده هو سقالة ١٣ ديسمبر ومش المرجع. المرجع الحاكم هو `Library/` — البوابة (`Library/checklist.md`) والقرارات (`Library/decisions-log.md`) والهوية (`Library/templates/visual-identity-v2.md`)، والباني الموحّد `studio/build.py`. التصحيحات اللي اتعملت هنا: **مفيش رقم حديث** (قرار ١٠ · ١٤٧) · **مفيش آية ولا كارت آية** (المحتوى ١٧) · **الراوي Sadaltager عبر Gemini TTS** (قرار ٢٧٧) مش edge-tts · **ماستر −14 LUFS ±0.3** (قرار ٢٢٣).
+>
 > **قبل أي حاجة:** اقرا [`../Library/red-lines.md`](../Library/red-lines.md) و[`../Library/checklist.md`](../Library/checklist.md).
 > الأدوات بتنفّذ الشغل، لكن اللي بيحدد الفيديو مسموح ولا لأ هو المكتبة. الفيديو مايطلعش غير لما يعدي كل بند.
 
@@ -16,7 +18,7 @@ python Scripts/generate_script.py --idea "فضل الصبر على البلاء"
 - لو عندك **Ollama** شغال، هيكتب لك السكريبت أوتوماتيك.
 - لو مش عندك، هيسألك تلصق السكريبت بنفسك ويحفظه في نفس الملف.
 
-**اقرا السكريبت قبل ما تكمّل.** أي حديث أو آية لازم تكون متأكد منها ومصدرها مكتوب. الأداة بتكتب، مش بتتحقق.
+**اقرا السكريبت قبل ما تكمّل.** أي حديث أو أثر لازم يكون متأكد منه ومصدره مكتوب، **ومن غير رقم على الشاشة** (قرار ١٠ · ١٤٧). مفيش آيات قرآنية في الفيديو خالص (المحتوى ١٧). الأداة بتكتب، مش بتتحقق.
 
 ### 2) الصوت
 
@@ -24,7 +26,7 @@ python Scripts/generate_script.py --idea "فضل الصبر على البلاء"
 python Audio/tts_edge.py --text-file out/script.md --voice ar-EG-ShakirNeural --out out/voice.mp3
 ```
 
-- `ar-EG-ShakirNeural` صوت راجل مصري. `ar-EG-SalmaNeural` صوت ست مصرية.
+- الراوي المعتمد **Sadaltager** عبر Gemini TTS (`tts/voice-profile.json` · قرار ٢٧٧). `edge-tts` للـ`ar-EG` **للمقارنة والمرجع بس** — مش للماستر الرسمي.
 - عايز أبطأ شوية؟ زوّد `--rate -10%`.
 
 بعد كده ظبّط مستوى الصوت:
@@ -46,7 +48,7 @@ python Audio/transcribe.py --audio out/voice_norm.mp3 --out out/captions.srt
 ```bash
 bash Visuals/remove_bg.sh input.png out/cut.png      # شيل الخلفية
 bash Visuals/upscale.sh input.png out/big.png        # كبّر وحسّن
-python Visuals/make_card.py --text "آية الكرسي" --out out/card.png   # كارت نص عربي
+python Visuals/make_card.py --text "عنوان الحلقة" --out out/card.png   # عنوان أو CTA بسيط — مش كارت حديث
 ```
 
 ### 5) المونتاج
@@ -97,7 +99,7 @@ bash Video_Automation/cut_silence.sh out/final.mp4 out/final_cut.mp4
 
 ## نصائح من الشغل الحقيقي
 
-0. **مفيش آيات قرآنية في الفيديو، ومفيش آلات موسيقية، وكل حديث بنصه وبرقمه.** (المكتبة: المحتوى ٣ و٧، الصوت ٧ و١٠)
+0. **مفيش آيات قرآنية في الفيديو، ومفيش آلات موسيقية، وكل حديث بنصه ومن غير رقم — المصدر بالاسم بس «رواه مسلم.»** (المكتبة: المحتوى ٣ و٧ و١٧، الصوت ٧ و١٠، قرار ١٠ و١٤٧)
 1. **الترجمة العربية محتاجة فونت عربي.** حط الفونت في `Video_Automation/fonts/` واستخدم `FONTS=Video_Automation/fonts` مع `burn_subs.sh`.
 2. **اختبر على 10 ثواني الأول** قبل ما تستنى رندر كامل.
 3. **السكوت الطويل بيقتل الاحتفاظ بالمشاهد.** استخدم `cut_silence.sh`.
