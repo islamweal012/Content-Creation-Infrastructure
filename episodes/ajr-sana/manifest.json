@@ -68,6 +68,21 @@
    "duration": 74.19,
    "approved": "١١ ديسمبر ٢٠٢٦ — «انشر على بركة الله» ٥:١٢ م · مراجعة النطق ١٧ ديسمبر ٢٠٢٦"
   },
+  "word_timestamps": {
+   "path": "episodes/ajr-sana/build/word-timestamps.json",
+   "provider": "groq",
+   "model": "whisper-large-v3",
+   "language": "ar",
+   "words": 102,
+   "segments": 7,
+   "audio_sha256": "455bf7b4b659fa72127ea76668cb9a063c7aac5ffb95952255416df4c96237b1",
+   "audio_duration": 74.19,
+   "last_word_end": 73.38,
+   "generated_at": "2026-12-26T07:16:57.261Z",
+   "tool": "qa/transcribe_groq.mjs",
+   "decision": "قرار ٤٣٥ — الكابشن بيقرا التوقيتات دي، ولو المسار مش موجود أو الملف مش للصوت ده الباني بيرمي ValueError",
+   "source_master_md5": "34b38c1d693748568740b5082ad22c1f"
+  },
   "segments": [
    {
     "id": "s1",
@@ -468,15 +483,6 @@
    "sync_at": 0.229,
    "under_voiceover_db": -7.0,
    "level_source": "قرار ٤٤٢ (معتمد بالسمع) — الـCSV بيقول −٢"
-  },
-  {
-   "id": "cinematic-drum-big",
-   "anchor": "s9_start",
-   "at_anchor": "start",
-   "offset": 0.0,
-   "sync_at": 0.011,
-   "under_voiceover_db": -8.0,
-   "level_source": "qa/sfx-allowed.csv"
   },
   {
    "id": "reverse-whoosh-short-soft",
