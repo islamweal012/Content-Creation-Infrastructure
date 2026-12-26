@@ -165,5 +165,12 @@ md = md.replace(/(جوه الـ)[٠-٩0-9]+( مجموعات)/, `$1${en2ar(groups
 md = md.replace(/(\*\*آخر تحديث:\*\* )[^\n]+/, `$1${nowAr}`);
 const maxDec = decs.length ? Math.max(...decs) : 0;
 md = md.replace(/(\*\*آخر رقم قرار:\*\* )[٠-٩0-9]+/, `$1${en2ar(maxDec)}`);
+// آخر خطأ: بيتولّد من الدفتر نفسه (رقم الصف + rule_id) — كان رقم مكتوب بالإيد
+// فضل «١٦٠» من ١٩ ديسمبر ٢٠٢٦ والدفتر وصل ٢٠٣، ومفيش أي ١٦٠ في أي ملف.
+const lastErr = ledger.rows.length ? ledger.rows[ledger.rows.length - 1] : null;
+const lastErrTxt = lastErr
+  ? `${lastErr.rule_id} (آخر صف — ${en2ar(errs)})`
+  : '—';
+md = md.replace(/(\*\*آخر خطأ:\*\* )[^·\n]*/, `$1${lastErrTxt}`);
 fs.writeFileSync('Library/counts.md', md);
 console.log(JSON.stringify({ items, decisions: lastDec, errors: errs, status: tally }));
