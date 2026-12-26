@@ -344,10 +344,15 @@ def endcard_image(platform: str, man: dict, ident, fonts: dict, state: str | Non
     name_y = gold_band[0] - (ink[3] - ink[1]) - 26
     img.alpha_composite(layer, ((canvas_w - name_w) // 2 - ink[0], name_y - ink[1]))
 
-    # ٢) الخط الذهبي — سُمكه ٢٠px وعرضه = عرض حبر الاسم
-    d.rounded_rectangle((((canvas_w - name_w) // 2), gold_band[0], ((canvas_w + name_w) // 2),
-                         gold_band[0] + CARD_GOLD_LINE_PX), radius=CARD_GOLD_LINE_PX // 2,
-                        fill=_hex("#C9A227") + (255,))
+    # ٢) الخط الذهبي — جوّه gold_band بالكامل بهامش 2px ضد تسرب YUV 4:2:0 (قرار ٣٧٤)
+    gb_top, gb_bot = int(gold_band[0]), int(gold_band[1])
+    gb_h = max(1, gb_bot - gb_top + 1)
+    inset = 2 if gb_h >= 12 else 0
+    bar_y0 = gb_top + inset
+    bar_y1 = min(gb_bot - inset, bar_y0 + CARD_GOLD_LINE_PX - 1)
+    bar_h = max(1, bar_y1 - bar_y0 + 1)
+    d.rounded_rectangle((((canvas_w - name_w) // 2), bar_y0, ((canvas_w + name_w) // 2), bar_y1),
+                        radius=bar_h // 2, fill=_hex("#C9A227") + (255,))
 
     # ٣) سؤال الإغلاق — بين الخط الذهبي وزر المشاركة، بمقاس يتلاءم مع المساحة المتاحة
     question = (man.get("endcard") or {}).get("closing_question") or ""

@@ -23,7 +23,8 @@ def ink(ch):
     img = Image.new('L', (a.size * 3, a.size * 3), 0)
     d = ImageDraw.Draw(img)
     d.text((a.size // 2, a.size // 2), ch, font=f, fill=255)
-    return sum(1 for p in img.getdata() if p > 40)
+    pixels = img.get_flattened_data() if hasattr(img, 'get_flattened_data') else img.getdata()
+    return sum(1 for p in pixels if p > 40)
 real = ink(a.text)
 # المرجع: جليف خاص (Private Use) لازم يرسم .notdef — لو الاتنين متساويين، يبقى الرمز مرسومش
 missing = ink('\ue000')
