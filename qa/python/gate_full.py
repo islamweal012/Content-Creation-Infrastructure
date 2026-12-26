@@ -1518,7 +1518,7 @@ def cmd_endcard(a):
                      f"المقروء من الكارت: {got}"))
     share = (d.get("share_text") or "").strip()
     rows.append(("نص زر المشاركة", "غير مؤكد" if not share else "PASS",
-                 f"«{share}» — المواصفة بتقول «ابعته لحد يتحبه»؛ لو مختلف راجعها"))
+                 f"«{share}» — المواصفة بتقول «ابعته لحد بتحبه»؛ لو مختلف راجعها"))
 
     rows.append(("مفيش بشر في خلفية الكارت",
                  "PASS" if d.get("humans_in_background") == "no" else
