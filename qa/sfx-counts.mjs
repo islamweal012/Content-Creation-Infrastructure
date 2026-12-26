@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // يقرا ملفات SFX التلاتة ويحدّث سطر الأعداد في Library/counts.md.
-// بيفشل بـexit 1 لو المجموع مش ٣٢١ (قرار ٢٨٤ — بعد إضافة جرس الاشتراك).
+// بيفشل بـexit 1 لو المجموع مش ٣٢٣ (قرار ٢٨٤: ٣٢١ + قرار ٥٢٦: صفّي Mixkit في PR #56).
 import fs from 'node:fs';
 const en2ar = (n) => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
 const files = {
@@ -24,7 +24,7 @@ if (!/^\| \*\*أصوات SFX.*$/m.test(md)) {
 }
 fs.writeFileSync('Library/counts.md', md);
 console.log(JSON.stringify({ ...c, total }));
-if (total !== 321) {
-  console.error(`SFX total ${total} != 321`);
+if (total !== 323) {
+  console.error(`SFX total ${total} != 323`);
   process.exit(1);
 }

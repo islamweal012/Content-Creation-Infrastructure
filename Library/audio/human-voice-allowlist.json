@@ -1,6 +1,6 @@
 {
   "schema": "human-voice-allowlist/v1",
-  "updated": "2026-12-22",
+  "updated": "2026-12-26",
   "rule": {
     "id": "approved-nasheed-background",
     "stated_by": "اسلام وائل حسن",
@@ -331,11 +331,31 @@
       "approved_by": "islam — إذن ٢٢ ديسمبر ٢٠٢٦ (بعد فحص)",
       "measured": "مقاس بنفسي: ارتباط استيريو 0.775 · طاقة ٢٠–٢٠٠Hz/٢٠٠–٢٠٠٠Hz = 1.91 (مفيش باس/درمز) · ٠٫٣٨ نقرة/ث (مفيش إيقاع منتظم) · −41.3 LUFS",
       "note": "مشتق: نفس الستيم بعد تطبيق نوافذ صمت الآيات (52.49–58.31) والـfade"
+    },
+    {
+      "title": "Aswati — Morning Serenity (25s · الأساسي للحلقات الهادية)",
+      "file": "aswati-Morning_Serenity-25s-6699bcfa.mp3",
+      "bytes": 601484,
+      "sha256": "25944b4246ac1097d089de99c5980a90b7e282fdee34e74b1d51685aca2f37ae",
+      "duration_s": 25.03,
+      "lufs": -15.15,
+      "true_peak_dbtp": -5.84,
+      "bass_median": 0.3738,
+      "onsets": 37,
+      "license": "Aswati Free License (YouTube/TikTok/IG/FB · بدون attribution · بدون Content ID)",
+      "approved_by": "islam — قرار ٥٢٠ (٢٦ ديسمبر ٢٠٢٦)",
+      "measured": "مقاس مباشرة من الملف (ffprobe + ffmpeg loudnorm + numpy STFT 20-200Hz/total + spectral flux) — audmet.py غير موجود في الريبو"
     }
   ],
   "counts": {
-    "total": 27,
+    "total": 30,
     "added_22dec": 17,
-    "duplicates_skipped": 6
+    "duplicates_skipped": 6,
+    "aswati_registered": 1,
+    "aswati_pending_files": [
+      "Peaceful Contemplation (02427b20…)",
+      "Steady Motivation (4e9d4ca5…)",
+      "Victory March (9aad8d06… / full abcecc73…)"
+    ]
   }
 }
