@@ -295,6 +295,7 @@ PLATFORM_TEXT = {
     "youtube": {"before": "اشترك", "after": "اشترك", "color": "#FD0000", "state": "static_before"},
     "tiktok": {"before": "متابعة", "after": "تمت المتابعة ✓", "color": "#000000", "state": "before"},
     "instagram": {"before": "متابعة", "after": "تمت المتابعة ✓", "color": "#000000", "state": "after"},
+    "facebook": {"before": "متابعة", "after": "تمت المتابعة ✓", "color": "#000000", "state": "after"},
 }
 
 
@@ -777,7 +778,7 @@ def render_all(repo: Path = REPO, man: dict | None = None, out_dir: Path | None 
     ec_dir.mkdir(parents=True, exist_ok=True)
     tpl = ident.endcard or {}
     for plat in (man.get("platforms") or ["tiktok", "youtube", "instagram"]):
-        states = ["before", "after"] if plat == "instagram" else [None]
+        states = ["before", "after"] if plat in ("instagram", "facebook") else [None]
         for st in states:
             img, em = endcard_image(plat, man, ident, fonts, state=st)
             suffix = f"-{st}" if st else ""
