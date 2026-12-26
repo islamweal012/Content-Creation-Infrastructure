@@ -470,15 +470,6 @@
    "level_source": "قرار ٤٤٢ (معتمد بالسمع) — الـCSV بيقول −٢"
   },
   {
-   "id": "cinematic-drum-big",
-   "anchor": "s9_start",
-   "at_anchor": "start",
-   "offset": 0.0,
-   "sync_at": 0.011,
-   "under_voiceover_db": -8.0,
-   "level_source": "qa/sfx-allowed.csv"
-  },
-  {
    "id": "reverse-whoosh-short-soft",
    "anchor": "s10_start",
    "at_anchor": "start",
