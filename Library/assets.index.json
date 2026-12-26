@@ -6,11 +6,11 @@
   "drive": "Library/assets/drive-listing.json"
  },
  "counts": {
-  "assets": 435,
-  "registry_rows": 444,
-  "drive_files": 175,
-  "matched_to_drive": 172,
-  "allow": 276,
+  "assets": 441,
+  "registry_rows": 438,
+  "drive_files": 169,
+  "matched_to_drive": 166,
+  "allow": 282,
   "allow_permission": 20,
   "blocked": 121,
   "unindexed": 3,
