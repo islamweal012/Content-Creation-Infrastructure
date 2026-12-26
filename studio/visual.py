@@ -202,11 +202,12 @@ def _wrap_measured(text: str, font, max_w: int) -> list[str]:
     return lines
 
 
-def hadith_card(man: dict, ident, font_text, font_src, geom: dict | None = None) -> tuple[Image.Image, dict]:
+def hadith_card(man: dict, ident, font_text, font_src, geom: dict | None = None,
+                text: str | None = None, src_override: str | None = None) -> tuple[Image.Image, dict]:
     """كارت الحديث: #191510 متدرّج + إطار #C9A227 + Scheherazade New ٧٢ بالتشكيل الكامل."""
     had = man.get("hadith") or {}
-    body = (had.get("card_text") or "").strip()
-    src_line = (had.get("on_screen_source") or "").strip()
+    body = (text if text is not None else (had.get("card_text") or "")).strip()
+    src_line = (src_override if src_override is not None else (had.get("on_screen_source") or "")).strip()
     if not body:
         raise VisualError("متن الحديث فاضي في المانيفست")
     g = dict(HADITH_GEOM)
@@ -352,16 +353,20 @@ def endcard_image(platform: str, man: dict, ident, fonts: dict, state: str | Non
     share_band = tpl.get("share_button_band") or [838, 945]
     q_top, q_bot = gold_band[1] + 10, share_band[0] - 10
     q_lines, q_font, q_pitch, q_px = [], None, 0, 0
-    for px in range(CARD_QUESTION_PX, 40, -2):
+    # السؤال المنطوق في الماستر بيتكتب بنصه الكامل: «المنطوق = المكتوب» أهم من شكل السطر الواحد،
+    # فيسمح بسطرين بمقاس ٧٨→٦٨. السؤال المكتوب بس يفضل سطر واحد زي الأصل.
+    spoken = bool((man.get("endcard") or {}).get("question_spoken"))
+    max_lines = 2 if spoken else 1
+    min_px = 48 if spoken else 40
+    for px in range(CARD_QUESTION_PX, min_px - 1, -2):
         cand = ImageFont.truetype(str(REPO / CAPTION_FONT_FILE), px)
         lines = _wrap_measured(question, cand, 900) if question else []
         pitch = int(px * 1.18)
-        # سطر واحد إجباري — نفس الشكل على كل المنصات (أمر main ٢٥ ديسمبر)
-        if len(lines) <= 1 and len(lines) * pitch <= (q_bot - q_top):
+        if len(lines) <= max_lines and len(lines) * pitch <= (q_bot - q_top):
             q_lines, q_font, q_pitch, q_px = lines, cand, pitch, px
             break
     if question and q_font is None:
-        raise VisualError(f"سؤال الإغلاق مش داخل سطر واحد بين {q_top} و{q_bot} بأي مقاس من {CARD_QUESTION_PX} لـ٤٠")
+        raise VisualError(f"سؤال الإغلاق مش داخل {max_lines} سطر بين {q_top} و{q_bot} بأي مقاس من {CARD_QUESTION_PX} لـ{min_px}")
     q_h = len(q_lines) * q_pitch
     qy = q_top + ((q_bot - q_top) - q_h) // 2
     q_ink = None
@@ -616,9 +621,12 @@ def verify_frame(img: Image.Image, kind: str, expect: dict | None = None) -> lis
                                     expect.get("question_band", [703, 838])[1], thr=180)
         add(total > 200, "سؤال الإغلاق مرسوم على الكارت",
             f"حبر {top}–{bot} · بكسلات {total}", {"ink_total": total})
-        add(len(expect.get("question_lines") or [1]) == 1, "سؤال الإغلاق على سطر واحد",
-            f"عدد السطور {len(expect.get('question_lines') or [1])}",
-            {"lines": len(expect.get("question_lines") or [1])})
+        # السؤال المنطوق مسموح سطرين (باجفيكس تحت قرار ٥١٨) — غير كده سطر واحد
+        _qmax = int(expect.get("question_max_lines") or 1)
+        add(1 <= len(expect.get("question_lines") or [1]) <= _qmax,
+            "سؤال الإغلاق في حدود السطور المسموحة",
+            f"عدد السطور {len(expect.get('question_lines') or [1])} (الحد {_qmax})",
+            {"lines": len(expect.get("question_lines") or [1]), "max": _qmax})
         q_ink, sh = expect.get("question_ink"), expect.get("share_rect")
         if q_ink and sh:
             ox = max(0, min(q_ink[0] + q_ink[2], sh[0] + sh[2]) - max(q_ink[0], sh[0]))
@@ -715,26 +723,54 @@ def render_all(repo: Path = REPO, man: dict | None = None, out_dir: Path | None 
         item("كابشن أسوأ سطر + لوجو على فريم الماستر", full, checks,
              {"caption": wm.as_dict(), "cue": wcue})
 
-    # ٢) كارت الحديث — على آخر فريم في الماستر
-    card, cmetrics = hadith_card(man, ident, fonts["hadith"],
-                                 ImageFont.truetype(str(repo / HADITH_FONT_FILE), HADITH_GEOM["src_px"]))
-    cmetrics["font_px"] = HADITH_GEOM["font_px"]
-    cmetrics["widest_line"] = max(
-        (ImageDraw.Draw(Image.new("L", (8, 8))).textbbox((0, 0), ln, font=fonts["hadith"],
-                                                          direction="rtl", language="ar")[2]
-         for ln in cmetrics["lines"]), default=0)
+    # ٢) كارت الحديث — كارت واحد، أو كارتين متزامنين مع الصوت (hadith.cards)
+    font_src_obj = ImageFont.truetype(str(repo / HADITH_FONT_FILE), HADITH_GEOM["src_px"])
+    cards = (man.get("hadith") or {}).get("cards") or None
     (out / "card").mkdir(parents=True, exist_ok=True)
-    card_path = out / "card" / "hadith.png"
-    card.save(card_path)
-    if master.exists():
-        base = Image.open(_master_frame(master, 73.8, out / "frames/_base_card.png")).convert("RGBA")
-        base.alpha_composite(logo_img, (logo.drawn_rect[0], logo.drawn_rect[1]))
-        base.alpha_composite(card, (cmetrics["rect"][0], cmetrics["rect"][1]))
-        cfull = out / "card" / "hadith-on-master.png"
-        base.convert("RGB").save(cfull)
-        item("كارت الحديث على فريم الماستر", cfull,
-             verify_frame(base, "hadith", {"card_rect": cmetrics["rect"], "man": man,
-                                            "logo": (logo_img, logo.drawn_rect)}), cmetrics)
+    card_metrics = []
+    if cards:
+        # تقسيم المتن على أكتر من كارت (سابقة أمر «اصرف»: «أو تقسيمه على كارتين متزامنين مع الصوت»)
+        # المصدر بيتكتب على الكارت الأخير بس — عشان ما يتكررش على الشاشة
+        for i, entry in enumerate(cards, 1):
+            txt = entry.get("text") if isinstance(entry, dict) else str(entry)
+            src_line = (man.get("hadith") or {}).get("on_screen_source") if i == len(cards) else ""
+            card, cm = hadith_card(man, ident, fonts["hadith"], font_src_obj, text=txt, src_override=src_line or "")
+            cm["font_px"] = HADITH_GEOM["font_px"]
+            cm["index"] = i
+            cm["text"] = txt
+            cm["widest_line"] = max(
+                (ImageDraw.Draw(Image.new("L", (8, 8))).textbbox((0, 0), ln, font=fonts["hadith"],
+                                                                  direction="rtl", language="ar")[2]
+                 for ln in cm["lines"]), default=0)
+            card.save(out / "card" / f"hadith-{i}.png")
+            card_metrics.append(cm)
+            if master.exists():
+                base = Image.open(_master_frame(master, 73.8, out / "frames/_base_card.png")).convert("RGBA")
+                base.alpha_composite(logo_img, (logo.drawn_rect[0], logo.drawn_rect[1]))
+                base.alpha_composite(card, (cm["rect"][0], cm["rect"][1]))
+                cfull = out / "card" / f"hadith-{i}-on-master.png"
+                base.convert("RGB").save(cfull)
+                item(f"كارت الحديث {i} من {len(cards)} على فريم الماستر", cfull,
+                     verify_frame(base, "hadith", {"card_rect": cm["rect"], "man": man,
+                                                    "logo": (logo_img, logo.drawn_rect)}), cm)
+        cmetrics = card_metrics
+    else:
+        card, cmetrics = hadith_card(man, ident, fonts["hadith"], font_src_obj)
+        cmetrics["font_px"] = HADITH_GEOM["font_px"]
+        cmetrics["widest_line"] = max(
+            (ImageDraw.Draw(Image.new("L", (8, 8))).textbbox((0, 0), ln, font=fonts["hadith"],
+                                                              direction="rtl", language="ar")[2]
+             for ln in cmetrics["lines"]), default=0)
+        card.save(out / "card" / "hadith.png")
+        if master.exists():
+            base = Image.open(_master_frame(master, 73.8, out / "frames/_base_card.png")).convert("RGBA")
+            base.alpha_composite(logo_img, (logo.drawn_rect[0], logo.drawn_rect[1]))
+            base.alpha_composite(card, (cmetrics["rect"][0], cmetrics["rect"][1]))
+            cfull = out / "card" / "hadith-on-master.png"
+            base.convert("RGB").save(cfull)
+            item("كارت الحديث على فريم الماستر", cfull,
+                 verify_frame(base, "hadith", {"card_rect": cmetrics["rect"], "man": man,
+                                                "logo": (logo_img, logo.drawn_rect)}), cmetrics)
 
     # ٣) كروت النهاية — منصة منصة (إنستجرام: قبل/بعد)
     ec_dir = out / "endcard"
@@ -757,6 +793,8 @@ def render_all(repo: Path = REPO, man: dict | None = None, out_dir: Path | None 
                 "question_ink": em.get("question_ink"),
                 "share_rect": em.get("share_rect"),
                 "share_cta": SHARE_CTA,
+                "question_max_lines": 2 if (man.get("endcard") or {}).get("question_spoken") else 1,
+                "question_max_lines": 2 if (man.get("endcard") or {}).get("question_spoken") else 1,
             })
             item(f"كارت نهاية {plat}{suffix}", p, checks, em)
 
@@ -780,6 +818,7 @@ def render_all(repo: Path = REPO, man: dict | None = None, out_dir: Path | None 
             "question_ink": em.get("question_ink"),
             "share_rect": em.get("share_rect"),
             "share_cta": SHARE_CTA,
+            "question_max_lines": 2 if (man.get("endcard") or {}).get("question_spoken") else 1,
         })
         item(f"كارت تيك توك — {label}", ec_dir / name, checks, em)
     report["press_clip"] = {"path": str(clip), "delay": PRESS_DELAY, "fade": PRESS_FADE,

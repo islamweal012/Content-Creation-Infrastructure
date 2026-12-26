@@ -167,8 +167,12 @@ def cmd_plan(args) -> int:
     (ep_dir / "build" / "plan.json").write_text(
         json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"\n■ المخرجات: {ep_dir / 'build'}/plan.json · timing.json · segments.json · captions.srt")
+    # أي عنصر مخالفة يتطبع مهما كان نوعه (باجفيكس: كان بيفترض dict وبيسقط على str)
     for e in man.get("exceptions") or []:
-        print(f"EXCEPTION  {e['id']} — {e['value']} · {e['rule']}")
+        if isinstance(e, dict):
+            print(f"EXCEPTION  {e.get('id', '—')} — {e.get('value', '')} · {e.get('rule', '')}")
+        else:
+            print(f"EXCEPTION  {e}")
     return 1 if any(p.startswith("FAIL") for p in problems) else 0
 
 

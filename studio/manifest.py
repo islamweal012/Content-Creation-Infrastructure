@@ -206,10 +206,24 @@ def validate(man: dict, ident, repo: Path) -> Validator:
 
         def _norm(s):
             return _re.sub(r"[\s\u060c\u061b.,،؛]", "", s or "")
-        last = segs[-1].get("text") or ""
-        v.add(_norm(had.get("card_text")) == _norm(last), "متن الكارت = المنطوق بالحرف",
-              "مطابق" if _norm(had.get("card_text")) == _norm(last) else "مختلف عن آخر مقطع",
-              "قرار ٢٩٠")
+
+        # الحديث بيتقارن بالمقطع اللي بيخصه هو (مش بآخر مقطع في الحلقة).
+        # المرجع في المانيفست: hadith.segment — معرّف واحد أو قائمة معرّفات.
+        # لو المرجع ناقص أو مش موجود ⇒ FAIL واضح بيطلبه، مش سقوط على آخر مقطع.
+        ref = had.get("segment") or had.get("segment_id") or had.get("segments")
+        if isinstance(ref, str):
+            ref = [ref]
+        ref = [str(x) for x in (ref or []) if str(x).strip()]
+        by_id = {str(s.get("id")): s for s in segs}
+        if not ref:
+            v.add(False, "مرجع مقطع الحديث معلن (hadith.segment)", "ناقص — اكتب معرّف المقطع أو قائمة المعرّفات", "قرار ٢٩٠")
+        else:
+            missing = [r for r in ref if r not in by_id]
+            v.add(not missing, "مرجع مقطع الحديث موجود", f"مش موجود: {missing}" if missing else "موجود", "قرار ٢٩٠")
+            spoken = " ".join(by_id[r].get("text") or "" for r in ref if r in by_id)
+            v.add(_norm(had.get("card_text")) == _norm(spoken), "متن الكارت = المنطوق بالحرف",
+                  "مطابق" if _norm(had.get("card_text")) == _norm(spoken) else f"مختلف عن مقطع الحديث ({', '.join(ref)})",
+                  "قرار ٢٩٠")
 
     # ── النشر: كابشن لكل منصة والتوكن {source} (قرار ٣٥٧ · ١٠)
     pub = man.get("publishing") or {}
