@@ -414,6 +414,30 @@ def _find_word(word_timings: list, w: str, start: int):
     return None
 
 
+def _chunk_words(words: list[dict], max_words: int, max_chars: int,
+                 pause_break: float) -> list[list[dict]]:
+    """تقسيم سطر الكابشن مع احترام الوقفات (أمر اسلام ٢٦ ديسمبر ٢٠٢٦).
+
+    القاعدة: **أي وقفة ≥ pause_break بتفتح سطر جديد قبل الكلمة اللي بعدها** —
+    فالسطر بيكسّر عند الوقفة، ومش بيسبق الكلمة اللي بعد الوقفة.
+    ولو مفيش وقفة، بيفضل الحد القديم (عدد الكلمات / عدد الحروف — قرار ٣٢٧).
+    """
+    cues, cur, prev_end = [], [], None
+    for w in words:
+        brk = cur and prev_end is not None and (w["s"] - prev_end) >= pause_break
+        cand = cur + [w]
+        over = len(cand) > max_words or len(" ".join(x["t"] for x in cand)) > max_chars
+        if cur and (brk or over):
+            cues.append(cur)
+            cur = [w]
+        else:
+            cur = cand
+        prev_end = w["e"]
+    if cur:
+        cues.append(cur)
+    return cues
+
+
 def captions_srt(timeline: Timeline, man: dict, word_timings=None,
                  allow_char_timing: bool = False) -> str:
     """كابشن SRT — التوقيت من word timestamps بتاعة Groq (قرار ٤٣٥)، مش بنسبة الحروف.
@@ -428,27 +452,32 @@ def captions_srt(timeline: Timeline, man: dict, word_timings=None,
         for c in split_caption(ln.text, max_words, max_chars):
             chunks_by_line.append((ln, c))
 
+    pause_break = float(cap.get("pause_break_s") or 0.45)
     if word_timings:
         cues = []
         i = 0
         unmatched = 0
-        for ln, chunk in chunks_by_line:
-            words = [_norm_word(w) for w in chunk.split() if _norm_word(w)]
+        for ln in timeline.lines():
+            # النص المعتمد هو اللي بيتعرض؛ التطبيع للمطابقة بس (قرار ٤٣٥)
+            orig = [w for w in ln.text.split() if _norm_word(w)]
             got = []
             j = i
-            for w in words:
-                hit = _find_word(word_timings, w, j)
+            for w in orig:
+                hit = _find_word(word_timings, _norm_word(w), j)
                 if hit:
-                    got.append((word_timings[hit[0]]["s"], word_timings[hit[1]]["e"]))
-                    j = hit[1] + 1
+                    a, b = hit
+                    got.append({"t": w, "s": word_timings[a]["s"], "e": word_timings[b]["e"]})
+                    j = b + 1
                 else:
                     unmatched += 1
             if got:
-                cues.append((round(got[0][0], 3), round(got[-1][1], 3), chunk))
+                for group in _chunk_words(got, max_words, max_chars, pause_break):
+                    text = " ".join(g["t"] for g in group)
+                    cues.append((round(group[0]["s"], 3), round(group[-1]["e"], 3), text))
                 i = j
             else:
                 # مفيش كلمة اتطابقت: الحدود الزمنية للسطر هي المرجع
-                cues.append((round(ln.start, 3), round(ln.end, 3), chunk))
+                cues.append((round(ln.start, 3), round(ln.end, 3), ln.text))
                 unmatched += 1
         if unmatched > max(2, len(chunks_by_line) // 5):
             raise ValueError(
