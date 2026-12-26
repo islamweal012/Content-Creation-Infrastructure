@@ -6,9 +6,6 @@ on:
   pull_request:
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
   syntax:
     runs-on: ubuntu-latest
@@ -32,20 +29,26 @@ jobs:
           node qa/counts.mjs
           git diff --exit-code -I'آخر تحديث' -- Library/counts.md
 
-      - name: فهرس الأصول — مولَّد من السجل + ليستة درايف (ويتحدّث لوحده)
+      # ممنوع أي دفع تلقائي على main: الفهرس بيتولّد ويتحفظ artifact، وأي فرق بيتسجل
+      # في اللوج — التحديث بيدخل بـPR + diff + CI أخضر + اعتماد زي أي تغيير.
+      - name: فهرس الأصول — مولَّد من السجل + ليستة درايف (مفيش دفع — artifact بس)
         run: |
           set -e
           node qa/assets_index.mjs
           if git diff --quiet -- Library/assets.index.json; then
-            echo "الفهرس مطابق للمدخلات — مفيش كوميت."
-            exit 0
+            echo "الفهرس مطابق للمدخلات — مفيش تغيير."
+          else
+            echo "::warning::الفهرس اتغيّر — محتاج PR يتولّد فيه (مفيش دفع تلقائي)."
+            git --no-pager diff --stat -- Library/assets.index.json
           fi
-          echo "السجل أو ليستة درايف اتغيروا — الفهرس بيتولّد ويتكوميت."
-          git config user.name "assets-index-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Library/assets.index.json
-          git commit -m "assets.index: تحديث تلقائي (مولَّد من السجل + ليستة درايف)"
-          git push || echo "مش قادر يدفع (فرع محمي أو PR) — الفهرس المرفوع محتاج يتولّد محلياً"
+        if: github.event_name != 'pull_request'
+
+      - name: رفع فهرس الأصول المولَّد كـartifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: assets-index
+          path: Library/assets.index.json
+          if-no-files-found: ignore
         if: github.event_name != 'pull_request'
 
       - uses: actions/setup-python@v6
