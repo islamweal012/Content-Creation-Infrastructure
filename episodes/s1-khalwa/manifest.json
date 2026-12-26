@@ -75,6 +75,13 @@
    "chain": "high-pass 80Hz · دفء 180–250 · حضور 2.5–3k · de-esser 6–8k · كومبريشن soft-knee · تقليم الصمت الميت · أرضية −55dB (b3 بحد −48 لضيق الوقفات)",
    "at": "٢٦ ديسمبر ٢٠٢٦",
    "note": "كل ملف عدّى فحوص humanize (جهارة · true peak · أرضية ضوضاء · صفر موسيقى) ما عدا f1/b5 اتصحح بإعادة تشغيل على هدف −13.6"
+  },
+  "word_timestamps": {
+   "path": "episodes/s1-khalwa/build/word-timestamps-aligned.json",
+   "engine": "faster-whisper+align",
+   "model": "small",
+   "emergency": true,
+   "note": "قرار اسلام ٢٦ ديسمبر: مفيش مفتاح Groq — المسار الاحتياطي الطارئ (قرار ٤٢٤) بإشعار صريح. التوقيتات مقاسة من الصوت (faster-whisper small) وكلمات السكريبت محاذاة عليها بـdifflib؛ medium اتجرب واتقتل OOM."
   }
  },
  "beats": [
@@ -158,7 +165,12 @@
    "beat": "b1",
    "dur": 2.8,
    "match": "exact",
-   "note": "إيدين وموبايل والشاشة بيضا في ضلمة — مفيش وش ولا نص"
+   "note": "إيدين وموبايل والشاشة بيضا في ضلمة — مفيش وش ولا نص",
+   "md5": "1edcf5ba49ce398f6cc3ea528515fd85",
+   "dhash": "2f2d4fc91951ec3a",
+   "resolution": "2160x3840",
+   "file_duration": 6.0,
+   "measured_by": "qa/python/manifest_from_files.py (ffprobe + md5 + dhash من الملف)"
   },
   {
    "clip": "22_hand_phone_swipe_9305509.mp4",
@@ -166,7 +178,12 @@
    "beat": "b1",
    "dur": 2.2,
    "match": "partial",
-   "note": "إيد ماسكة موبايل على خلفية رخام فاتحة — إضاءة مش ضلمة"
+   "note": "إيد ماسكة موبايل على خلفية رخام فاتحة — إضاءة مش ضلمة",
+   "md5": "76c788046ef84ae910162a33aa141947",
+   "dhash": "3c3d3c3938393101",
+   "resolution": "2160x4096",
+   "file_duration": 6.0,
+   "measured_by": "qa/python/manifest_from_files.py (ffprobe + md5 + dhash من الملف)"
   },
   {
    "clip": "pexels_night-rain-on-window_34473102.mp4",
@@ -174,23 +191,38 @@
    "beat": "b2",
    "dur": 2.8,
    "match": "exact",
-   "note": "مطر على الزجاج بنور مدينة بوكيه ليلاً — الشوت المكتوب بالحرف"
+   "note": "مطر على الزجاج بنور مدينة بوكيه ليلاً — الشوت المكتوب بالحرف",
+   "md5": "5ac8c1c85cc51bce0de37d92dd248e73",
+   "dhash": "0e3207379d313635",
+   "resolution": "2160x3840",
+   "file_duration": 11.07,
+   "measured_by": "qa/python/manifest_from_files.py (ffprobe + md5 + dhash من الملف)"
   },
   {
-   "clip": "27_phone_swipe_7223989.mp4",
-   "drive_file_id": "1MM-xSpvSOIVCyMKfwmttgk76_dYo4bGP",
-   "beat": "b2",
-   "dur": 2.6,
-   "match": "partial",
-   "note": "إيد بتقلب الموبايل — مفيش نص مقروء واضح"
-  },
-  {
-   "clip": "15_room_floor_back_36623804.mp4",
-   "drive_file_id": "1Wfz-6UtmmQR4jGczSkJNOxywfKv5PC-W",
+   "clip": "pexels_dim-corridor-door-light_26791723.mp4",
+   "drive_file_id": "1X_oSKmVU6M_lbFfDRPuhYPjTtuBgeyIn",
    "beat": "b2",
    "dur": 2.8,
    "match": "partial",
-   "note": "شخص بضهره في أوضة ضلمة — مفيش وش"
+   "note": "ممر ضلمة وباب مفتوح بنور — بديل معتمد بدل 27_phone_swipe (اتضح إنه نفس ملف phone_swipe المحجوب بالبصمة)",
+   "md5": "367a9c663699a59bf1badb6f4c762ffc",
+   "dhash": "0d86a6878746c768",
+   "resolution": "2160x3840",
+   "file_duration": 3.38,
+   "measured_by": "qa/python/manifest_from_files.py (ffprobe + md5 + dhash من الملف)"
+  },
+  {
+   "clip": "pexels_curtain-moving-twilight_10308537.mp4",
+   "drive_file_id": "1mVM-fqnwwgZYVQ1iHN4KEYTZV6fcNfFS",
+   "beat": "b2",
+   "dur": 2.8,
+   "match": "partial",
+   "note": "ستارة وقطرات مطر على الشباك بالليل — بديل معتمد بدل 15_room_floor_back (نفس ملف room_floor المحجوب بالبصمة)",
+   "md5": "db481d2a5155b6af76f3cc6dbadcd5dd",
+   "dhash": "85d7a7efcfc7d727",
+   "resolution": "1080x1920",
+   "file_duration": 12.05,
+   "measured_by": "qa/python/manifest_from_files.py (ffprobe + md5 + dhash من الملف)"
   },
   {
    "clip": "9_curtain_light_34270165.mp4",
@@ -198,7 +230,12 @@
    "beat": "b2",
    "dur": 2.8,
    "match": "partial",
-   "note": "ستارة قريبة بنور ناعم — إضافة لتقسيم b2 (١٤٫٠٧ث ⇒ ٥ لقطات)"
+   "note": "ستارة قريبة بنور ناعم — إضافة لتقسيم b2 (١٤٫٠٧ث ⇒ ٥ لقطات)",
+   "md5": "0ea87fa1d5e1c383d9b9fc6e242a2b04",
+   "dhash": "057d591919191919",
+   "resolution": "2160x3840",
+   "file_duration": 8.1,
+   "measured_by": "qa/python/manifest_from_files.py (ffprobe + md5 + dhash من الملف)"
   },
   {
    "clip": "40_door_night_34458846.mp4",
@@ -206,7 +243,12 @@
    "beat": "b2",
    "dur": 2.6,
    "match": "partial",
-   "note": "باب في الليل بنور دافي"
+   "note": "باب في الليل بنور دافي",
+   "md5": "acdeee6dbe918a97222b24cb83f91161",
+   "dhash": "63d0f1e969697959",
+   "resolution": "2160x3840",
+   "file_duration": 6.0,
+   "measured_by": "qa/python/manifest_from_files.py (ffprobe + md5 + dhash من الملف)"
   },
   {
    "clip": "pexels_wooden-door-handle-closeup_7830749.mp4",
@@ -214,7 +256,12 @@
    "beat": "b4",
    "dur": 2.8,
    "match": "partial",
-   "note": "مقبض باب خشب قديم قريب — «تقفل بابك» — مصدر ١٦:٩ يحتاج قص"
+   "note": "مقبض باب خشب قديم قريب — «تقفل بابك» — مصدر ١٦:٩ يحتاج قص",
+   "md5": "5f6529d60e11e596800ef0e8e3002517",
+   "dhash": "67229292b2262622",
+   "resolution": "2560x1440",
+   "file_duration": 19.4,
+   "measured_by": "qa/python/manifest_from_files.py (ffprobe + md5 + dhash من الملف)"
   },
   {
    "clip": "lib2-25-باب-خشب-35541638-1080عمودي.mp4",
@@ -222,7 +269,12 @@
    "beat": "b4",
    "dur": 2.8,
    "match": "partial",
-   "note": "باب خشب قديم قدامه حجر — قفل الباب على طاعة"
+   "note": "باب خشب قديم قدامه حجر — قفل الباب على طاعة",
+   "md5": "fbed8fe5513d189814cb4f9a505d7009",
+   "dhash": "e4ccc4ccecd4d6da",
+   "resolution": "1080x1920",
+   "file_duration": 15.27,
+   "measured_by": "qa/python/manifest_from_files.py (ffprobe + md5 + dhash من الملف)"
   },
   {
    "clip": "23_tasbih_hands_6377709.mp4",
@@ -230,7 +282,12 @@
    "beat": "b4",
    "dur": 2.4,
    "match": "partial",
-   "note": "إيدين ماسكين سبحة على قميص أزرق — طاعة"
+   "note": "إيدين ماسكين سبحة على قميص أزرق — طاعة",
+   "md5": "caf9d4561cb8ed4600093e9252d1f3b4",
+   "dhash": "39b3b05e4d648204",
+   "resolution": "1214x2160",
+   "file_duration": 6.0,
+   "measured_by": "qa/python/manifest_from_files.py (ffprobe + md5 + dhash من الملف)"
   },
   {
    "clip": "صلاة-02-انعكاس-مصل-على-الأرض.mp4",
@@ -238,7 +295,12 @@
    "beat": "b4",
    "dur": 2.8,
    "match": "partial",
-   "note": "مصلّي في صحن الجامع وانعكاسه على الأرض"
+   "note": "مصلّي في صحن الجامع وانعكاسه على الأرض",
+   "md5": "1071c25575255f2bab8a96cbbbe02b53",
+   "dhash": "45c7c7c7cfc7c7d1",
+   "resolution": "1080x1920",
+   "file_duration": 13.81,
+   "measured_by": "qa/python/manifest_from_files.py (ffprobe + md5 + dhash من الملف)"
   },
   {
    "clip": "19_warm_window_7066737.mp4",
@@ -246,7 +308,12 @@
    "beat": "b4",
    "dur": 2.4,
    "match": "partial",
-   "note": "شباك وغروب على مدينة — رزق وقبول"
+   "note": "شباك وغروب على مدينة — رزق وقبول",
+   "md5": "64cb0a5d66b2a88ec59efa9ff947d0db",
+   "dhash": "6747c7c323636f2b",
+   "resolution": "2160x3840",
+   "file_duration": 6.01,
+   "measured_by": "qa/python/manifest_from_files.py (ffprobe + md5 + dhash من الملف)"
   },
   {
    "clip": "pexels_wet-street-night-streetlights_36109817.mp4",
@@ -254,7 +321,12 @@
    "beat": "b5",
    "dur": 2.29,
    "match": "exact",
-   "note": "طريق مبلول ليلاً تحت كشافات — الشوت المكتوب"
+   "note": "طريق مبلول ليلاً تحت كشافات — الشوت المكتوب",
+   "md5": "810d0ec6c2289ee4c068f865ce645582",
+   "dhash": "57098f2f93189a0e",
+   "resolution": "1080x1920",
+   "file_duration": 6.62,
+   "measured_by": "qa/python/manifest_from_files.py (ffprobe + md5 + dhash من الملف)"
   },
   {
    "clip": "lib1-11-جامع-ليل-عمودي-36271445-1080عمودي.mp4",
@@ -262,7 +334,12 @@
    "beat": "b5",
    "dur": 2.29,
    "match": "partial",
-   "note": "جامع منوّر بالليل"
+   "note": "جامع منوّر بالليل",
+   "md5": "354250e7998154d1af087d1e874bfb52",
+   "dhash": "894d5611191f3f29",
+   "resolution": "1080x1920",
+   "file_duration": 12.1,
+   "measured_by": "qa/python/manifest_from_files.py (ffprobe + md5 + dhash من الملف)"
   },
   {
    "clip": "31_calm_sky_29069414.mp4",
@@ -270,7 +347,12 @@
    "beat": "b5",
    "dur": 2.3,
    "match": "partial",
-   "note": "سما هادية بسحاب خفيف — نفس أخير"
+   "note": "سما هادية بسحاب خفيف — نفس أخير",
+   "md5": "330309a3a68e3c7b0505a9e3e9edf1ca",
+   "dhash": "0101801e40c00106",
+   "resolution": "2160x3840",
+   "file_duration": 10.0,
+   "measured_by": "qa/python/manifest_from_files.py (ffprobe + md5 + dhash من الملف)"
   }
  ],
  "sfx": [
@@ -326,9 +408,13 @@
   "stroke_px": 5,
   "source_of_truth": "نص beats[].lines — مش نص مقترح",
   "note": "قرار ٣٢٧ · ٤١٨: Cairo Black 78 · بدون بوكس · باند ١٣٤٤–١٤٧٤ · الكابشن مخفي وقت كارت الحديث (قرار ٣٣٩)",
-  "provisional": true,
-  "provisional_reason": "التوقيت متوزّع بنسبة الحروف (--allow-char-timing) — قرار ٤٣٥ بيمنعه في الإنتاج. لازم word timestamps من Groq (qa/transcribe_groq.mjs) قبل أي رندر.",
-  "file": "episodes/s1-khalwa/build/captions.srt"
+  "file": "episodes/s1-khalwa/build/captions.srt",
+  "timing_source": {
+   "path": "episodes/s1-khalwa/build/word-timestamps-aligned.json",
+   "engine": "faster-whisper small + محاذاة difflib",
+   "why": "قرار اسلام ٢٦ ديسمبر ٢٠٢٦: مش هيبعت مفتاح Groq — المسار الاحتياطي الطارئ (قرار ٤٢٤) بإشعار صريح، مش المسار الرسمي (٤٣٥ · ٣٥٢).",
+   "note": "التوقيتات مقاسة من الصوت المنطوق؛ كلمات السكريبت محاذاة عليها. مفيش توزيع بالحروف. medium اتجرب واتقتل OOM على الجهاز."
+  }
  },
  "endcard": {
   "template": "esteglal",
@@ -472,5 +558,22 @@
    "approved_by": "main ٢٦ ديسمبر ٢٠٢٦ ٥:٣٦ م — «(د) نسيبها ٥٤٫٢٦ ث. مفيش تسريع ومفيش قص للكلام»",
    "gate_check": "البوابة مفيهاش فحص طول — البند ملاحظة موثّقة"
   }
- ]
+ ],
+ "pronunciation_check": {
+  "state": "غير متحقق — محتاج ودن",
+  "method": "تفريغ faster-whisper small ومقارنته بالسكريبت كلمة بكلمة (بديل مؤقت للتحقق بالسمع)",
+  "flagged": [
+   "أوضتَك||قطك",
+   "القلب||الالب",
+   "أثر||أصر",
+   "الرزق||الرزء",
+   "ذنب||زمب",
+   "مُراقِب||مرائب",
+   "جَرّب||قرب",
+   "اتّقيت||اتايت"
+  ],
+  "why": "مفيش ASR دقيق ولا مفتاح Groq؛ الفروق دي معظمها قصور موديل small في العامية المصرية، لكن «الستر ← السطر» في f1 فرق حركة يغيّر المعنى وممكن يكون نطق فعلي غلط.",
+  "fix_if_real": "إعادة توليد b2/b4/b5 من f1 بالنص المشكول «السِّتْر / سِتْر» (قاعدة التشكيل على الكلمة المشتبه فيها في بروفايل الصوت)."
+ },
+ "shots_note": "كل لقطة معاها md5 + dhash + resolution + مدة الملف، مولّدة بأداة manifest_from_files.py من الملفات نفسها (ERR-S-05)"
 }
