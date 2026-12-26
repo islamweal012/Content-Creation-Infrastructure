@@ -3655,15 +3655,35 @@
       "decision_ref": "قرار islam ٢٣ ديسمبر ٢٠٢٦ · المولّد wkhtmltopdf 0.12.6",
       "frames_checked": "",
       "status": "active"
+    },
+    {
+      "rule_id": "ERR-S-07",
+      "group": "فحص اللقطات",
+      "title": "دمج صفوف الفهرس بالبصمة (md5) بيسيب basis — ٨ صفوف فقدوا license_read بعد دمج #39",
+      "pattern": {
+        "kind": "manual",
+        "target": "assets_index_merge",
+        "require": "أي دمج صفوف في الفهرس بالـmd5 لازم ينقل معاه basis ودليل الرخصة. الأصل اللي عنده license_read مايتغطّاش بصف تاني basis=unknown — الحكم الأشد بيكسب في status، لكن basis لازم يتحفظ.",
+        "gate_step": "مراجعة بشرية لصفوف الفهرس المتدمجة + مقارنة basis قبل/بعد أي تحديث لـ Library/clips/registry.csv (سكريبتات QA مجمدة لحد موافقة اسلام — قرار ٣٨٣/٣٩٨)"
+      },
+      "severity": "BLOCK",
+      "source": "دمج #39 (401e0c9، ٢٦ ديسمبر ٢٠٢٦): ١٢ صف اتدمجوا بالـmd5. ٨ منهم كان لهم صف Pexels بـbasis=license_read والصف الباقي basis=unknown، فالفهرس بقى يقول unknown. اكتُشف في مراجعة الـdiff بين 1e8db9a (441 أصل) و401e0c9 (435 أصل).",
+      "date": "٢٦ ديسمبر ٢٠٢٦",
+      "example": "phone_hand_wall.mp4 · warm_window.mp4 · window_light.mp4 · 12_walking_legs_34913017_4K_from_8K.mp4 · sal_out/sal_05_جامع-ليل-عمودي.mp4 · lib2-16-زقاق-دش-39733692.mp4 · friday_out/fri_09_حوش-باب-خشب.mp4 · kil_out/kil_05_باب-خشب.mp4",
+      "check": "اتصلح في نفس الباتش: basis رجع license_read في صفوف الـregistry للـ8 (من صف Pexels بنفس الـmd5) والفهرس اتولّد من جديد. تغيير منطق الدمج في qa/assets_index.mjs نفسه محتاج موافقة اسلام قبل التعديل (قرار ٣٨٣/٣٩٨).",
+      "family": "assets_index",
+      "decision_ref": "",
+      "frames_checked": "",
+      "status": "active"
     }
   ],
   "family_notes": {
     "assumes_one_shape": "البوابة بتفشل لما الفيديو يخرج عن الشكل اللي البند اتبنى عليه: منطقة عيّنة ثابتة (V-41 · V-44)، نافذة لون ثابتة (V-46)، مجموعة مرجع فيها نسخ غير منشورة (V-45)، أرقام بنطاق واحد (V-43). القاعدة: كل بند يقول هو بيفترض إيه، ويفشل بوضوح لما الافتراض ما ينطبقش — مش يطلّع FAIL كاذب ولا PASS كاذب."
   },
   "counts": {
-    "total": 203,
+    "total": 204,
     "by_severity": {
-      "BLOCK": 179,
+      "BLOCK": 180,
       "VOID": 12,
       "ARCHIVE": 12
     }
