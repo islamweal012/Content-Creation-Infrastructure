@@ -1,0 +1,84 @@
+{
+ "schema": "mix-standard/v1",
+ "id": "zad-mix-standard",
+ "source_of_truth": "قرار ٥٢١ — Library/audio/background-rule.md + Library/decisions-log.md (نفس الأرقام). الملف ده النسخة المقروءة للآلة + اللي مش مكتوب في القرار: التطبيع لكل ملف والقياسات المرجعية.",
+ "status": "معيار رسمي — إعداد افتراضي لأي حلقة، مش عينة (قرار ٥٢١)",
+ "applies_to": "أي حلقة فيها خلفية صوت بشرية (همهمة/نشيد) من human-voice-allowlist",
+ "settings": {
+  "bed_target_lufs": -31.0,
+  "duck_db": -6.0,
+  "attack_ms": 80,
+  "release_ms": 150,
+  "mute_scope": "الوقفة اللي قبل متن الحديث + متن الحديث نفسه",
+  "mute_fade_ms": 100,
+  "return": "سلس بعد نهاية الحديث (نفس الـrelease)",
+  "speech_detector": "غلاف الكلام ١٠ms RMS · عتبة −45dB",
+  "note": "الكلام نفسه ما بيتلمسش — الخلفية بس اللي بتتحرك"
+ },
+ "per_track_normalize": true,
+ "normalization": {
+  "method": "loudnorm مرورين بالقياس لكل ملف على حدة — مفيش كسب ثابت",
+  "target_lufs": -31.0,
+  "measured_on": "الملف كامل زي ما هو مستلم، وبعد الـdownmix لو الميكس مونو — يعني الإشارة اللي بتدخل الميكس فعلاً",
+  "peak_guard_dbtp": -1.5,
+  "why": "التراكات مش على نفس الليفل — الفرق بين أعلى وأوطى واحد فيهم ٢٫٣dB، فكسب ثابت بيخلي حلقة أعلى من التانية في الأذن",
+  "rule": "أي تراك جديد بيتقاس قبل ما يدخل — مفيش افتراض إنه زي اللي قبله",
+  "order": "التطبيع على الملف كامل الأول، وبعدين يتاخد المقطع اللي هيتخلط — مش العكس",
+  "channel_note": "قياس الستيريو مش هو قياس المونو: Morning Serenity ستيريو −15.15 / مونو −16.03 (فرق ٠٫٨٨dB من الـdownmix). التطبيع بيستخدم قياس الإشارة اللي هتتخلط.",
+  "source": "أمر main ٢٦ ديسمبر ٢٠٢٦ ٨:١٢ م"
+ },
+ "reference_measurements": [
+  {
+   "track": "Morning Serenity",
+   "file": "aswati-Morning_Serenity-25s-6699bcfa.mp3",
+   "lufs": -15.15,
+   "true_peak_dbtp": -5.84,
+   "lufs_mono_downmix": -16.03,
+   "true_peak_mono_dbtp": -4.13,
+   "measured_by": "مقاس هنا ٢٦ ديسمبر ٢٠٢٦ ٨:١٢ م (loudnorm على الملف كامل)"
+  },
+  {
+   "track": "Peaceful Contemplation",
+   "lufs": -14.9,
+   "true_peak_dbtp": -5.0,
+   "measured_by": "main ٢٦ ديسمبر ٢٠٢٦ ٨:١٢ م",
+   "measured_as": "ستيريو زي ما اتسلم"
+  },
+  {
+   "track": "Victory March",
+   "lufs": -12.8,
+   "true_peak_dbtp": -2.6,
+   "measured_by": "main ٢٦ ديسمبر ٢٠٢٦ ٨:١٢ م",
+   "measured_as": "ستيريو زي ما اتسلم"
+  },
+  {
+   "track": "Steady Motivation",
+   "lufs": -13.6,
+   "true_peak_dbtp": -3.9,
+   "measured_by": "main ٢٦ ديسمبر ٢٠٢٦ ٨:١٢ م",
+   "measured_as": "ستيريو زي ما اتسلم"
+  }
+ ],
+ "reference_spread": "أعلى تراك Victory March (−12.8) أعلى من أوطى تراك بـ٢٫٣dB — بيتعالج بالتطبيع لكل ملف",
+ "usage_by_track": {
+  "Morning Serenity": "الأساسي للحلقات الهادية (قرار ٥٢٠)",
+  "Peaceful Contemplation": "الثانوي للحلقات المؤثرة — بعد قص وقفة الصمت (قرار ٥٢٠)",
+  "Victory March": "بديل تالت للحلقات الهادية/المهيبة — النسخة ٣:٤٠ (قرار ٥٢٤)",
+  "Steady Motivation": "تحفيزي فقط — ممنوع في حلقات الخشوع والهدوء (قرار ٥٢٠)",
+  "Heartfelt Gratitude": "مرفوض نهائيًا — فيه صوت نسائي وكلمات إنجليزية (قرار ٥٢٥)"
+ },
+ "measured_evidence": {
+  "sample": "«الستر» ١٨٫٠–٣٨٫٠ث + Morning Serenity",
+  "bed_lufs_after_gain": -31.0,
+  "duck_applied_db": -6.0,
+  "mute_window": [
+   19.66,
+   23.9
+  ],
+  "hum_rms_in_mute_db": -240.0,
+  "mix_lufs": -13.78,
+  "mix_true_peak_dbfs": -1.76,
+  "tool": "bed_sample.py (sidechain ناعم + نافذة كتم)"
+ },
+ "registration_note": "التلات ملفات المثبتين في قرار ٥٢٠ لسه مش مسجلين في human-voice-allowlist.json — محتاجين قياس audmet.py قبل ما بوابة المكتبة تقبلهم. مش شرط للعينة، وشرط قبل أي حلقة منشورة."
+}

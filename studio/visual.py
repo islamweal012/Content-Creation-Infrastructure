@@ -700,6 +700,16 @@ def render_all(repo: Path = REPO, man: dict | None = None, out_dir: Path | None 
     cues = parse_srt(out / "captions.srt")
     if not cues:
         raise VisualError(f"مفيش كابشنات في {out / 'captions.srt'} — شغّل plan الأول")
+    # قرار ٣٣٩ + أمر اسلام ٢٦ ديسمبر ٢٠٢٦ ٨:١٣ م: الكابشن مخفي جوه نافذة كارت الحديث
+    card_win = (man.get("hadith") or {}).get("card_window")
+    if card_win:
+        win0, win1 = float(card_win[0]), float(card_win[1])
+        report["card_window"] = [win0, win1]
+        report["cues_hidden_by_card"] = [{"start": c["start"], "end": c["end"], "text": c["text"]}
+                                         for c in cues if c["start"] >= win0 - 1e-6]
+        cues = [c for c in cues if c["start"] < win0 - 1e-6]
+        if not cues:
+            raise VisualError("كل الكابشنات جوه نافذة الكارت — مفيش سطر يترندر")
     cap_dir = out / "frames"
     cap_dir.mkdir(parents=True, exist_ok=True)
     worst = None
