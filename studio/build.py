@@ -387,6 +387,11 @@ def _caption_full_frames(ep_dir: Path, man: dict, ident, out_dir: Path) -> list[
     if not srt.exists():
         raise FileNotFoundError(f"مفيش كابشنات: {srt} — شغّل plan الأول")
     cues = vis.parse_srt(srt)
+    # قرار ٣٣٩ + أمر اسلام ٢٦ ديسمبر ٢٠٢٦ ٨:١٣ م: الكابشن مخفي جوه نافذة كارت الحديث
+    _cw = (man.get("hadith") or {}).get("card_window")
+    if _cw:
+        _w0, _w1 = float(_cw[0]), float(_cw[1])
+        cues = [c for c in cues if not (_w0 - 1e-6 <= c["start"] < _w1 - 1e-6)]
     font = ImageFont.truetype(str(REPO / vis.CAPTION_FONT_FILE), ident.caption_font_px)
     out_dir.mkdir(parents=True, exist_ok=True)
     items = []
@@ -489,7 +494,9 @@ def cmd_render(args) -> int:
         canvas = Image.new("RGBA", (ident.canvas[0], ident.canvas[1]), (0, 0, 0, 0))
         canvas.alpha_composite(card, (cm["rect"][0], cm["rect"][1]))
         canvas.save(card_png)
-        card_on = (plan["speech_end"] - 17.56, plan["speech_end"])   # مقطع الحديث
+        _cw = had.get("card_window")
+        card_on = (tuple(float(x) for x in _cw) if _cw
+                   else (plan["speech_end"] - 17.56, plan["speech_end"]))   # نافذة الكارت
     else:
         card_on = None
 
@@ -518,7 +525,7 @@ def cmd_render(args) -> int:
                         total=speech_total)
     else:
         cmd = _render_cmd(segs, ident, logo_png, caps, card_png, card_on, ec_mp4, audio, out,
-                          threads=args.threads, preset=args.preset)
+                          threads=args.threads, preset=args.preset, total=total)
         if args.dry_run:
             print("■ أمر الرندر:\n  " + " ".join(cmd))
             return 0
@@ -673,7 +680,7 @@ def _endcard_for_platform(build: Path, platform: str, fps: int = 30,
 
 
 def _render_cmd(segs, ident, logo_png, caps, card_png, card_on, ec_mp4, audio, out,
-                threads: str = "1", preset: str = "veryfast") -> list[str]:
+                threads: str = "1", preset: str = "veryfast", total: float = 0.0) -> list[str]:
     """أمر واحد للتجميع: concat اللقطات + لوجو + كابشنات + كارت + حبيبات + فينييت + كارت النهاية."""
     W, H = ident.canvas
     fps = int(getattr(ident, "fps", 0) or 30)
@@ -691,21 +698,21 @@ def _render_cmd(segs, ident, logo_png, caps, card_png, card_on, ec_mp4, audio, o
     n = 1
     cur = "base"
 
-    inputs += ["-loop", "1", "-i", str(logo_png)]
-    filters.append(f"[{cur}][{n}:v]overlay={logo_rect_x(ident)}:{logo_rect_y(ident)}:"
+    inputs += ["-framerate", "1", "-loop", "1", "-i", str(logo_png)]
+    filters.append(f"[{cur}][{n}:v]overlay={logo_rect_x(ident)}:{logo_rect_y(ident)}:shortest=1:"
                    f"enable='lt(t,{float(caps[-1]['end']) if caps else 0:.3f})'[vlogo]")
     cur = "vlogo"
     n += 1
 
     for j, c in enumerate(caps):
-        inputs += ["-loop", "1", "-i", c["path"]]
-        filters.append(f"[{cur}][{n}:v]overlay=0:{c.get('oy', 0)}:enable='between(t,{c['start']:.3f},{c['end']:.3f})'[vc{j}]")
+        inputs += ["-framerate", "1", "-loop", "1", "-i", c["path"]]
+        filters.append(f"[{cur}][{n}:v]overlay=0:{c.get('oy', 0)}:shortest=1:enable='between(t,{c['start']:.3f},{c['end']:.3f})'[vc{j}]")
         cur = f"vc{j}"
         n += 1
 
     if card_png and card_on:
-        inputs += ["-loop", "1", "-i", str(card_png)]
-        filters.append(f"[{cur}][{n}:v]overlay={card_xy}:enable='between(t,{card_on[0]:.3f},{card_on[1]:.3f})'[vcard]")
+        inputs += ["-framerate", "1", "-loop", "1", "-i", str(card_png)]
+        filters.append(f"[{cur}][{n}:v]overlay={card_xy}:shortest=1:enable='between(t,{card_on[0]:.3f},{card_on[1]:.3f})'[vcard]")
         cur = "vcard"
         n += 1
 
@@ -724,6 +731,7 @@ def _render_cmd(segs, ident, logo_png, caps, card_png, card_on, ec_mp4, audio, o
             "-map", "[vout]", "-map", f"{ec_idx + 1}:a",
             "-c:v", "libx264", "-preset", preset, "-crf", "20", "-threads", threads,
             "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-af", "apad",
+            *(["-t", f"{total:.3f}"] if total > 0 else []),
             "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)]
 
 
@@ -771,19 +779,19 @@ def _render_windows(segs, ident, logo_png, caps, card_png, card_on, ec_mp4, audi
         inputs = ["-f", "concat", "-safe", "0", "-i", str(lst)]
         n = 1
         cur = "base"
-        inputs += ["-loop", "1", "-i", str(logo_png)]
+        inputs += ["-framerate", "1", "-loop", "1", "-i", str(logo_png)]
         filters.append(f"[{cur}][{n}:v]overlay={logo_rect_x(ident)}:{logo_rect_y(ident)}:"
                        f"enable='lt(t+{start},{float(caps[-1]['end']) if caps else 0:.3f})'[vlogo]")
         cur, n = "vlogo", n + 1
         for j, c in enumerate(caps):
             if c["end"] <= start or c["start"] >= start + length:
                 continue
-            inputs += ["-loop", "1", "-i", c["path"]]
+            inputs += ["-framerate", "1", "-loop", "1", "-i", c["path"]]
             filters.append(f"[{cur}][{n}:v]overlay=0:{c.get('oy', 0)}:"
                            f"enable='between(t+{start},{c['start']:.3f},{c['end']:.3f})'[vc{j}]")
             cur, n = f"vc{j}", n + 1
         if card_png and card_on and not (card_on[1] <= start or card_on[0] >= start + length):
-            inputs += ["-loop", "1", "-i", str(card_png)]
+            inputs += ["-framerate", "1", "-loop", "1", "-i", str(card_png)]
             filters.append(f"[{cur}][{n}:v]overlay={card_xy}:"
                            f"enable='between(t+{start},{card_on[0]:.3f},{card_on[1]:.3f})'[vcard]")
             cur, n = "vcard", n + 1
