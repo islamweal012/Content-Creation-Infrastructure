@@ -138,6 +138,7 @@ else:
     print("تحذير: مفيش جرد يوتيوب في %s — قسم جرد يوتيوب هيطلع فاضي" % INVENTORY, file=sys.stderr)
     YT = {"videos": [], "channel": {}}
 YT_READ = (YT.get("_read_at") or "").split("(")[0].strip() or "مفيش جرد"
+YT_SRC = (YT.get("_source") or "يوتيوب ستوديو")
 YTMAP = {
  "5kdPvo7pNkA":"E47","AuI7fs73AWw":"E46","c7V0H7y9kN4":"E45","kPmdQdCzKK4":"E44",
  "ACENmvFZcOM":"E43","I5C4GOEOHL4":"E41","f5ioDeRmdJU":"E40","0rfH4oKgX2E":"E42",
@@ -170,7 +171,7 @@ ws = sheet("يوتيوب — الجرد الكامل",
       ["#", "العنوان", "الحالة", "تاريخ النشر", "وقت النشر", "المدة", "مشاهدات", "لايكات",
        "متوسط نسبة المشاهدة", "متوسط مدة المشاهدة", "استمر للمشاهدة", "مصدر الزيارات", "القيود", "اللينك"],
       rows, [5, 42, 10, 12, 10, 9, 11, 11, 15, 15, 13, 26, 20, 46],
-      title="جرد يوتيوب الكامل — %d فيديو (قراءة يوتيوب ستوديو، %s)" % (len(YT["videos"]), YT_READ),
+      title="جرد يوتيوب الكامل — %d فيديو (قراءة %s، %s)" % (len(YT["videos"]), YT_SRC, YT_READ),
       note="القناة: %s مشترك · %s مشاهدة آخر 28 يوم · أعلى فيديو: %s. أي خانة فيها «مفيش وصول» معناها الرقم مش مقروء في الجرد — مش صفر. الفيديوهات اللي مشاهداتها صفر مكتوب 0 لأنها قراءة فعلية، وخانات النسبة والمصدر عندها «مفيش وصول»."
            % (_ch.get("subscribers","مفيش وصول"), _ch.get("views_28d","مفيش وصول"), _ch.get("top_video","مفيش وصول")))
 for _idx, _row in enumerate(rows):
@@ -211,9 +212,9 @@ for i, e in enumerate(E, 1):
     for key, v in (("يوتيوب", yt), ("تيك توك", tt), ("إنستجرام", ig), ("فيسبوك", fb)):
         if key == "يوتيوب" and v:
             if eid in YTVIEWS:
-                cells.append("%s مشاهدة — جرد 22 ديسمبر 12:28 م" % YTVIEWS[eid]["views"])
+                cells.append("%s مشاهدة — جرد %s" % (YTVIEWS[eid]["views"], YT_READ))
             else:
-                cells.append("مش في جرد 22 ديسمبر")
+                cells.append("مش في جرد %s" % YT_READ)
             continue
         if (eid, key) in last:
             val, when = last[(eid, key)]
