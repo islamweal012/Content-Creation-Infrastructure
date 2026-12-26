@@ -11,8 +11,8 @@
   "drive_files": 175,
   "matched_to_drive": 172,
   "allow": 276,
-  "allow_permission": 21,
-  "blocked": 120,
+  "allow_permission": 20,
+  "blocked": 121,
   "unindexed": 3,
   "registry_without_drive": 258
  },
@@ -3196,7 +3196,7 @@
    ],
    "resolution": "720x1280 · 23.12s",
    "basis": "islam_permission",
-   "status": "ALLOW_PERMISSION"
+   "status": "BLOCK"
   },
   {
    "key": "ba46167eeb2eabd31571ba730cf4d658",
