@@ -559,7 +559,10 @@ def cmd_ledger(a):
     if not doc:
         raise SystemExit("الدفتر مش موجود — شغّل: gate.py ledger --build")
     if a.build:
-        print(f"اتبنى الدفتر: {doc['total']} قاعدة · {doc['automated']} آلية · {doc['manual']} يدوية")
+        c = doc["counts"]
+        auto = sum(1 for r in doc["rows"]
+                   if (r.get("pattern") or {}).get("kind") not in (None, "manual"))
+        print(f"اتبنى الدفتر: {c['total']} قاعدة · {auto} آلية · {c['total'] - auto} يدوية")
         return 0
     spec, segments = load_spec(a.spec)
     ctx = {"spec": spec, "segments": segments, "texts": _texts(spec, segments),
