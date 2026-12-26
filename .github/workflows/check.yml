@@ -77,7 +77,11 @@ jobs:
           node qa/endcard_check.mjs --selftest
           node qa/buttons.mjs --selftest
 
-      - name: أرقام الصفحات لازم تطلع من العدّاد (مفيش رقم مكتوب بالإيد)
+      # ── حارس الصفحات — كشف فقط، على main بعد الدمج (مش شرط على PR) ─────────
+      # بيقرا أرقام الموقع ويقارنها بالعدّاد: لو مختلفة بيطبع الفرق بالظبط ويفشل.
+      # مفيش توكن، مفيش commit، مفيش push، ومفيش أي كتابة على ريبو الصفحات.
+      - name: حارس الصفحات — أرقام الموقع لازم تطلع من العدّاد (كشف فقط · main)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           set -e
           git clone --quiet --depth 1 https://github.com/islamweal012/islamweal012.github.io /tmp/pages
