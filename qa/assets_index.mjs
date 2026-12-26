@@ -109,6 +109,37 @@ for (const r of reg) {
   seen.add(entry.key);
   assets.push(entry);
 }
+// ── bugfix (٢٦ ديسمبر ٢٠٢٦، أمر main): التطابق بالـmd5 **قبل** الاسم، وBLOCK بيكسب.
+// السبب: نفس الملف لو اتحمّل باسم تاني بيبقى له صف ALLOW بالاسم وصف BLOCK بالبصمة،
+// والفهرس كان بيرجّع الـALLOW — يعني لقطة محجوبة تقدر تدخل حلقة من باب الاسم.
+// الدمج هنا بيجمّع كل الصفوف اللي ليها نفس md5 في أصل واحد، وأسوأ حكم هو اللي بيسود.
+const RANK = { BLOCK: 0, VOID: 1, ARCHIVE: 2, 'رقم-غير-مطابق': 3, UNKNOWN: 4, ALLOW_PERMISSION: 5, ALLOW: 6 };
+let mergedByMd5 = 0;
+const groups = new Map();
+const kept = [];
+for (const a of assets) {
+  if (!a.md5) { kept.push(a); continue; }
+  const g = groups.get(a.md5);
+  if (!g) { groups.set(a.md5, a); kept.push(a); continue; }
+  mergedByMd5 += 1;
+  const worse = (RANK[g.status] ?? 4) <= (RANK[a.status] ?? 4) ? g : a;
+  const other = worse === g ? a : g;
+  worse.aliases = Array.from(new Set([...(worse.aliases || []), ...(other.aliases || []),
+    other.registry_row, other.drive_path].filter(Boolean)));
+  worse.registry_row = worse.registry_row || other.registry_row;
+  worse.drive_file_id = worse.drive_file_id || other.drive_file_id;
+  worse.drive_path = worse.drive_path || other.drive_path;
+  if (!worse.md5) worse.md5 = a.md5;
+  const at = kept.indexOf(g);
+  kept[at] = worse;
+  groups.set(a.md5, worse);
+}
+if (mergedByMd5) {
+  console.error(`assets_index: bugfix — ${mergedByMd5} صف اتدمج بالبصمة (md5)، وأسوأ حكم (BLOCK أولًا) هو اللي سايد`);
+  assets.length = 0;
+  assets.push(...kept);
+}
+
 for (const f of driveFiles) {
   if (used.has(f.drive_file_id)) continue;
   assets.push({
