@@ -28,6 +28,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from PIL import Image, ImageFont
+
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
@@ -131,7 +133,8 @@ def cmd_plan(args) -> int:
     if tl.endcard_dur and abs(tl.endcard_dur - 4.0) > 0.2:
         problems.append(f"FAIL مدة الكارت {tl.endcard_dur} (GAP-01)")
     if tl.total > 60.0:
-        exc = next((e for e in (man.get("exceptions") or []) if e.get("id") == "duration"), None)
+        exc = next((e for e in (man.get("exceptions") or [])
+                    if isinstance(e, dict) and e.get("id") == "duration"), None)
         if exc:
             problems.append(f"EXCEPTION المدة {tl.total:.2f}ث > ٦٠ث — {exc['reason']}")
         else:
@@ -167,7 +170,7 @@ def cmd_plan(args) -> int:
     (ep_dir / "build" / "plan.json").write_text(
         json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"\n■ المخرجات: {ep_dir / 'build'}/plan.json · timing.json · segments.json · captions.srt")
-    # أي عنصر مخالفة يتطبع مهما كان نوعه (باجفيكس: كان بيفترض dict وبيسقط على str)
+    # باجفيكس #38 (main): أي عنصر مخالفة يتطبع مهما كان نوعه — كان بيفترض dict وبيسقط على str
     for e in man.get("exceptions") or []:
         if isinstance(e, dict):
             print(f"EXCEPTION  {e.get('id', '—')} — {e.get('value', '')} · {e.get('rule', '')}")
@@ -375,6 +378,33 @@ def _verify_mp4(path: Path, expect_dur: float | None) -> list[str]:
     return out
 
 
+# ────────────────────────────────────────────────────── المرحلة ٤: الرندر الكامل
+def _caption_full_frames(ep_dir: Path, man: dict, ident, out_dir: Path) -> list[dict]:
+    """كل سطر كابشن كطبقة بمقاس الكادر الكامل — عشان تتحط بـoverlay واحد لكل سطر."""
+    from studio import visual as vis
+
+    srt = ep_dir / "build" / "captions.srt"
+    if not srt.exists():
+        raise FileNotFoundError(f"مفيش كابشنات: {srt} — شغّل plan الأول")
+    cues = vis.parse_srt(srt)
+    font = ImageFont.truetype(str(REPO / vis.CAPTION_FONT_FILE), ident.caption_font_px)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    items = []
+    for i, cue in enumerate(cues, 1):
+        layer, m = vis.caption_layer(cue["text"], ident, font)
+        canvas = Image.new("RGBA", (ident.canvas[0], ident.canvas[1]), (0, 0, 0, 0))
+        canvas.alpha_composite(layer, (m.x, m.ink_top - _ink_offset(layer)))
+        p = out_dir / f"cap-{i:03d}.png"
+        canvas.save(p)
+        items.append({"path": str(p), "start": cue["start"], "end": cue["end"], "text": cue["text"]})
+    return items
+
+
+def _ink_offset(layer) -> int:
+    box = layer.getbbox()
+    return box[1] if box else 0
+
+
 def cmd_render(args) -> int:
     if args.self_test:
         tmp = REPO / "episodes" / ".selftest"
@@ -392,14 +422,437 @@ def cmd_render(args) -> int:
             print("  " + r)
         return 0 if all(not r.startswith("FAIL") for r in rows) else 1
 
-    frames = Path(args.episode).resolve().parent / "build" / "frames"
-    if not frames.exists():
-        print(f"مفيش فريمات في {frames} — البصري لسه (٢٩ ديسمبر).")
+    from studio import identity as identity_mod
+    from studio import visual as vis
+
+    man, ident = _load(args)
+    ep_dir = Path(args.episode).resolve().parent
+    build = ep_dir / "build"
+    plan_path = build / "plan.json"
+    if not plan_path.exists():
+        print(f"مفيش خطة: {plan_path} — شغّل plan الأول")
         return 2
-    raise StagePending("الترميز بيتشغّل بعد البصري — ٣٠ ديسمبر (قرار ٤٧٢)")
+    plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    shots = plan.get("shots") or []
+    if not shots:
+        print("الخطة مفيهاش لقطات")
+        return 2
+
+    clips_root = Path(args.clips_root) if args.clips_root else None
+    missing = []
+    for s in shots:
+        p = (clips_root / s["clip"]) if clips_root else None
+        if p is None or not p.exists():
+            for cand in (REPO / "episodes" / man["id"] / "clips" / s["clip"],
+                         Path("/downloads") / s["clip"]):
+                if cand.exists():
+                    p = cand
+                    break
+        s["_path"] = str(p) if p and p.exists() else None
+        if not s["_path"]:
+            missing.append(s["clip"])
+    if missing:
+        print(f"FAIL  لقطات مش موجودة ({len(missing)}):")
+        for m in missing[:6]:
+            print("  " + m)
+        print("  مرّر --clips-root أو حط اللقطات في episodes/<id>/clips/")
+        return 2
+
+    audio = build / "audio_master.m4a"
+    if not audio.exists():
+        print(f"FAIL  مفيش ماستر صوت: {audio} — شغّل mix الأول")
+        return 2
+
+    logo_img, logo = vis.verify_logo(REPO, ident=ident)
+    logo_png = build / "_logo.png"
+    logo_img.save(logo_png)
+
+    caps = _caption_full_frames(ep_dir, man, ident, build / "caps_full")
+    print(f"■ كابشنات: {len(caps)} سطر · لقطات: {len(shots)}")
+
+    # كارت الحديث على الكادر الكامل
+    had = man.get("hadith") or {}
+    card_png = build / "_card.png"
+    card_on = None
+    if (had.get("card") or {}).get("rect"):
+        from PIL import ImageFont as _IF
+        # متن الكارت = منطوق مقطع الحديث المعلن (hadith.segment)، مش نص حر
+        _ref = had.get("segment") or had.get("segment_id") or had.get("segments")
+        if isinstance(_ref, str):
+            _ref = [_ref]
+        _by_id = {str(sg.get("id")): sg for sg in ((man.get("voice") or {}).get("segments") or [])}
+        _seg_text = " ".join(_by_id[r].get("text") or "" for r in (_ref or []) if r in _by_id) or None
+        card, cm = vis.hadith_card(man, ident,
+                                   _IF.truetype(str(REPO / vis.HADITH_FONT_FILE), vis.HADITH_GEOM["font_px"]),
+                                   _IF.truetype(str(REPO / vis.HADITH_FONT_FILE), vis.HADITH_GEOM["src_px"]),
+                                   text=_seg_text)
+        canvas = Image.new("RGBA", (ident.canvas[0], ident.canvas[1]), (0, 0, 0, 0))
+        canvas.alpha_composite(card, (cm["rect"][0], cm["rect"][1]))
+        canvas.save(card_png)
+        card_on = (plan["speech_end"] - 17.56, plan["speech_end"])   # مقطع الحديث
+    else:
+        card_on = None
+
+    # كارت النهاية حسب المنصة (قرار ٥١٨) — تيك توك كليب ضغط، الباقي صورة ثابتة ٤ث
+    ec_mp4 = _endcard_for_platform(build, args.platform, threads=args.threads,
+                                   dur=float(((man.get("endcard") or {}).get("duration") or 4.0)))
+    print(f"■ كارت النهاية: {args.platform} — {ec_mp4.name}")
+
+    out = Path(args.out) if args.out else build / "render.mp4"
+    if args.dry_run:
+        segs = [_seg_path(build / "segs", i) for i in range(len(shots))]
+        print(f"■ dry-run: {len(shots)} لقطة هتتطبع في {build / 'segs'} (مفيش ترميز)")
+    else:
+        print("■ تطبيع اللقطات (وحدة واحدة في المرة · كل واحدة بتتحقق) …")
+        segs = _normalize_clips(shots, ident, build / "segs", threads=args.threads,
+                                speech_end=float(plan.get("speech_end") or 0))
+    total = float(plan.get("total") or 0)
+    speech_total = float(plan.get("speech_end") or 0)
+    if args.windows > 1:
+        if args.dry_run:
+            print(f"■ dry-run: تجميع على {args.windows} نوافذ (~{speech_total / args.windows:.1f}ث لكل نافذة) + فراغ ٠٫٣ث + كارت + mux")
+            return 0
+        print(f"■ التجميع على {args.windows} نوافذ (threads {args.threads} · preset {args.preset}) …")
+        _render_windows(segs, ident, logo_png, caps, card_png, card_on, ec_mp4, audio, out,
+                        n_windows=args.windows, threads=args.threads, preset=args.preset,
+                        total=speech_total)
+    else:
+        cmd = _render_cmd(segs, ident, logo_png, caps, card_png, card_on, ec_mp4, audio, out,
+                          threads=args.threads, preset=args.preset)
+        if args.dry_run:
+            print("■ أمر الرندر:\n  " + " ".join(cmd))
+            return 0
+        print(f"■ الرندر (ترميز واحد · threads {args.threads}) …")
+        _sh(cmd)
+    expect = float(plan.get("total") or 0)
+    rows = _verify_mp4(out, expect)
+    for r in rows:
+        print("  " + r)
+    ok = all(not r.startswith("FAIL") for r in rows)
+    print(f"\nالملف: {out} · {out.stat().st_size:,} بايت")
+    return 0 if ok else 1
 
 
-# ───────────────────────────────────────────────────────────────── المرحلة ٥: ختم
+"""مرحلة الرندر — نسخة بتقطيع لتقليل الذاكرة: تطبيع كل لقطة لوحدها (متحققة) ثم تجميع بتمريرة واحدة."""
+import json
+import subprocess
+from pathlib import Path
+
+from PIL import Image, ImageFont
+
+
+SEG_VERSION = "v2-grain"   # بيتغير لما سلسلة التطبيع تتغير — بيمنع إعادة استخدام سيجمنت قديم
+
+
+def _seg_path(seg_dir: Path, i: int) -> Path:
+    return seg_dir / f"seg-{SEG_VERSION}-{i:02d}.mp4"
+
+
+def _slots(shots, speech_end: float) -> list[float]:
+    """شريحة كل لقطة على الـtimeline: من بدايتها لبداية اللي بعدها (الأخيرة لنهاية الكلام).
+
+    الفراغات بين اللقطات في الخطة (٣٫٢٥ث في «أجر سنة») لازم تتغطى، وإلا الفيديو يقصر
+    عن الصوت ويزحف الصوت عن الصورة. التعبئة بتمديد آخر إطار — مبيبانش.
+    """
+    starts = [round(float(s["start"]), 3) for s in shots]
+    slots = []
+    for i, st in enumerate(starts):
+        nxt = starts[i + 1] if i + 1 < len(starts) else round(float(speech_end), 3)
+        slots.append(round(nxt - st, 3))
+    return slots
+
+
+def _normalize_clips(shots, ident, seg_dir: Path, threads: str = "1",
+                     speech_end: float | None = None) -> list[Path]:
+    """كل لقطة: قص + مقياس + fps + تثبيت على شريحتها، ترميز واحد لكل واحدة، وتتحقق قبل اللي بعدها (قرار ٤٦٣)."""
+    W, H = ident.canvas
+    fps = int(getattr(ident, "fps", 0) or 30)
+    seg_dir.mkdir(parents=True, exist_ok=True)
+    out = []
+    slots = _slots(shots, speech_end) if speech_end else None
+    for i, s in enumerate(shots):
+        dur = round(float(s["end"]) - float(s["start"]), 3)
+        clip = dur
+        if slots:
+            dur = slots[i]
+            pad = round(dur - clip, 3)
+        else:
+            pad = 0.0
+        p = _seg_path(seg_dir, i)
+        ok = False
+        if p.exists():
+            rows = _verify_mp4(p, dur)
+            ok = all(not r.startswith("FAIL") for r in rows)
+            if ok:
+                print(f"  [{i + 1}/{len(shots)}] موجود ومتحقق: {p.name}")
+        if not ok:
+            tpad = f",tpad=stop_mode=clone:stop_duration={pad}" if pad > 0 else ""
+            cmd = ["ffmpeg", "-v", "error", "-y", "-t", f"{clip}", "-i", s["_path"],
+                   "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
+                          f"setsar=1,fps={fps},noise=alls=3:allf=t,vignette=PI/5{tpad},format=yuv420p",
+                   "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+                   "-threads", threads, "-pix_fmt", "yuv420p",
+                   "-movflags", "+faststart", str(p)]
+            subprocess.run(cmd, check=True)
+            rows = _verify_mp4(p, dur)
+            bad = [r for r in rows if r.startswith("FAIL")]
+            print(f"  [{i + 1}/{len(shots)}] {s['clip'][:34]:34s} {clip:.2f}+{pad:.2f}={dur:.2f}ث "
+                  + ("PASS" if not bad else "FAIL " + bad[0]))
+            if bad:
+                raise RuntimeError(f"لقطة فشلت في التحقق: {p} — {bad[0]}")
+        out.append(p)
+    return out
+
+
+def _crop_rect(src: Path, dst: Path, w: int, h: int, x: int, y: int) -> Path:
+    """قص صورة لكادرها المرئي فقط (الباقي شفاف) — بيقلل مساحة الدمج ~١٥×."""
+    if dst.exists() and dst.stat().st_mtime >= Path(src).stat().st_mtime:
+        return dst
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    import subprocess
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-vf",
+                    f"crop={w}:{h}:{x}:{y}", "-frames:v", "1", str(dst)], check=True)
+    return dst
+
+
+def _caps_band(caps, build: Path, y: int = 1344, h: int = 130):
+    """كابشنات مقصوصة على شريط الكابشن + إحداثي الـoverlay."""
+    out = []
+    for i, c in enumerate(caps, 1):
+        dst = Path(build) / "caps_band" / f"cap-{i:03d}.png"
+        _crop_rect(Path(c["path"]), dst, 1080, h, 0, y)
+        d = dict(c); d["path"] = str(dst); d["oy"] = y
+        out.append(d)
+    return out
+
+
+def _card_band(card_png, build: Path):
+    return _crop_rect(Path(card_png), Path(build) / "caps_band" / "card-band.png", 953, 780, 64, 1061)
+
+
+ENDCARD_BY_PLATFORM = {
+    "tiktok": ("press", "tiktok-press.mp4"),      # كليب الضغط (حالة الزر بتتغير)
+    "youtube": ("still", "youtube.png"),          # زر أحمر ثابت #FF1700 «اشترك» — قرار ٥١٨
+    "instagram": ("still", "instagram-before.png"),
+    "instagram-after": ("still", "instagram-after.png"),
+}
+
+
+def _endcard_for_platform(build: Path, platform: str, fps: int = 30,
+                          threads: str = "1", dur: float = 4.0) -> Path:
+    """كارت النهاية للمنصة المطلوبة — كليب جاهز (تيك توك) أو صورة ثابتة بتتحول لكليب ٤ث.
+
+    قرار ٢٢٠: مدّة الكارت ٤٫٠ث ±٠٫٢. قرار ٥١٨: كارت يوتيوب زر أحمر ثابت بدون رمادي/جرس.
+    """
+    kind, name = ENDCARD_BY_PLATFORM[platform]
+    ec_dir = build / "endcard"
+    src = ec_dir / name
+    if not src.exists():
+        raise SystemExit(f"FAIL  مفيش كارت {platform}: {src} — شغّل visual الأول")
+    if kind == "press":
+        return src
+    out = ec_dir / f"ec-{platform}.mp4"
+    if out.exists() and out.stat().st_mtime >= src.stat().st_mtime:
+        return out
+    W, H = 1080, 1920
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-i", str(src),
+                    "-t", f"{dur}", "-r", str(fps),
+                    "-vf", f"fps={fps},scale={W}:{H}:out_color_matrix=bt709:out_range=tv,"
+                           f"setsar=1,format=yuv420p",
+                    "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+                    "-threads", threads, "-pix_fmt", "yuv420p",
+                    "-colorspace", "bt709", "-color_primaries", "bt709",
+                    "-color_trc", "bt709", "-color_range", "tv",
+                    "-movflags", "+faststart", str(out)], check=True)
+    rows = _verify_mp4(out, dur)
+    bad = [r for r in rows if r.startswith("FAIL")]
+    print(f"  كارت {platform}: " + ("PASS" if not bad else "FAIL " + bad[0]))
+    if bad:
+        raise SystemExit(f"FAIL  كارت {platform} مش متحقق: {bad[0]}")
+    return out
+
+
+def _render_cmd(segs, ident, logo_png, caps, card_png, card_on, ec_mp4, audio, out,
+                threads: str = "1", preset: str = "veryfast") -> list[str]:
+    """أمر واحد للتجميع: concat اللقطات + لوجو + كابشنات + كارت + حبيبات + فينييت + كارت النهاية."""
+    W, H = ident.canvas
+    fps = int(getattr(ident, "fps", 0) or 30)
+    _b = Path(segs[0]).parent.parent
+    caps = _caps_band(caps, _b)
+    card_xy = "0:0"
+    if card_png:
+        card_png = _card_band(card_png, _b)
+        card_xy = "64:1061"
+    filters: list[str] = []
+    filters.append(f"[0:v]fps={fps},setsar=1,format=yuv420p[base]")
+    lst = Path(segs[0]).parent / "concat.txt"
+    lst.write_text("".join(f"file '{Path(x).resolve()}'\n" for x in segs), encoding="utf-8")
+    inputs = ["-f", "concat", "-safe", "0", "-i", str(lst)]
+    n = 1
+    cur = "base"
+
+    inputs += ["-loop", "1", "-i", str(logo_png)]
+    filters.append(f"[{cur}][{n}:v]overlay={logo_rect_x(ident)}:{logo_rect_y(ident)}:"
+                   f"enable='lt(t,{float(caps[-1]['end']) if caps else 0:.3f})'[vlogo]")
+    cur = "vlogo"
+    n += 1
+
+    for j, c in enumerate(caps):
+        inputs += ["-loop", "1", "-i", c["path"]]
+        filters.append(f"[{cur}][{n}:v]overlay=0:{c.get('oy', 0)}:enable='between(t,{c['start']:.3f},{c['end']:.3f})'[vc{j}]")
+        cur = f"vc{j}"
+        n += 1
+
+    if card_png and card_on:
+        inputs += ["-loop", "1", "-i", str(card_png)]
+        filters.append(f"[{cur}][{n}:v]overlay={card_xy}:enable='between(t,{card_on[0]:.3f},{card_on[1]:.3f})'[vcard]")
+        cur = "vcard"
+        n += 1
+
+    from studio import timeline as _tl
+    filters.append(f"[{cur}]tpad=stop_mode=clone:stop_duration={_tl.GAP_BEFORE_CARD},"
+                   f"format=yuv420p[vmain]")
+    inputs += ["-i", str(ec_mp4)]
+    filters.append(f"[{n}:v]fps={fps},scale={W}:{H},setsar=1,format=yuv420p[ec]")
+    filters.append("[vmain][ec]concat=n=2:v=1:a=0[vout]")
+    ec_idx = n
+    n += 1
+    inputs += ["-i", str(audio)]
+
+    return ["ffmpeg", "-v", "error", "-y", *inputs,
+            "-filter_complex", ";".join(filters),
+            "-map", "[vout]", "-map", f"{ec_idx + 1}:a",
+            "-c:v", "libx264", "-preset", preset, "-crf", "20", "-threads", threads,
+            "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-af", "apad",
+            "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)]
+
+
+def _render_windows(segs, ident, logo_png, caps, card_png, card_on, ec_mp4, audio, out,
+                    n_windows: int = 3, threads: str = "1", preset: str = "veryfast",
+                    total: float = 0.0) -> list[str]:
+    """تجميع على نوافذ زمنية (كل نافذة ترميز مستقل ومتحقق) ثم concat + mux.
+
+    السبب: ١ vCPU — التجميع الكامل (٣٣ overlay على ٧٧ث) بيعدّي نافذة التشغيل وبيقتل قبل moov.
+
+    ⚠️ WIP — عيبان معروفان قبل ما يبقى المسار ده افتراضي:
+      ١) `-ss` على concat demuxer مش دقيق، فالنوافذ بتتراكب والفيديو بيطول عن اللقطات
+         (٧٧٫٦ث مقابل ٦٩٫٩٣ث). الحل: trim جوه الفلتر جـراف بدل -ss.
+      ٢) اللقطات مجموعها ٦٩٫٩٣ث والـtimeline ٧٣٫٢٩١ث — ٣٫٢٥ث فراغات مش متغطية،
+         فلازم كل لقطة تتثبّت على بدايتها المخططة قبل التجميع.
+    """
+    import subprocess
+
+    W, H = ident.canvas
+    fps = int(getattr(ident, "fps", 0) or 30)
+    _b = Path(segs[0]).parent.parent
+    caps = _caps_band(caps, _b)
+    card_xy = "0:0"
+    if card_png:
+        card_png = _card_band(card_png, _b)
+        card_xy = "64:1061"
+    win_dir = _b / "windows"
+    win_dir.mkdir(parents=True, exist_ok=True)
+    lst = Path(segs[0]).parent / "concat.txt"
+    lst.write_text("".join(f"file '{Path(x).resolve()}'\n" for x in segs), encoding="utf-8")
+    span = total / n_windows
+    parts = []
+    for w in range(n_windows):
+        start = round(w * span, 3)
+        length = round(min(span, total - start), 3)
+        p = win_dir / f"win-{w}.mp4"
+        if p.exists():
+            rows = _verify_mp4(p, length)
+            if all(not r.startswith("FAIL") for r in rows):
+                print(f"  نافذة {w + 1}/{n_windows} موجودة ومتحققة")
+                parts.append(p)
+                continue
+        filters = [f"[0:v]trim=start={start}:end={round(start + length, 3)},"
+                   f"setpts=PTS-STARTPTS,fps=30,setsar=1,format=yuv420p[base]"]
+        inputs = ["-f", "concat", "-safe", "0", "-i", str(lst)]
+        n = 1
+        cur = "base"
+        inputs += ["-loop", "1", "-i", str(logo_png)]
+        filters.append(f"[{cur}][{n}:v]overlay={logo_rect_x(ident)}:{logo_rect_y(ident)}:"
+                       f"enable='lt(t+{start},{float(caps[-1]['end']) if caps else 0:.3f})'[vlogo]")
+        cur, n = "vlogo", n + 1
+        for j, c in enumerate(caps):
+            if c["end"] <= start or c["start"] >= start + length:
+                continue
+            inputs += ["-loop", "1", "-i", c["path"]]
+            filters.append(f"[{cur}][{n}:v]overlay=0:{c.get('oy', 0)}:"
+                           f"enable='between(t+{start},{c['start']:.3f},{c['end']:.3f})'[vc{j}]")
+            cur, n = f"vc{j}", n + 1
+        if card_png and card_on and not (card_on[1] <= start or card_on[0] >= start + length):
+            inputs += ["-loop", "1", "-i", str(card_png)]
+            filters.append(f"[{cur}][{n}:v]overlay={card_xy}:"
+                           f"enable='between(t+{start},{card_on[0]:.3f},{card_on[1]:.3f})'[vcard]")
+            cur, n = "vcard", n + 1
+        filters.append(f"[{cur}]format=yuv420p[vout]")
+        cmd = ["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(filters),
+               "-map", "[vout]", "-an", "-t", f"{length}", "-r", str(fps),
+               "-c:v", "libx264", "-preset", preset, "-crf", "20", "-threads", threads,
+               "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(p)]
+        subprocess.run(cmd, check=True)
+        rows = _verify_mp4(p, length)
+        bad = [r for r in rows if r.startswith("FAIL")]
+        print(f"  نافذة {w + 1}/{n_windows}: {start:.1f}→{start + length:.1f}ث " + ("PASS" if not bad else "FAIL " + bad[0]))
+        if bad:
+            raise RuntimeError(f"نافذة فشلت: {p} — {bad[0]}")
+        parts.append(p)
+
+    # كارت النهاية بنفس إعدادات النوافذ عشان concat بالنسخ
+    ec_norm = win_dir / f"endcard-norm-{Path(ec_mp4).stem}.mp4"
+    if not ec_norm.exists() or ec_norm.stat().st_mtime < Path(ec_mp4).stat().st_mtime:
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(ec_mp4),
+                        "-vf", f"fps={fps},scale={W}:{H}:out_color_matrix=bt709:out_range=tv,"
+                               f"setsar=1,format=yuv420p",
+                        "-an", "-c:v", "libx264", "-preset", preset, "-crf", "14",
+                        "-threads", threads, "-pix_fmt", "yuv420p",
+                        "-colorspace", "bt709", "-color_primaries", "bt709",
+                        "-color_trc", "bt709", "-color_range", "tv",
+                        "-movflags", "+faststart", str(ec_norm)], check=True)
+    _ec_dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                    "-of", "default=nw=1:nk=1", str(ec_norm)],
+                                   capture_output=True, text=True).stdout.strip() or 0)
+    parts.append(ec_norm)
+    from studio import timeline as _tl
+    # فراغ GAP_BEFORE_CARD (قرار ٢٦٩) = كليب تثبيت آخر إطار، بعدين كارت النهاية — concat بالنسخ
+    freeze = win_dir / "freeze.mp4"
+    last_frame = win_dir / "last.png"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-sseof", "-0.2", "-i", str(parts[-2]),
+                    "-frames:v", "1", "-update", "1", str(last_frame)], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-i", str(last_frame),
+                    "-t", f"{_tl.GAP_BEFORE_CARD}", "-r", str(fps),
+                    "-vf", f"fps={fps},scale={W}:{H}:out_color_matrix=bt709:out_range=tv,"
+                           f"setsar=1,format=yuv420p",
+                    "-an", "-c:v", "libx264", "-preset", preset, "-crf", "20",
+                    "-threads", threads, "-pix_fmt", "yuv420p",
+                    "-colorspace", "bt709", "-color_primaries", "bt709",
+                    "-color_trc", "bt709", "-color_range", "tv", str(freeze)], check=True)
+    win_list = win_dir / "concat-full.txt"
+    win_list.write_text("".join(f"file '{Path(x).resolve()}'\n" for x in parts[:-1])
+                        + f"file '{freeze.resolve()}'\n"
+                        + f"file '{Path(parts[-1]).resolve()}'\n", encoding="utf-8")
+    video_only = win_dir / "video-only.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i",
+                    str(win_list), "-c", "copy", "-movflags", "+faststart", str(video_only)],
+                   check=True)
+    # mux الصوت: apad بدل -shortest (الصوت أقصر من الفيديو بفراغ الكارت)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video_only), "-i", str(audio),
+                    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                    "-ar", "48000", "-af", "apad", "-t", f"{total + _tl.GAP_BEFORE_CARD + _ec_dur:.3f}",
+                    "-movflags", "+faststart", str(out)], check=True)
+    return parts
+
+
+def logo_rect_x(ident) -> int:
+    return int(ident.canvas[0] // 2 - ident.logo_px // 2)
+
+
+def logo_rect_y(ident) -> int:
+    return int(ident.logo_y - ident.logo_px // 2)
+
+
 def _audio_verdict(man: dict) -> dict:
     """حالة ماستر الصوت في الختم — ممنوع PASS من غير أرقام من ملف التقرير."""
     rep_path = Path(man.get("_episode_dir", "")) / "build" / "audio-master-report.json"
@@ -572,6 +1025,13 @@ def main() -> int:
     ap.add_argument("--allow-char-timing", action="store_true",
                     help="توزيع الكابشن بنسبة الحروف — اختبار بس، قرار ٤٣٥ بيمنعه في الإنتاج")
     ap.add_argument("--sfx-root", default=None, help="جذر مكتبة المؤثرات لو مش على المسار المسجّل")
+    ap.add_argument("--clips-root", default=None, help="جذر ملفات اللقطات لو مش في /downloads")
+    ap.add_argument("--out", default=None, help="مسار ملف الرندر")
+    ap.add_argument("--preset", default="veryfast", help="preset x264 للرندر")
+    ap.add_argument("--windows", type=int, default=1, help="عدد نوافذ التجميع (١ = تمريرة واحدة)")
+    ap.add_argument("--platform", default="tiktok",
+                    choices=["tiktok", "youtube", "instagram", "instagram-after"],
+                    help="منصة كارت النهاية (قرار ٥١٨ ليوتيوب)")
     a = ap.parse_args()
 
     if a.audio_self_test:
