@@ -77,11 +77,38 @@ jobs:
           node qa/endcard_check.mjs --selftest
           node qa/buttons.mjs --selftest
 
-      - name: أرقام الصفحات لازم تطلع من العدّاد (مفيش رقم مكتوب بالإيد)
+      # ── حارس الصفحات — على main بعد الدمج بس (مش شرط على PR) ──────────────
+      # على PR: مفيش فحص صفحات، فالقرار الجديد مش بيتوقف على مزامنة موقع منشور.
+      # على main: لو أرقام الصفحات مش من العدّاد → يفشل الـrun (حارس)، ولو فيه
+      # PAGES_TOKEN بيمزامن ويدفع تلقائيًا فمحدش يقدر ينسى.
+      - name: حارس الصفحات — أرقام الموقع لازم تطلع من العدّاد (main فقط)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          PAGES_TOKEN: ${{ secrets.PAGES_TOKEN }}
         run: |
           set -e
-          git clone --quiet --depth 1 https://github.com/islamweal012/islamweal012.github.io /tmp/pages
-          python3 qa/python/build_site_pages.py --check-pages /tmp/pages
+          if [ -n "${PAGES_TOKEN:-}" ]; then
+            git clone --quiet --depth 1 "https://x-access-token:${PAGES_TOKEN}@github.com/islamweal012/islamweal012.github.io" /tmp/pages
+          else
+            git clone --quiet --depth 1 https://github.com/islamweal012/islamweal012.github.io /tmp/pages
+          fi
+          python3 qa/python/build_site_pages.py --sync-pages /tmp/pages || true
+          if git -C /tmp/pages diff --quiet; then
+            python3 qa/python/build_site_pages.py --check-pages /tmp/pages
+            echo "الصفحات متزامنة — مفيش تغيير."
+            exit 0
+          fi
+          echo "الصفحات كانت مش متزامنة — الفرق:"
+          git -C /tmp/pages --no-pager diff --stat
+          if [ -z "${PAGES_TOKEN:-}" ]; then
+            echo "::error::الصفحات مش متزامنة ومفيش PAGES_TOKEN — زامن يدويًا: python3 qa/python/build_site_pages.py --sync-pages <pages-repo> ثم ادفع."
+            exit 1
+          fi
+          git -C /tmp/pages config user.name "pages-sync-bot"
+          git -C /tmp/pages config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C /tmp/pages commit -qam "مزامنة العدّاد من CCI (${{ github.sha }})"
+          git -C /tmp/pages push -q origin HEAD:main
+          echo "اتزامنت الصفحات واتدفعت من العدّاد."
 
       - name: التأكد إن مفيش مفاتيح متسربة
         run: |
