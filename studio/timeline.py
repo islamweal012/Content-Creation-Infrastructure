@@ -330,8 +330,88 @@ def load_word_timings(man: dict, repo=Path(".")):
 
 
 def _norm_word(w: str) -> str:
+    """تطبيع كلمة للمقارنة بين نص الكابشن المعتمد وتفريغ Groq (قرار ٤٣٥).
+
+    الـASR بيكتب الهمزة والألف المقصورة والتاء المربوطة على هواه — «إنت»/«انت» ·
+    «ودنى»/«ودنا» · «صلاة»/«صلاه» — فالمقارنة الحرفية كانت بتعدّ كلمات موجودة
+    كأنها ناقصة، والكابشن كان بيرجع لحدود السطر بدل توقيت الكلمة. التطبيع هنا هو
+    نفس تطبيع `qa/transcript_check.mjs` (٢٦ ديسمبر ٢٠٢٦: ٦ كلمات مش مطابقة → ١).
+    """
     w = re.sub(r"[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]", "", w)
+    w = re.sub(r"[أإآٱ]", "ا", w)
+    w = w.replace("ى", "ي").replace("ة", "ه").replace("ؤ", "و").replace("ئ", "ي")
     return re.sub(r"[^\w]", "", w)
+
+
+def _edit_distance(a: str, b: str, cap: int) -> int:
+    """مسافة تحرير مقطوعة عند `cap` — بترجّع cap+1 لو عدّت الحد (عشان تفضل رخيصة)."""
+    if a == b:
+        return 0
+    if abs(len(a) - len(b)) > cap:
+        return cap + 1
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return min(prev[-1], cap + 1)
+
+
+def _close(a: str, b: str) -> bool:
+    """تسامح إملائي محدود بين كلمة النص وكلمة التفريغ (قرار ٤٣٥).
+
+    فرق حرف في كلمة ٤ حروف أو أكتر · فرق حرفين في كلمة ٦ حروف أو أكتر.
+    أقل من ٤ حروف لازم تطابق تام — عشان كلمة قصيرة مش تتطابق مع أي كلمة قريبة.
+    """
+    if a == b:
+        return True
+    short = min(len(a), len(b))
+    if short < 4:
+        return False
+    lim = 2 if short >= 6 else 1
+    return _edit_distance(a, b, lim) <= lim
+
+
+def _word_match(c: str, w: str) -> bool:
+    """كلمة التفريغ `c` بتغطي كلمة النص `w`؟ (قرار ٤٣٥)
+
+    ١) تطابق بعد التطبيع · ٢) التفريغ لزّق كلمتين («وقف لك» → «وقفلك») ·
+    ٣) التفريغ قسّم كلمة («ومتكلمش» → «وما» + «تتكلمش») · ٤) فرق إملائي محدود.
+    """
+    if c == w:
+        return True
+    # البادئة/اللاحقة للكلمات ٣ حروف وأكتر بس — «من» مش تتطابق مع «منك»،
+    # و«و» مش تتطابق مع أي كلمة بتبدأ بواو (أمر main ٢٦ ديسمبر ٢٠٢٦)
+    if min(len(c), len(w)) >= 3:
+        if len(c) > len(w) and len(c) - len(w) <= 3 and (c.startswith(w) or c.endswith(w)):
+            return True
+        if len(w) > len(c) and len(w) - len(c) <= 3 and w.startswith(c):
+            return True
+    return _close(c, w)
+
+
+def _find_word(word_timings: list, w: str, start: int):
+    """بيلاقي كلمة النص في التفريغ من موضع `start`، وبيرجّع (أول كلمة، آخر كلمة) أو None.
+
+    كلمة النص ممكن تكون ملزوقة مع اللي بعدها في التفريغ («وقف»+«لك» = «وقفلك»)،
+    فبنجرّب كلمة التفريغ لوحدها وكمان كلمتين وثلاثة ملزوقين.
+    """
+    n = len(word_timings)
+    for k in range(start, n):
+        cand = _norm_word(word_timings[k]["w"])
+        if _word_match(cand, w):
+            return k, k
+        joined = cand
+        for extra in (2, 3):
+            if k + extra > n:
+                break
+            joined += _norm_word(word_timings[k + extra - 1]["w"])
+            if _close(joined, w) or joined == w:
+                return k, k + extra - 1
+            if len(joined) > len(w) + 3:
+                break
+    return None
 
 
 def captions_srt(timeline: Timeline, man: dict, word_timings=None,
@@ -357,16 +437,14 @@ def captions_srt(timeline: Timeline, man: dict, word_timings=None,
             got = []
             j = i
             for w in words:
-                k = j
-                while k < len(word_timings) and _norm_word(word_timings[k]["w"]) != w:
-                    k += 1
-                if k < len(word_timings):
-                    got.append(word_timings[k])
-                    j = k + 1
+                hit = _find_word(word_timings, w, j)
+                if hit:
+                    got.append((word_timings[hit[0]]["s"], word_timings[hit[1]]["e"]))
+                    j = hit[1] + 1
                 else:
                     unmatched += 1
             if got:
-                cues.append((round(got[0]["s"], 3), round(got[-1]["e"], 3), chunk))
+                cues.append((round(got[0][0], 3), round(got[-1][1], 3), chunk))
                 i = j
             else:
                 # مفيش كلمة اتطابقت: الحدود الزمنية للسطر هي المرجع
