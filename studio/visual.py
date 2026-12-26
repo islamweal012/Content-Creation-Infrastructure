@@ -557,12 +557,14 @@ def _press_clip(before: Image.Image, after: Image.Image, out: Path,
     b, a = tmp / "b.png", tmp / "a.png"
     before.convert("RGB").save(b)
     after.convert("RGB").save(a)
-    vf = (f"[0:v]fps={fps},format=yuv420p[b0];[1:v]fps={fps},format=yuv420p[a0];"
+    vf = (f"[0:v]fps={fps},scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[b0];"
+          f"[1:v]fps={fps},scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[a0];"
           f"[b0][a0]xfade=transition=fade:duration={fade}:offset={delay}[v]")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-t", str(total), "-i", str(b),
                     "-loop", "1", "-t", str(total), "-i", str(a),
                     "-filter_complex", vf, "-map", "[v]", "-t", str(total),
                     "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-threads", "1",
+                    "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
                     "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)], check=True)
     return out
 
