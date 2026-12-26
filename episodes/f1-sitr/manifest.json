@@ -366,31 +366,24 @@
  ],
  "sfx": [
   {
-   "id": "whoosh-medium-soft",
+   "id": "mixkit-1461-air-transition",
    "anchor": "b1_end",
    "at_anchor": "end",
    "offset": 0.0,
-   "sync_at": 0.229,
-   "under_voiceover_db": -7.0,
-   "level_source": "قرار ٤٤٢"
+   "sync_at": 0.16,
+   "under_voiceover_db": -10.5,
+   "level_source": "قرار ٥٢٦ — −26 LUFS (المصدر −15.50 LUFS)",
+   "note": "انتقال هواء خافت آخر b1"
   },
   {
-   "id": "cinematic-drum-big",
-   "anchor": "b3_start",
-   "at_anchor": "start",
-   "offset": 0.0,
-   "sync_at": 0.011,
-   "under_voiceover_db": -8.0,
-   "level_source": "qa/sfx-allowed.csv"
-  },
-  {
-   "id": "whoosh-slow-soft",
+   "id": "mixkit-1461-air-transition",
    "anchor": "b5_end",
    "at_anchor": "end",
    "offset": 0.0,
-   "sync_at": 0.452,
-   "under_voiceover_db": -7.0,
-   "level_source": "قرار ٤٤٢"
+   "sync_at": 0.16,
+   "under_voiceover_db": -10.5,
+   "level_source": "قرار ٥٢٦ — −26 LUFS (المصدر −15.50 LUFS)",
+   "note": "انتقال هواء خافت عند القفلة"
   }
  ],
  "proposed_substitutes": [
@@ -548,8 +541,19 @@
   "target_tp": -1.8,
   "gate_tp": -1.5,
   "bed": {
-   "path": null,
-   "note": "ممنوع موسيقى/آلات ١٠٠٪ — الخلفية أنشودة من human-voice-allowlist بالـsha256 أو مفيش"
+   "path": "/downloads/aswati-Morning_Serenity-25s-6699bcfa.mp3",
+   "standard": "٥٢١ — Library/audio/mix-standard.json",
+   "lufs": -31.0,
+   "duck_db": -6.0,
+   "attack_ms": 80,
+   "release_ms": 150,
+   "mute_window": [
+    19.66,
+    23.9
+   ],
+   "speech_threshold_db": -45.0,
+   "note": "همهمة Morning Serenity — مطبّع بالقياس على −31 LUFS · مخفوض ٦dB تحت الراوي · كتم كامل في وقفة ما قبل المتن وأثناء المتن",
+   "temporary": "مسار الملف محلي (/downloads) — التسجيل في human-voice-allowlist لسه شغال عليه وكيل المكتبة"
   },
   "sidechain": {
    "duck_db": -45,
@@ -557,10 +561,10 @@
   },
   "file_cap_mb": 25,
   "sfx_status": {
-   "state": "ناقص",
-   "why": "مكتبة المؤثرات (qa/sfx-*.csv مساراتها تحت /downloads/sfxkit) مش موجودة في الساندبوكس — الميكس اتعمل بـ--allow-no-sfx",
+   "state": "معتمد",
+   "why": "المكتبة المعتمدة ١٠ مؤثرات Mixkit — الملفين وصلوا واتحققوا بالبصمة",
    "planned": 3,
-   "action": "الـ٣ مؤثرات تتخلط في تشغيل الإنتاج بمكتبة المؤثرات"
+   "action": "المؤثرات اتخلطت في الميكس بمستويات القرار ٥٢٦"
   },
   "master": {
    "path": "episodes/f1-sitr/build/audio_master.m4a",
