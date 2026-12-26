@@ -3,7 +3,7 @@
  "id": "s1-khalwa",
  "number": null,
  "title": "الخلوة مع الله: إيه اللي بيحصل لما تعصي ربنا لوحدك؟",
- "status": "audio-mastered-voice-only",
+ "status": "audio-locked-approved",
  "mode": "calm-luxury",
  "platforms": [
   "tiktok",
@@ -414,6 +414,13 @@
    "engine": "faster-whisper small + محاذاة difflib",
    "why": "قرار اسلام ٢٦ ديسمبر ٢٠٢٦: مش هيبعت مفتاح Groq — المسار الاحتياطي الطارئ (قرار ٤٢٤) بإشعار صريح، مش المسار الرسمي (٤٣٥ · ٣٥٢).",
    "note": "التوقيتات مقاسة من الصوت المنطوق؛ كلمات السكريبت محاذاة عليها. مفيش توزيع بالحروف. medium اتجرب واتقتل OOM على الجهاز."
+  },
+  "audit": {
+   "checked_at": "٢٦ ديسمبر ٢٠٢٦ ٧:١١ م",
+   "cues": 32,
+   "words": 101,
+   "identical_to_script": true,
+   "method": "مقارنة كلمة بكلمة بين نص الـSRT ونص البيوت المعتمد"
   }
  },
  "endcard": {
@@ -575,5 +582,31 @@
   "why": "مفيش ASR دقيق ولا مفتاح Groq؛ الفروق دي معظمها قصور موديل small في العامية المصرية، لكن «الستر ← السطر» في f1 فرق حركة يغيّر المعنى وممكن يكون نطق فعلي غلط.",
   "fix_if_real": "إعادة توليد b2/b4/b5 من f1 بالنص المشكول «السِّتْر / سِتْر» (قاعدة التشكيل على الكلمة المشتبه فيها في بروفايل الصوت)."
  },
- "shots_note": "كل لقطة معاها md5 + dhash + resolution + مدة الملف، مولّدة بأداة manifest_from_files.py من الملفات نفسها (ERR-S-05)"
+ "shots_note": "كل لقطة معاها md5 + dhash + resolution + مدة الملف، مولّدة بأداة manifest_from_files.py من الملفات نفسها (ERR-S-05)",
+ "approval": {
+  "state": "مقفول — ممنوع أي تعديل صوت أو كابشن على النسخة دي",
+  "approved_by": "اسلام",
+  "approved_at": "٢٦ ديسمبر ٢٠٢٦ ٧:٢٥ م",
+  "channel": "main — رسالة ٧:٢٥ م",
+  "words": "«الخلوة ٥٠ ث: معتمد كما هو — النطق والحديث ممتازين»",
+  "locked_files": [
+   "episodes/s1-khalwa/voice/b1.1.wav",
+   "episodes/s1-khalwa/voice/b2.1.wav",
+   "episodes/s1-khalwa/voice/b3.1.wav",
+   "episodes/s1-khalwa/voice/b4.1.wav",
+   "episodes/s1-khalwa/voice/b5.1.wav",
+   "episodes/s1-khalwa/build/audio_master.m4a",
+   "episodes/s1-khalwa/build/captions.srt"
+  ],
+  "fingerprint": {
+   "audio_master_sha256": "a00e9d572c1a04601f782a2a01dcf1ef8e39e32609e074eb14e2b47c7a889dd1",
+   "captions_sha256": "7a0294e4f8bd0254855989317a8aea5c210177e3f3ea5006372987d127b69cd2",
+   "total_seconds": 54.26,
+   "lufs": -13.9,
+   "tp": -1.7,
+   "captions_cues": 32,
+   "words": 101
+  },
+  "note": "ميتاداتا بس — الصوت والكابشن ما اتلمسوش ولا بايت في التعديل ده. أي تغيير بعد كده = نسخة جديدة بموافقة جديدة."
+ }
 }
