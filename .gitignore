@@ -18,6 +18,8 @@ out/
 *.jpg
 *.jpeg
 !templates/**/*.png
+# اللوجو المعتمد لازم يبقى في الريبو — الكود بيتحقق من بصمته (قرار ٢٨٣)
+!assets/branding/logo_512.png
 !templates/*.ass
 !templates/*.srt
 
