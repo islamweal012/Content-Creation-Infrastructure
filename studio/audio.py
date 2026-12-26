@@ -93,10 +93,116 @@ def place(man: dict, timeline, repo: Path = Path(".")) -> dict:
         "sfx": sfx,
         "bed": bed.get("path"),
         "bed_note": bed.get("note", ""),
+        "bed_standard": ({
+            "lufs": float(bed.get("lufs") or BED_TARGET_LUFS),
+            "duck_db": float(bed.get("duck_db") if bed.get("duck_db") is not None else -6.0),
+            "attack_ms": float(bed.get("attack_ms") or 80.0),
+            "release_ms": float(bed.get("release_ms") or 150.0),
+            "mute_window": bed.get("mute_window") or None,
+            "speech_threshold_db": float(bed.get("speech_threshold_db") or -45.0),
+        } if bed.get("path") and bed.get("standard") else None),
         "drop": {"at": drop_at, "dur": float((audio.get("dramatic_drop") or {}).get("dur") or 0.0)},
         "carve": audio.get("spectral_carve") or {"band_hz": list(CARVE_HZ), "gain_db": list(CARVE_GAIN_DB)},
         "total": timeline.total,
     }
+
+
+def bed_standard_wav(plan: dict, voice_dir: Path, out_path: Path) -> Path:
+    """خلفية بالمعيار المعتمد (قرار ٥٢١): −31 LUFS · خفض ٦dB · attack ٨٠ · release ١٥٠ · كتم كامل في نافذة.
+
+    بتتحسب من غلاف الراوي المقاس (١٠ms RMS) — مش sidechain مضغوط تقديري — وبعدها بتدخل
+    الميكس بمستواها من غير أي معالجة تانية.
+    """
+    import numpy as np
+    import subprocess
+
+    SR = 48000
+    cfg = plan["bed_standard"]
+    # قاعدة اسلام (١ ديسمبر): الهمهمة بتكمل لحد آخر الفيديو تحت كارت النهاية
+    total = float(plan.get("total") or plan["speech_end"])
+    n = int(round(total * SR))
+    speech = np.zeros(n, dtype=np.float32)
+    for ln in plan["lines"]:
+        p = Path(voice_dir) / f"{ln['id']}.wav"
+        r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(p), "-f", "f32le",
+                            "-ac", "1", "-ar", str(SR), "-"], capture_output=True)
+        if r.returncode:
+            raise RuntimeError(f"مش قادر أقرا {p}: {r.stderr.decode()[:200]}")
+        w = np.frombuffer(r.stdout, dtype=np.float32)
+        s0 = int(round(ln["start"] * SR))
+        e0 = min(n, s0 + len(w))
+        speech[s0:e0] += w[:e0 - s0]
+
+    wl = int(SR * 0.010)
+    m = n // wl
+    frames = speech[:m * wl].reshape(m, wl)
+    db = 20 * np.log10(np.sqrt((frames ** 2).mean(axis=1)) + 1e-12)
+    act = (db > cfg["speech_threshold_db"]).astype(np.float32)
+
+    duck = 10 ** (cfg["duck_db"] / 20.0)
+    c_up = 1.0 - np.exp(-0.010 / (cfg["attack_ms"] / 1000.0))
+    c_dn = 1.0 - np.exp(-0.010 / (cfg["release_ms"] / 1000.0))
+    env = np.empty(m, dtype=np.float32)
+    cur = act[0]
+    for i in range(m):
+        c = c_up if act[i] > cur else c_dn
+        cur = act[i] + (cur - act[i]) * (1.0 - c)
+        env[i] = cur
+    gain = (1.0 - (1.0 - duck) * env).astype(np.float32)
+    if cfg.get("mute_window"):
+        a, b = float(cfg["mute_window"][0]), float(cfg["mute_window"][1])
+        fade = int(0.10 / 0.010)
+        idx = np.where((np.arange(m) * 0.010 >= a) & (np.arange(m) * 0.010 < b))[0]
+        if len(idx):
+            gain[idx] = 0.0
+            for k in range(1, fade + 1):
+                if idx[0] - k >= 0:
+                    gain[idx[0] - k] = min(gain[idx[0] - k], k / fade)
+                if idx[-1] + k < m:
+                    gain[idx[-1] + k] = min(gain[idx[-1] + k], k / fade)
+
+    # الخلفية: الملف كامل → تطبيع بالقياس → تكرار/قص لطول الكلام
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(plan["bed"]), "-f", "f32le",
+                        "-ac", "1", "-ar", str(SR), "-"], capture_output=True)
+    bed = np.frombuffer(r.stdout, dtype=np.float32).copy()
+    if not len(bed):
+        raise RuntimeError(f"الخلفية فاضية: {plan['bed']}")
+    reps = int(np.ceil(n / len(bed)))
+    bed = np.tile(bed, reps)[:n]
+
+    import tempfile
+    tmp = Path(tempfile.mkdtemp()) / "bed_meas.f32"
+    bed.astype(np.float32).tofile(tmp)
+    pr = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-f", "f32le", "-ar", str(SR),
+                         "-ac", "1", "-i", str(tmp), "-af", "loudnorm=print_format=json",
+                         "-f", "null", "-"], capture_output=True)
+    txt = pr.stderr.decode()
+    i = txt.rfind('"input_i"')
+    if i < 0:
+        raise RuntimeError("مفيش قياس loudnorm للخلفية")
+    cur_lufs = float(txt[i:i + 60].split(":")[1].split(",")[0].strip().strip('"'))
+    bed = bed * (10 ** ((cfg["lufs"] - cur_lufs) / 20.0))
+
+    # fade out قصير في آخر ٠٫٣ ثانية (آخر الفيديو)
+    fo = int(0.30 * SR)
+    if fo < n:
+        ramp = np.linspace(1.0, 0.0, fo, dtype=np.float32) ** 2
+        gain = gain.copy()
+        gf = int(round(fo / wl))
+        if gf:
+            gain[-gf:] = gain[-gf:] * np.linspace(1.0, 0.0, gf, dtype=np.float32)
+    gain_s = np.repeat(gain, wl)
+    if len(gain_s) < n:
+        gain_s = np.concatenate([gain_s, np.full(n - len(gain_s), gain_s[-1] if len(gain_s) else 1.0,
+                                                dtype=np.float32)])
+    mixed = (bed * gain_s[:n]).astype(np.float32)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    raw = out_path.with_suffix(".f32")
+    mixed.tofile(raw)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1",
+                    "-i", str(raw), "-c:a", "pcm_s16le", str(out_path)], check=True)
+    raw.unlink(missing_ok=True)
+    return out_path
 
 
 def graph(plan: dict, voice_dir: Path, out_wav: Path, repo: Path = Path("."),
@@ -139,8 +245,16 @@ def graph(plan: dict, voice_dir: Path, out_wav: Path, repo: Path = Path("."),
                        f"volume={e['gain_db']}dB,adelay={ms}|{ms}[s{j}]")
         sfx_labels.append(f"[s{j}]")
 
-    # ٣) الخلفية: sidechain على الراوي + Spectral Carving ٣٠٠Hz–٣kHz
-    if plan["bed"]:
+    # ٣) الخلفية: معيار ٥٢١ (جاهزة بمستواها) أو sidechain القديم
+    if plan["bed"] and plan.get("bed_standard"):
+        b = n + len(plan["sfx"])
+        std_wav = Path(out_wav).parent / "_bed_standard.wav"
+        bed_standard_wav(plan, Path(voice_dir), std_wav)
+        inputs += ["-i", str(std_wav)]
+        filters.append(f"[{b}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=mono,"
+                       f"atrim=0:{plan.get('total') or plan['speech_end']},asetpts=N/SR/TB[bed1]")
+        mix_labels_bed = "[voice][bed1]"
+    elif plan["bed"]:
         b = n + len(plan["sfx"])
         # -stream_loop -1: النشيد بيتكرر لو أقصر من الكلام، وatrim بيقصّه عند نهاية الكلام بالظبط
         inputs += ["-stream_loop", "-1", "-i", plan["bed"]]

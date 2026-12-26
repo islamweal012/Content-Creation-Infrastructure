@@ -705,9 +705,10 @@ def render_all(repo: Path = REPO, man: dict | None = None, out_dir: Path | None 
     if card_win:
         win0, win1 = float(card_win[0]), float(card_win[1])
         report["card_window"] = [win0, win1]
+        _in = lambda c: win0 - 1e-6 <= c["start"] < win1 - 1e-6
         report["cues_hidden_by_card"] = [{"start": c["start"], "end": c["end"], "text": c["text"]}
-                                         for c in cues if c["start"] >= win0 - 1e-6]
-        cues = [c for c in cues if c["start"] < win0 - 1e-6]
+                                         for c in cues if _in(c)]
+        cues = [c for c in cues if not _in(c)]
         if not cues:
             raise VisualError("كل الكابشنات جوه نافذة الكارت — مفيش سطر يترندر")
     cap_dir = out / "frames"
