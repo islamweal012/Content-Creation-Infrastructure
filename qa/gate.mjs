@@ -954,7 +954,12 @@ runItem('gold_sweep.mjs', ['--video', video, '--from', String((arg('--gold-from'
 runItem('defocus_stab.mjs', ['--video', video, '--window', String((arg('--window') ?? '20'))], 'Defocus Snap وثبات الكاميرا (قرار ٣٣٨)');
 { const qs = arg('--quote-start');
   if (!qs) skip('كارت الاقتباس: خلفية غير مصمتة وكابشن مخفي (قرار ٣٣٩)', 'NOT_APPLICABLE — مفيش --quote-start');
-  else runItem('quotecard.mjs', ['--video', video, '--start', String(qs), '--end', String(arg('--quote-end') ?? String(Number(qs) + 5))], 'كارت الاقتباس: خلفية غير مصمتة وكابشن مخفي (قرار ٣٣٩)'); }
+  else {
+    const qcArgs = ['--video', video, '--start', String(qs), '--end', String(arg('--quote-end') ?? String(Number(qs) + 5))];
+    const qcCap = arg('--captions');
+    if (qcCap) qcArgs.push('--captions', String(qcCap));
+    runItem('quotecard.mjs', qcArgs, 'كارت الاقتباس: خلفية غير مصمتة وكابشن مخفي (قرار ٣٣٩)');
+  } }
 
 // قرار ٣٦٣ — المحتوى اللي البوابة مكانتش بتشوفه
 { const bf = arg('--burned-from'), bt = arg('--burned-to');
@@ -1257,6 +1262,30 @@ function cueSpans(file) {
   const bandFor = (t) => (t < HOOK_SEC
     ? [Math.round(h4 * 0.65), Math.round(h4 * 0.77), '٦٥–٧٧٪ (هوك)']
     : [Math.round(h4 * (BAND_TOP_PX / 1920)), Math.round(h4 * (BAND_BOTTOM_PX / 1920)), '١٣٤٤–١٤٧٤']);
+  // استثناء نافذة كارت الحديث (card_window) من عينات قياس الكابشن السفلي
+  const cardRanges = [];
+  const qs4 = Number(arg('--quote-start'));
+  const qe4 = Number(arg('--quote-end') ?? (Number.isFinite(qs4) ? qs4 + 5 : NaN));
+  if (Number.isFinite(qs4) && Number.isFinite(qe4) && qe4 > qs4) cardRanges.push([qs4, qe4]);
+  const cwArg = String(arg('--card-window') ?? '').trim();
+  if (cwArg) {
+    const m = cwArg.match(/^(\d+(?:\.\d+)?)\s*[:,-]\s*(\d+(?:\.\d+)?)$/);
+    if (m) {
+      const a = Number(m[1]), b = Number(m[2]);
+      if (b > a) cardRanges.push([a, b]);
+    }
+  }
+  const lp4 = arg('--layers');
+  if (lp4 && fs.existsSync(lp4)) {
+    try {
+      const ld = JSON.parse(fs.readFileSync(lp4, 'utf8'));
+      const cw = ld.card_window || (ld.background && ld.background.card_window);
+      if (Array.isArray(cw) && cw.length === 2 && Number(cw[1]) > Number(cw[0])) {
+        cardRanges.push([Number(cw[0]), Number(cw[1])]);
+      }
+    } catch {}
+  }
+  const inCardWindow = (t) => cardRanges.some(([a, b]) => t >= a && t <= b);
   // عينات الهوك كانت ناقصة خالص (مفيش ولا فريم في أول ٨ ث) — قرار ٢٢ ديسمبر
   const hookSamples = [1, 3, 5, 7].filter((t) => t < dur - 0.2);
   const pctSamples = [0.2, 0.35, 0.5, 0.65, 0.8].map((p5) => p5 * dur).filter((t) => t >= HOOK_SEC || dur <= HOOK_SEC);
@@ -1264,6 +1293,7 @@ function cueSpans(file) {
   const measured = [];
   let any = false;
   for (const t of samples) {
+    if (inCardWindow(t)) { measured.push({ t, card: true, none: true }); continue; }
     let sMin = Infinity, sMax = -Infinity;
     try {
       const b4 = grayFrame(video, t, w4, scanH, scanTop, scanH);
@@ -1289,9 +1319,11 @@ function cueSpans(file) {
   else {
     const bad = measured.filter((m) => !m.none && (!m.inBand || m.overlap));
     const hookSeen = measured.filter((m) => !m.none && hookSamples.includes(m.t)).length;
-    const brief = [...measured].sort((x, y) => x.t - y.t).map((m) => m.none
-      ? m.t.toFixed(1) + 's: مفيش حبر'
-      : m.t.toFixed(1) + 's: ' + m.sMin + '–' + m.sMax + ' [' + m.lbl + ']' + (m.overlap ? ' تراكب' : '') + (m.inBand ? '' : ' بره')).join(' · ');
+    const brief = [...measured].sort((x, y) => x.t - y.t).map((m) => m.card
+      ? m.t.toFixed(1) + 's: كارت حديث (مستثنى)'
+      : m.none
+        ? m.t.toFixed(1) + 's: مفيش حبر'
+        : m.t.toFixed(1) + 's: ' + m.sMin + '–' + m.sMax + ' [' + m.lbl + ']' + (m.overlap ? ' تراكب' : '') + (m.inBand ? '' : ' بره')).join(' · ');
     add(!bad.length, BAND,
       brief + ' · اللوجو ' + Math.round(logoTop) + '–' + Math.round(logoBot) + ' · عينات هوك ' + hookSeen + '/' + hookSamples.length);
   }

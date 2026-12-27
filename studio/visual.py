@@ -344,10 +344,15 @@ def endcard_image(platform: str, man: dict, ident, fonts: dict, state: str | Non
     name_y = gold_band[0] - (ink[3] - ink[1]) - 26
     img.alpha_composite(layer, ((canvas_w - name_w) // 2 - ink[0], name_y - ink[1]))
 
-    # ٢) الخط الذهبي — سُمكه ٢٠px وعرضه = عرض حبر الاسم
-    d.rounded_rectangle((((canvas_w - name_w) // 2), gold_band[0], ((canvas_w + name_w) // 2),
-                         gold_band[0] + CARD_GOLD_LINE_PX), radius=CARD_GOLD_LINE_PX // 2,
-                        fill=_hex("#C9A227") + (255,))
+    # ٢) الخط الذهبي — جوّه gold_band بالكامل بهامش 2px ضد تسرب YUV 4:2:0 (قرار ٣٧٤)
+    gb_top, gb_bot = int(gold_band[0]), int(gold_band[1])
+    gb_h = max(1, gb_bot - gb_top + 1)
+    inset = 2 if gb_h >= 12 else 0
+    bar_y0 = gb_top + inset
+    bar_y1 = min(gb_bot - inset, bar_y0 + CARD_GOLD_LINE_PX - 1)
+    bar_h = max(1, bar_y1 - bar_y0 + 1)
+    d.rounded_rectangle((((canvas_w - name_w) // 2), bar_y0, ((canvas_w + name_w) // 2), bar_y1),
+                        radius=bar_h // 2, fill=_hex("#C9A227") + (255,))
 
     # ٣) سؤال الإغلاق — بين الخط الذهبي وزر المشاركة، بمقاس يتلاءم مع المساحة المتاحة
     question = (man.get("endcard") or {}).get("closing_question") or ""
@@ -552,12 +557,14 @@ def _press_clip(before: Image.Image, after: Image.Image, out: Path,
     b, a = tmp / "b.png", tmp / "a.png"
     before.convert("RGB").save(b)
     after.convert("RGB").save(a)
-    vf = (f"[0:v]fps={fps},format=yuv420p[b0];[1:v]fps={fps},format=yuv420p[a0];"
+    vf = (f"[0:v]fps={fps},scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[b0];"
+          f"[1:v]fps={fps},scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[a0];"
           f"[b0][a0]xfade=transition=fade:duration={fade}:offset={delay}[v]")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-t", str(total), "-i", str(b),
                     "-loop", "1", "-t", str(total), "-i", str(a),
                     "-filter_complex", vf, "-map", "[v]", "-t", str(total),
                     "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-threads", "1",
+                    "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
                     "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)], check=True)
     return out
 
