@@ -1,6 +1,6 @@
 {
   "schema": "human-voice-allowlist/v1",
-  "updated": "2026-12-26",
+  "updated": "2026-12-28",
   "rule": {
     "id": "approved-nasheed-background",
     "stated_by": "اسلام وائل حسن",
@@ -42,7 +42,7 @@
       "lufs": -14.24,
       "bass_median": 0.0065,
       "onsets": 392,
-      "approved_by": "islam — قائمة ٢ و١٦–١٧ ديسمبر ٢٠٢٦",
+      "approved_by": "islam — قائمة ٢ و١٦–١٧ ديسمبر ٢٠٢٦ · N-03 ضمن الخمسة المعتمدة بقرار ٥٣٢ (٢٨ ديسمبر ٢٠٢٦)",
       "measured": "مقاس بنفسي"
     },
     {
@@ -345,6 +345,36 @@
       "license": "Aswati Free License (YouTube/TikTok/IG/FB · بدون attribution · بدون Content ID)",
       "approved_by": "islam — قرار ٥٢٠ (٢٦ ديسمبر ٢٠٢٦)",
       "measured": "مقاس مباشرة من الملف (ffprobe + ffmpeg loudnorm + numpy STFT 20-200Hz/total + spectral flux) — audmet.py غير موجود في الريبو"
+    },
+    {
+      "title": "N-01 سأقبل يا خالقي",
+      "file": "N-01-saakbal-ya-khaliqi.mp3",
+      "bytes": 4636460,
+      "sha256": "2b089135a075461f2e734a5769c33c71dac7e09fe83404f9d054fb573a6e97cb",
+      "duration_s": 289.8,
+      "lufs": -15.18,
+      "approved_by": "islam — قرار ٥٣٢، اعتماد واتساب ٢٨ ديسمبر ٢٠٢٦",
+      "measured": "sha256 ومدة وLUFS مقاسة محليًا ٢٨ ديسمبر ٢٠٢٦ (ffmpeg loudnorm)؛ bass/onsets غير مقاسة"
+    },
+    {
+      "title": "N-02 صلى عليك الله يا خير الورى",
+      "file": "N-02-salla-alayka-allah.mp3",
+      "bytes": 8103652,
+      "sha256": "31efb9e7bc3c58bd485183da353f7111a05b2d147813f473ff9f7f6f86a01244",
+      "duration_s": 399.5,
+      "lufs": -11.42,
+      "approved_by": "islam — قرار ٥٣٢، اعتماد واتساب ٢٨ ديسمبر ٢٠٢٦",
+      "measured": "sha256 ومدة وLUFS مقاسة محليًا ٢٨ ديسمبر ٢٠٢٦ (ffmpeg loudnorm)؛ bass/onsets غير مقاسة"
+    },
+    {
+      "title": "N-04 HAMD — Abdul Haseeb Khan (CC BY 2.5: سطر إسناد إلزامي في وصف كل فيديو)",
+      "file": "N-04-HAMD-CCBY.mp3",
+      "bytes": 2313556,
+      "sha256": "73af66647f195f7eb12a74288e349110409d49163b60374188437ff659a7ce9d",
+      "duration_s": 289.1,
+      "lufs": -17.36,
+      "approved_by": "islam — قرار ٥٣٢، اعتماد واتساب ٢٨ ديسمبر ٢٠٢٦",
+      "measured": "sha256 ومدة وLUFS مقاسة محليًا ٢٨ ديسمبر ٢٠٢٦ (ffmpeg loudnorm)؛ bass/onsets غير مقاسة"
     }
   ],
   "counts": {
