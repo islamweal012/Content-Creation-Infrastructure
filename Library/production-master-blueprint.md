@@ -154,7 +154,7 @@
 - **<span dir="ltr" style="direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:DejaVu Sans Mono,monospace;font-size:9.2pt;background:#f0eee8;padding:0 1mm;border-radius:2px">1080x1920</span> عمودي · <span dir="ltr" style="direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:DejaVu Sans Mono,monospace;font-size:9.2pt;background:#f0eee8;padding:0 1mm;border-radius:2px">30fps</span>.**
 - **لقطات 4K حقيقية**: طبيعية / معمارية / إسلامية.
 - **ممنوع في الـB-roll:**
-  - وجوه (صفر وجوه).
+  - وجوه (صفر وجوه). **تصحيح ٢٨ ديسمبر ٢٠٢٦ (قرار ٥٣٣): السطران دول قديمان وملغيان بقراري ١٤٢ و٤٥٦ — الوجوه مسموحة رجالًا ونساءً وأطفالًا بشرط عدم المخالفة الشرعية وباقي محظورات السجل. النص الأصلي باقٍ بقاعدة عدم الحذف (قرار ٢٥٩)، والساري هو التصحيح.**
   - نساء (صفر).
   - أنيميشن كرتوني.
   - نيون أو إضاءة صناعية ملوّنة.
